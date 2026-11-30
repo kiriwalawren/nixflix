@@ -22,6 +22,7 @@ This example shows a working media server configuration based on a real producti
     "indexer-api-keys/DrunkenSlug" = {};
     "indexer-api-keys/NZBFinder" = {};
     "indexer-api-keys/NzbPlanet" = {};
+    "jellyfin/api_key" = {};
     "jellyfin/alice_password" = {};
     "seerr/api_key" = {};
     "wireguard/conf" = {};
@@ -36,6 +37,9 @@ This example shows a working media server configuration based on a real producti
     "navidrome/password" = {};
     "pinchflat/env" = {}; # SECRET_KEY_BASE=<openssl rand -hex 64>
   };
+
+  # SABnzbd needs unrar, which is unfree
+  nixpkgs.config.allowUnfreePredicate = pkg: builtins.elem (lib.getName pkg) [ "unrar" ];
 
   nixflix = {
     enable = true;
@@ -78,7 +82,7 @@ This example shows a working media server configuration based on a real producti
 
     recyclarr = {
       enable = true;
-      cleanupUnmanagedProfiles = true;
+      cleanupUnmanagedProfiles.enable = true;
     };
 
     lidarr = {
@@ -111,7 +115,7 @@ This example shows a working media server configuration based on a real producti
       };
     };
 
-    sabnzbd = {
+    usenetClients.sabnzbd = {
       enable = true;
 
       settings = {

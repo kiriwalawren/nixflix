@@ -10,7 +10,7 @@
         type = lib.types.bool;
         default = enableDefault;
         description = ''
-          Whether to install this plugin's package into `services.navidrome.plugins`
+          Whether to install this plugin's package into `services.navidrome.withPlugins`
           and configure+enable it via the Navidrome API.
         '';
       };
@@ -23,9 +23,8 @@
 
           For a plugin not packaged in nixpkgs (i.e. not available under
           `pkgs.pkgsCross.wasi32.navidromePlugins`), wrap its `.ndp` release asset in a minimal derivation.
-          `passthru.isNavidromePlugin = true` is required, as `services.navidrome.plugins` only accepts packages
-          carrying that flag. Navidrome installs the plugin under this derivation's `pname` (or `bundleName`), so
-          `apiId` must match that same name.
+          Install it as `$out/share/plugins/<name>.ndp`. Navidrome names the plugin after that file, so
+          `apiId` must match `<name>`.
         '';
         example = lib.literalExpression ''
           pkgs.stdenvNoCC.mkDerivation {
@@ -37,10 +36,9 @@
             };
             dontUnpack = true;
             installPhase = '''
-              mkdir -p $out/share
-              cp $src $out/share/discord-rpc-nd.ndp
+              mkdir -p $out/share/plugins
+              cp $src $out/share/plugins/discord-rpc-nd.ndp
             ''';
-            passthru.isNavidromePlugin = true;
           }
         '';
       };

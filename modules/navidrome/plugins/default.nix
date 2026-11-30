@@ -1,6 +1,7 @@
 {
   config,
   lib,
+  options,
   pkgs,
   ...
 }:
@@ -45,9 +46,19 @@ in
         enabledPlugins = lib.filterAttrs (_: p: p.enable && p.package != null) cfg.plugins;
       in
       {
-        services.navidrome.plugins = lib.mapAttrsToList (_: p: p.package) enabledPlugins;
-
-        services.navidrome.settings.Plugins.Enabled = enabledPlugins != { };
+        services.navidrome =
+          let
+            packages = lib.mapAttrsToList (_: p: p.package) enabledPlugins;
+          in
+          {
+            settings.Plugins.Enabled = enabledPlugins != { };
+          }
+          // (
+            if options ? services.navidrome.withPlugins then
+              { withPlugins = _: packages; }
+            else
+              { plugins = packages; }
+          );
 
         assertions = [
           {
