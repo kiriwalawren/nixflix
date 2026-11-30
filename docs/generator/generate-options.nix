@@ -17,7 +17,7 @@ let
         default = { };
       };
       systemd = lib.mkOption {
-        type = lib.types.attrs;
+        type = lib.types.submodule { freeformType = lib.types.attrs; };
         default = { };
       };
       users = lib.mkOption {
