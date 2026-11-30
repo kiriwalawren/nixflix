@@ -111,6 +111,7 @@ nav:
       - getting-started/index.md
   - Examples:
       - Basic Setup: examples/basic-setup.md
+      - Music Server: examples/music-server.md
       - Radarr and Sonarr OIDC: examples/arr-oidc.md
       - Jellyfin Plugins: examples/jellyfin-plugins.md
       - Jellyfin Subtitles: examples/jellyfin-subtitles.md

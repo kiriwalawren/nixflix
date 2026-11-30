@@ -166,8 +166,9 @@ pkgs.testers.runNixOSTest {
     with subtest("the secret tuner URL stays out of the store and the state file"):
         # The unit's script is what holds the declarations: plain URLs as --arg,
         # secret files only by path (mkJqSecretArgs --rawfile).
-        script = machine.succeed("grep '^ExecStart=' /etc/systemd/system/jellyfin-livetv.service").split()[-1]
-        machine.fail(f"grep -l '{F}/b.m3u' {script}")
+        script = machine.succeed("grep '^ExecStart=' /etc/systemd/system/jellyfin-livetv.service").strip().removeprefix("ExecStart=")
+        machine.succeed(f"grep -q '{F}/a.m3u' {script}")
+        machine.fail(f"grep -q '{F}/b.m3u' {script}")
         assert f"{F}/b.m3u" not in machine.succeed(f"cat {STATE}"), "secret URL written to the state file"
 
     with subtest("channels and programmes appear"):

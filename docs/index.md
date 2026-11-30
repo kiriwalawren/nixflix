@@ -27,7 +27,7 @@ title: Getting Started
       config.apiKey = {_secret = "/run/secrets/prowlarr-api-key";};
     };
 
-    sabnzbd = {
+    usenetClients.sabnzbd = {
       enable = true;
       settings.misc.api_key = {_secret = "/run/secrets/sabnzbd-api-key";};
     };

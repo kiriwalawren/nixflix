@@ -108,6 +108,9 @@ Here's a minimal configuration to get started:
 
 ```nix
 {
+  # SABnzbd needs unrar, which is unfree
+  nixpkgs.config.allowUnfreePredicate = pkg: builtins.elem (lib.getName pkg) [ "unrar" ];
+
   nixflix = {
     enable = true;
     mediaDir = "/data/media";
@@ -143,15 +146,17 @@ Here's a minimal configuration to get started:
       };
     };
 
-    sabnzbd = {
+    usenetClients.sabnzbd = {
       enable = true;
       settings = {
         misc.api_key = {_secret = config.sops.secrets."sabnzbd/api_key".path;};
+        misc.nzb_key = {_secret = config.sops.secrets."sabnzbd/nzb_key".path;};
       };
     };
 
     jellyfin = {
       enable = true;
+      apiKey = {_secret = config.sops.secrets."jellyfin/api_key".path;};
       users.admin = {
         policy.isAdministrator = true;
         password = {_secret = config.sops.secrets."jellyfin/admin_password".path;};
