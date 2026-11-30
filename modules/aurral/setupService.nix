@@ -105,11 +105,11 @@ in
         ${apiUtil.preamble}
 
         echo "Setting Aurral download folder..."
-        DOWNLOAD_FOLDER_PAYLOAD=$(${pkgs.jq}/bin/jq -n \
+        LIBRARY_FOLDER_PAYLOAD=$(${pkgs.jq}/bin/jq -n \
           --arg downloadFolderPath ${escapeShellArg cfg.libraryDir} \
           '{ downloadFolderPath: $downloadFolderPath }')
         check_response "set download folder" "$(${
-          apiUtil.apiCall "POST" "/settings" "$DOWNLOAD_FOLDER_PAYLOAD"
+          apiUtil.apiCall "POST" "/settings" "$LIBRARY_FOLDER_PAYLOAD"
         })"
       '';
     };

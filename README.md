@@ -86,9 +86,8 @@ All Arr services (Sonarr, Radarr, Lidarr, Prowlarr) support:
 
 ### Aurral
 
-- Music discovery and requests
-- Automatic configuration with Starr services
-- Automatic integration with `slskd`
+- Music discovery, requests, and library management
+- Automatic integration with Prowlarr, SABnzbd, and `slskd`
 
 ### Pinchflat
 

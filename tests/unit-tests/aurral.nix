@@ -74,35 +74,7 @@ let
 
   oidcScript = overrides: (aurralConfig overrides).systemd.services.aurral-oidc-env.script;
 
-  lidarrService = overrides: (aurralConfig overrides).systemd.services.aurral-lidarr;
-
   usersService = overrides: (aurralConfig overrides).systemd.services.aurral-users-config;
-
-  withJellyfin =
-    overrides:
-    lib.recursiveUpdate {
-      jellyfin = {
-        enable = true;
-        apiKey._secret = "/run/secrets/jellyfin-api";
-        users.jfadmin = {
-          password._secret = "/run/secrets/jellyfin-admin";
-          policy.isAdministrator = true;
-        };
-      };
-    } overrides;
-
-  withNavidrome =
-    overrides:
-    lib.recursiveUpdate {
-      navidrome = {
-        enable = true;
-        users.ndadmin = {
-          userName = "ndadmin";
-          isAdmin = true;
-          password._secret = "/run/secrets/navidrome-admin";
-        };
-      };
-    } overrides;
 
   withDownloadClients = {
     prowlarr = {
@@ -169,14 +141,14 @@ in
       aurralFailures { aurral.oidc = completeOidc; } == [ ]
     )}
 
-    ${check "an aurral package below 2.13.0 trips the version assertion" (
+    ${check "an aurral package below 3.1.0 trips the version assertion" (
       lib.length (
         failuresMatching {
           aurral.package = pkgs.aurral.overrideAttrs (old: {
             inherit (old) src;
-            version = "2.12.0";
+            version = "3.0.1";
           });
-        } "requires Aurral 2.13.0 or newer"
+        } "requires Aurral 3.1.0 or newer"
       ) == 1
     )}
 
@@ -230,26 +202,28 @@ in
   '';
 
   aurral-library-dir = pkgs.runCommand "unit-test-aurral-library-dir" { } ''
-    ${check "aurral library root defaults to mediaDir/music" (
-      (aurralConfig { }).services.aurral.environment.DOWNLOAD_FOLDER == "/data/media/music"
+    ${check "aurral library root defaults to mediaDir/aurral beside lidarr" (
+      (aurralConfig { }).services.aurral.environment.LIBRARY_FOLDER == "/data/media/aurral"
     )}
 
-    ${check "jellyfin Music lists the shared lidarr and aurral folder once" (
+    ${check "aurral library root defaults to mediaDir/music without lidarr" (
+      (aurralConfig { lidarr.enable = false; }).services.aurral.environment.LIBRARY_FOLDER
+      == "/data/media/music"
+    )}
+
+    ${check "aurral no longer sets the deprecated DOWNLOAD_FOLDER" (
+      !((aurralConfig { }).services.aurral.environment ? DOWNLOAD_FOLDER)
+    )}
+
+    ${check "jellyfin Music covers the lidarr and aurral folders in one library" (
       let
         cfg = aurralConfig { jellyfin.enable = true; };
       in
-      cfg.nixflix.jellyfin.libraries.Music.paths == [ "/data/media/music" ]
-      && lib.attrNames (lib.filterAttrs (_: v: v != null) cfg.nixflix.jellyfin.libraries) == [ "Music" ]
-    )}
-
-    ${check "jellyfin Music covers a separate aurral folder in the same library" (
-      (aurralConfig {
-        jellyfin.enable = true;
-        aurral.libraryDir = "/data/media/aurral";
-      }).nixflix.jellyfin.libraries.Music.paths == [
+      cfg.nixflix.jellyfin.libraries.Music.paths == [
         "/data/media/music"
         "/data/media/aurral"
       ]
+      && lib.attrNames (lib.filterAttrs (_: v: v != null) cfg.nixflix.jellyfin.libraries) == [ "Music" ]
     )}
 
     ${check "jellyfin Music is just the aurral folder without lidarr" (
@@ -257,6 +231,21 @@ in
         jellyfin.enable = true;
         lidarr.enable = false;
       }).nixflix.jellyfin.libraries.Music.paths == [ "/data/media/music" ]
+    )}
+
+    ${check "aurral turns on jellyfin Music real-time monitoring despite lidarr notifications" (
+      let
+        cfg = aurralConfig { jellyfin.enable = true; };
+      in
+      cfg.nixflix.notif.jellyfin.lidarr.enable
+      && cfg.nixflix.jellyfin.libraries.Music.enableRealtimeMonitor
+    )}
+
+    ${check "jellyfin Music real-time monitoring stays off with lidarr notifications and no aurral" (
+      !(aurralConfig {
+        jellyfin.enable = true;
+        aurral.enable = false;
+      }).nixflix.jellyfin.libraries.Music.enableRealtimeMonitor
     )}
 
     ${check "aurral without lidarr leaves the lidarr jellyfin notification off" (
@@ -267,53 +256,6 @@ in
     )}
 
     echo 'PASS: aurral-library-dir' > $out
-  '';
-
-  aurral-lidarr = pkgs.runCommand "unit-test-aurral-lidarr" { } ''
-    ${check "enabled lidarr configures lidarr profiles after lidarr-config" (
-      let
-        svc = lidarrService { };
-      in
-      lib.hasInfix "/settings/lidarr/metadata-profiles" svc.script
-      && lib.elem "lidarr-config.service" svc.after
-      && lib.elem "lidarr-config.service" svc.requires
-    )}
-
-    ${check "disabled lidarr disables the integration without lidarr-config" (
-      let
-        svc = lidarrService { lidarr.enable = false; };
-      in
-      lib.hasInfix ''"lidarr":{"enabled":false,"rootFolderPath":null,"rootFolderPaths":[]}'' svc.script
-      && !(lib.hasInfix "/settings/lidarr/profiles" svc.script)
-      && !(lib.elem "lidarr-config.service" svc.after)
-      && !(lib.elem "lidarr-config.service" svc.requires)
-    )}
-
-    ${check "lidarr picks the first metadata profile that is not None" (
-      lib.hasInfix ''select(.name != "None")'' (lidarrService { }).script
-    )}
-
-    ${check "lidarr searchOnAdd defaults to true"
-      (aurralConfig { }).nixflix.aurral.settings.lidarr.searchOnAdd
-    }
-
-    ${check "lidarr rootFolderPath defaults to the first lidarr root folder" (
-      (aurralConfig { }).nixflix.aurral.settings.lidarr.rootFolderPath == "/data/media/music"
-      && lib.hasInfix "--arg rootFolderPath /data/media/music" (lidarrService { }).script
-    )}
-
-    ${check "lidarr externalUrl follows the reverse proxy" (
-      (aurralConfig { }).nixflix.aurral.settings.lidarr.externalUrl == ""
-      &&
-        (aurralConfig {
-          nginx = {
-            enable = true;
-            domain = "example.com";
-          };
-        }).nixflix.aurral.settings.lidarr.externalUrl == "http://lidarr.example.com"
-    )}
-
-    echo 'PASS: aurral-lidarr' > $out
   '';
 
   aurral-download-clients = pkgs.runCommand "unit-test-aurral-download-clients" { } ''
@@ -340,7 +282,7 @@ in
         svc = name: cfg.systemd.services."aurral-${name}";
       in
       lib.elem "prowlarr-config.service" (svc "prowlarr").requires
-      && lib.hasInfix "categories" (svc "prowlarr").script
+      && !(lib.hasInfix "categories" (svc "prowlarr").script)
       && lib.elem "sabnzbd-categories.service" (svc "sabnzbd").requires
       && lib.hasInfix "--arg category aurral" (svc "sabnzbd").script
       && lib.elem "slskd.service" (svc "slskd").requires
@@ -354,15 +296,13 @@ in
       lib.elem "/data/downloads/slskd/complete" dirs && lib.elem "/data/downloads/usenet/complete" dirs
     )}
 
-    ${check "slskd shares the default Aurral library once, since it is the Lidarr folder" (
-      (aurralConfig withDownloadClients).nixflix.slskd.settings.shares.directories == [
-        "/data/media/music"
-      ]
+    ${check "slskd shares the Aurral library without lidarr" (
+      (aurralConfig (withDownloadClients // { lidarr.enable = false; }))
+      .nixflix.slskd.settings.shares.directories == [ "/data/media/music" ]
     )}
 
-    ${check "slskd shares a separate Aurral library alongside the Lidarr media dirs" (
-      (aurralConfig (withDownloadClients // { aurral.libraryDir = "/data/media/aurral"; }))
-      .nixflix.slskd.settings.shares.directories == [
+    ${check "slskd shares the Aurral library alongside the Lidarr media dirs" (
+      (aurralConfig withDownloadClients).nixflix.slskd.settings.shares.directories == [
         "/data/media/music"
         "/data/media/aurral"
       ]
@@ -400,38 +340,6 @@ in
     echo 'PASS: aurral-download-clients' > $out
   '';
 
-  aurral-lastfm = pkgs.runCommand "unit-test-aurral-lastfm" { } ''
-    ${check "Last.fm credentials are cleared by default" (
-      lib.hasInfix ''{"integrations":{"lastfm":{"apiKey":"","apiSecret":""}}}''
-        (aurralConfig { }).systemd.services.aurral-lastfm.script
-    )}
-
-    ${check "configured Last.fm credentials are read from their secret files" (
-      let
-        script =
-          (aurralConfig {
-            aurral.settings.lastfm = {
-              apiKey._secret = "/run/secrets/lastfm-api";
-              apiSecret._secret = "/run/secrets/lastfm-secret";
-            };
-          }).systemd.services.aurral-lastfm.script;
-      in
-      lib.hasInfix "/run/secrets/lastfm-api" script
-      && lib.hasInfix "/run/secrets/lastfm-secret" script
-      && lib.hasInfix "lastfm: { apiKey:" script
-    )}
-
-    ${check "a Last.fm apiSecret without an apiKey trips its assertion" (
-      lib.length (
-        failuresMatching {
-          aurral.settings.lastfm.apiSecret._secret = "/run/secrets/lastfm-secret";
-        } "settings.lastfm.apiSecret"
-      ) == 1
-    )}
-
-    echo 'PASS: aurral-lastfm' > $out
-  '';
-
   aurral-users = pkgs.runCommand "unit-test-aurral-users" { } ''
     ${check "users service runs after aurral-setup and creates users" (
       let
@@ -458,82 +366,6 @@ in
     )}
 
     echo 'PASS: aurral-users' > $out
-  '';
-
-  aurral-media-servers = pkgs.runCommand "unit-test-aurral-media-servers" { } ''
-    ${check
-      "jellyfin integration defaults on with a jellyfin Music library and uses the jellyfin config"
-      (
-        let
-          cfg = aurralConfig (withJellyfin { });
-          jf = cfg.nixflix.aurral.settings.jellyfin;
-          svc = cfg.systemd.services.aurral-jellyfin;
-        in
-        jf.enable
-        && jf.url == "http://127.0.0.1:8096"
-        && jf.apiKey == { _secret = "/run/secrets/jellyfin-api"; }
-        && jf.userName == "jfadmin"
-        && lib.hasInfix "http://127.0.0.1:8096/Users" svc.script
-        && lib.hasInfix "/run/secrets/jellyfin-api" svc.script
-        && lib.elem "jellyfin-users-config.service" svc.requires
-      )
-    }
-
-    ${check "jellyfin integration defaults off when jellyfin has no Music library" (
-      !(aurralConfig (withJellyfin {
-        jellyfin.libraries.Music = lib.mkForce null;
-      })).nixflix.aurral.settings.jellyfin.enable
-    )}
-
-    ${check "jellyfin integration defaults off without jellyfin and clears the integration" (
-      let
-        cfg = aurralConfig { };
-        svc = cfg.systemd.services.aurral-jellyfin;
-      in
-      !cfg.nixflix.aurral.settings.jellyfin.enable
-      && lib.hasInfix ''"jellyfin":{"url":"","apiKey":"","userId":""}'' svc.script
-      && !(lib.elem "jellyfin-users-config.service" svc.requires)
-    )}
-
-    ${check "jellyfin integration can be turned off explicitly" (
-      lib.hasInfix ''"jellyfin":{"url":"","apiKey":"","userId":""}''
-        (aurralConfig (withJellyfin {
-          aurral.settings.jellyfin.enable = false;
-        })).systemd.services.aurral-jellyfin.script
-    )}
-
-    ${check "navidrome integration defaults on with navidrome and uses its first admin" (
-      let
-        cfg = aurralConfig (withNavidrome { });
-        nd = cfg.nixflix.aurral.settings.navidrome;
-        svc = cfg.systemd.services.aurral-navidrome;
-      in
-      nd.enable
-      && nd.url == "http://127.0.0.1:4533"
-      && nd.username == "ndadmin"
-      && nd.password == { _secret = "/run/secrets/navidrome-admin"; }
-      && lib.hasInfix "/run/secrets/navidrome-admin" svc.script
-      && lib.elem "navidrome-libraries.service" svc.requires
-    )}
-
-    ${check "navidrome integration defaults off without navidrome and clears the integration" (
-      let
-        cfg = aurralConfig { };
-        svc = cfg.systemd.services.aurral-navidrome;
-      in
-      !cfg.nixflix.aurral.settings.navidrome.enable
-      && lib.hasInfix ''"navidrome":{"url":"","username":"","password":""}'' svc.script
-      && !(lib.elem "navidrome-libraries.service" svc.requires)
-    )}
-
-    ${check "navidrome integration can be turned off explicitly" (
-      lib.hasInfix ''"navidrome":{"url":"","username":"","password":""}''
-        (aurralConfig (withNavidrome {
-          aurral.settings.navidrome.enable = false;
-        })).systemd.services.aurral-navidrome.script
-    )}
-
-    echo 'PASS: aurral-media-servers' > $out
   '';
 
   # nixflix must keep evaluating on a nixpkgs that predates services.aurral

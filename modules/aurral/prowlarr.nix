@@ -21,8 +21,7 @@ let
     PAYLOAD=$(${pkgs.jq}/bin/jq -n \
       ${prowlarrJq.flagsString} \
       --arg url ${escapeShellArg prowlarrCfg.url} \
-      --argjson categories ${escapeShellArg (builtins.toJSON prowlarrCfg.categories)} \
-      '{ integrations: { prowlarr: { enabled: true, url: $url, apiKey: ${prowlarrJq.refs.prowlarrApiKey}, categories: $categories } } }')
+      '{ integrations: { prowlarr: { enabled: true, url: $url, apiKey: ${prowlarrJq.refs.prowlarrApiKey} } } }')
     check_response "save Prowlarr connection" "$(${apiCall "POST" "/settings" "$PAYLOAD"})"
   '';
 

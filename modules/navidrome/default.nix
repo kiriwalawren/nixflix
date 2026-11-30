@@ -19,8 +19,6 @@ let
     ++ lib.optional aurral.enable aurral.libraryDir
   );
 
-  libraryName =
-    path: if aurral.enable && path == aurral.libraryDir then "Aurral Playlists" else baseNameOf path;
 in
 {
   imports = [
@@ -35,7 +33,7 @@ in
       freeformType = lib.types.attrsOf lib.types.anything;
 
       config.libraries = lib.listToAttrs (
-        map (path: lib.nameValuePair (libraryName path) { path = lib.mkDefault path; }) (
+        map (path: lib.nameValuePair (baseNameOf path) { path = lib.mkDefault path; }) (
           lib.filter (path: path != navidrome.config.settings.MusicFolder) defaultLibraryPaths
         )
       );
@@ -147,9 +145,8 @@ in
             (the music files are left alone).
 
             By default, every Lidarr root folder and `nixflix.aurral.libraryDir` that isn't
-            `settings.MusicFolder` becomes a library, each path once. Lidarr folders are named
-            after their last path component. The Aurral folder is named `Aurral Playlists`, because
-            Aurral's Navidrome integration renames the library at that path to it.
+            `settings.MusicFolder` becomes a library, each path once, named after its last path
+            component.
           '';
         };
 

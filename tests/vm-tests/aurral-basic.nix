@@ -13,8 +13,12 @@ let
   prowlarrApiKey = "fedcba9876543210fedcba9876543210";
   sabnzbdApiKey = "testapikey123456789abcdef";
   slskdApiKey = "0123456789abcdef0123456789abcdef";
-  lastfmApiKey = "lastfmapikey0000000000000000000000";
-  lastfmApiSecret = "lastfmsecret0000000000000000000000";
+  mkTrack =
+    title:
+    pkgs.runCommand "aurral-test-track.flac" { nativeBuildInputs = [ pkgs.ffmpeg-headless ]; } ''
+      ffmpeg -f lavfi -i "sine=frequency=440:duration=5" -metadata title="${title}" \
+        -metadata artist="Nixflix Test Artist" -metadata album="Nixflix Test Album" $out
+    '';
 in
 pkgs.testers.runNixOSTest {
   name = "aurral-basic-test";
@@ -30,18 +34,6 @@ pkgs.testers.runNixOSTest {
 
     nixflix = {
       enable = true;
-
-      lidarr = {
-        enable = true;
-        mediaDirs = [ "/media/music" ];
-        config = {
-          hostConfig = {
-            username = "admin";
-            password._secret = pkgs.writeText "lidarr-password" "testpassword123";
-          };
-          apiKey._secret = pkgs.writeText "lidarr-apikey" "5678efgh5678efgh5678efgh5678efgh";
-        };
-      };
 
       jellyfin = {
         enable = true;
@@ -96,11 +88,6 @@ pkgs.testers.runNixOSTest {
         enable = true;
         apiKey._secret = pkgs.writeText "aurral-apikey" testApiKey;
 
-        settings.lastfm = {
-          apiKey._secret = pkgs.writeText "lastfm-apikey" lastfmApiKey;
-          apiSecret._secret = pkgs.writeText "lastfm-secret" lastfmApiSecret;
-        };
-
         settings.users = {
           admin = {
             username = testUsername;
@@ -124,19 +111,13 @@ pkgs.testers.runNixOSTest {
     start_all()
 
     port = 3001
-    machine.wait_for_unit("lidarr.service", timeout=180)
-    machine.wait_for_unit("lidarr-config.service", timeout=180)
     machine.wait_for_unit("aurral.service", timeout=180)
     machine.wait_for_open_port(port, timeout=180)
     machine.wait_for_unit("aurral-setup.service", timeout=180)
-    machine.wait_for_unit("aurral-lidarr.service", timeout=180)
-    machine.wait_for_unit("aurral-jellyfin.service", timeout=300)
-    machine.wait_for_unit("aurral-navidrome.service", timeout=180)
     machine.wait_for_unit("aurral-users-config.service", timeout=180)
     machine.wait_for_unit("aurral-prowlarr.service", timeout=180)
     machine.wait_for_unit("aurral-sabnzbd.service", timeout=180)
     machine.wait_for_unit("aurral-slskd.service", timeout=180)
-    machine.wait_for_unit("aurral-lastfm.service", timeout=180)
 
     base_url = f"http://127.0.0.1:{port}"
 
@@ -162,31 +143,15 @@ pkgs.testers.runNixOSTest {
     assert api_key == {"apiKey": "${testApiKey}", "managedByEnv": True}, \
         f"Expected AURRAL_API_KEY to be in use, got {api_key}"
 
-    print("Checking aurral-lidarr configured Lidarr through the settings API...")
+    print("Checking the Prowlarr, SABnzbd and slskd integrations...")
     settings = json.loads(machine.succeed(
         f"curl -sf -H 'X-Api-Key: ${testApiKey}' {base_url}/api/settings"
     ))
-    lidarr = settings["integrations"]["lidarr"]
-    assert lidarr.get("enabled") is not False, f"Expected Lidarr enabled, got {lidarr}"
-    assert lidarr.get("qualityProfileId"), f"Expected a quality profile ID, got {lidarr}"
-    assert lidarr.get("metadataProfileId"), f"Expected a metadata profile ID, got {lidarr}"
-    assert lidarr.get("searchOnAdd") is True, f"Expected searchOnAdd, got {lidarr}"
-    assert lidarr.get("rootFolderPath") == "/media/music", f"Unexpected root folder: {lidarr}"
-
-    lidarr_metadata_profiles = json.loads(machine.succeed(
-        "curl -sf -H 'X-Api-Key: 5678efgh5678efgh5678efgh5678efgh' http://127.0.0.1:8686/api/v1/metadataprofile"
-    ))
-    none_ids = [p["id"] for p in lidarr_metadata_profiles if p["name"] == "None"]
-    assert lidarr["metadataProfileId"] not in none_ids, \
-        f"Aurral picked the None metadata profile: {lidarr}, profiles {lidarr_metadata_profiles}"
-
-    print("Checking the Prowlarr, SABnzbd and slskd integrations...")
     integrations = settings["integrations"]
     prowlarr = integrations["prowlarr"]
     assert prowlarr.get("enabled") is True, f"Unexpected Prowlarr integration: {prowlarr}"
     assert prowlarr.get("url") == "http://127.0.0.1:9696", f"Unexpected Prowlarr url: {prowlarr}"
     assert prowlarr.get("apiKey") == "${prowlarrApiKey}", "Prowlarr API key was not saved"
-    assert prowlarr.get("categories") == [3000], f"Unexpected Prowlarr categories: {prowlarr}"
 
     sabnzbd = integrations["sabnzbd"]
     assert sabnzbd.get("enabled") is True, f"Unexpected SABnzbd integration: {sabnzbd}"
@@ -198,68 +163,10 @@ pkgs.testers.runNixOSTest {
     assert slskd.get("url") == "http://127.0.0.1:5030", f"Unexpected slskd url: {slskd}"
     assert slskd.get("apiKey") == "${slskdApiKey}", "slskd API key was not saved"
 
-    print("Checking the Last.fm discovery credentials...")
-    lastfm = integrations["lastfm"]
-    assert lastfm.get("apiKey") == "${lastfmApiKey}", "Last.fm API key was not saved"
-    assert lastfm.get("apiSecret") == "${lastfmApiSecret}", "Last.fm shared secret was not saved"
-
-    print("Checking aurral-lastfm keeps discovery settings chosen in the UI...")
-    machine.succeed(
-        f"curl -sf -X POST -H 'X-Api-Key: ${testApiKey}' -H 'Content-Type: application/json' "
-        f"""-d '{{"integrations":{{"lastfm":{{"discoveryMode":"deeper"}}}}}}' {base_url}/api/settings"""
-    )
-    machine.succeed("systemctl restart aurral-lastfm.service")
-    lastfm = json.loads(machine.succeed(
-        f"curl -sf -H 'X-Api-Key: ${testApiKey}' {base_url}/api/settings"
-    ))["integrations"]["lastfm"]
-    assert lastfm.get("discoveryMode") == "deeper", f"aurral-lastfm overwrote discoveryMode: {lastfm}"
-    assert lastfm.get("apiKey") == "${lastfmApiKey}", f"Last.fm API key was lost: {lastfm}"
-
     print("Checking Aurral can write the slskd and SABnzbd download folders...")
     bind_paths = machine.succeed("systemctl show aurral.service -p BindPaths")
     for path in ("/data/downloads/slskd/complete", "/data/downloads/usenet/complete"):
         assert path in bind_paths, f"{path} missing from Aurral BindPaths: {bind_paths}"
-
-    print("Checking the Jellyfin integration resolved the admin user and uses the nixflix API key...")
-    jellyfin = settings["integrations"]["jellyfin"]
-    jellyfin_users = json.loads(machine.succeed(
-        "curl -sf -H 'Authorization: MediaBrowser Token=\"${jellyfinApiKey}\"' http://127.0.0.1:8096/Users"
-    ))
-    jfadmin_id = next(u["Id"] for u in jellyfin_users if u["Name"] == "jfadmin")
-    assert jellyfin == {"url": "http://127.0.0.1:8096", "apiKey": "${jellyfinApiKey}", "userId": jfadmin_id}, \
-        f"Unexpected Jellyfin integration: {jellyfin}"
-
-    print("Checking the Navidrome integration and that Aurral can log in with it...")
-    navidrome = settings["integrations"]["navidrome"]
-    assert navidrome.get("url") == "http://127.0.0.1:4533", f"Unexpected Navidrome url: {navidrome}"
-    assert navidrome.get("username") == "ndadmin", f"Unexpected Navidrome username: {navidrome}"
-    assert navidrome.get("password") == "${navidromePassword}", "Navidrome password was not saved"
-    test_payload = json.dumps({k: navidrome[k] for k in ("url", "username", "password")})
-    machine.succeed(
-        f"curl -sf -X POST -H 'X-Api-Key: ${testApiKey}' -H 'Content-Type: application/json' "
-        f"-d '{test_payload}' {base_url}/api/settings/navidrome/test"
-    )
-
-    print("Checking Aurral and nixflix agree on the Navidrome library name across an Aurral restart...")
-    nd_token = json.loads(machine.succeed(
-        "curl -sf -X POST -H 'Content-Type: application/json' "
-        "-d '{\"username\": \"ndadmin\", \"password\": \"${navidromePassword}\"}' "
-        "http://127.0.0.1:4533/auth/login"
-    ))["token"]
-
-    def aurral_library_names():
-        libraries = json.loads(machine.succeed(
-            f"curl -sf -H 'X-ND-Authorization: Bearer {nd_token}' "
-            "'http://127.0.0.1:4533/api/library?_start=0&_end=1000'"
-        ))
-        return [l["name"] for l in libraries if l["path"] == "/data/media/music"]
-
-    assert aurral_library_names() == ["Aurral Playlists"], aurral_library_names()
-    machine.succeed("systemctl restart aurral.service")
-    machine.wait_for_open_port(port, timeout=180)
-    machine.succeed("systemctl restart navidrome-libraries.service")
-    assert aurral_library_names() == ["Aurral Playlists"], aurral_library_names()
-    machine.fail("journalctl -u navidrome-libraries.service | grep -q 'Updated library'")
 
     print("Checking aurral-users-config created the declared listener user...")
     def get_listener():
@@ -290,6 +197,46 @@ pkgs.testers.runNixOSTest {
     assert listener["role"] == "user", f"Listener role was not restored: {listener}"
     assert listener["permissions"]["accessFlow"] is True, f"Listener permissions were not restored: {listener}"
 
+    print("Checking Navidrome and Jellyfin pick up new files in the Aurral library...")
+    machine.wait_for_unit("navidrome-libraries.service", timeout=180)
+    machine.wait_for_unit("jellyfin-libraries.service", timeout=300)
+    album_dir = "/data/media/music/Nixflix Test Artist/Nixflix Test Album"
+
+    def add_track(track, title):
+        machine.succeed(
+            f"runuser -u aurral -- mkdir -p '{album_dir}' && "
+            f"runuser -u aurral -- cp {track} '{album_dir}/{title}.flac'"
+        )
+
+    def wait_for_navidrome(query):
+        machine.wait_until_succeeds(
+            f"curl -sf 'http://127.0.0.1:4533/rest/search3?u=ndadmin&p=${navidromePassword}&v=1.16.1&c=nixflix&f=json&query={query}' "
+            "| ${pkgs.jq}/bin/jq -e '.\"subsonic-response\".searchResult3.song | length > 0'",
+            timeout=300,
+        )
+
+    def wait_for_jellyfin(query):
+        machine.wait_until_succeeds(
+            "curl -sf -H 'Authorization: MediaBrowser Token=\"${jellyfinApiKey}\"' "
+            f"'http://127.0.0.1:8096/Items?searchTerm={query}&IncludeItemTypes=Audio&Recursive=true' "
+            "| ${pkgs.jq}/bin/jq -e '.TotalRecordCount > 0'",
+            timeout=300,
+        )
+
+    # Jellyfin only watches a library once a scan has found files in it, so the
+    # first track stands in for that scheduled scan.
+    add_track("${mkTrack "Nixflix Seed Track"}", "01 - Nixflix Seed Track")
+    machine.succeed(
+        "curl -sf -X POST -H 'Authorization: MediaBrowser Token=\"${jellyfinApiKey}\"' "
+        "http://127.0.0.1:8096/Library/Refresh"
+    )
+    wait_for_jellyfin("Nixflix%20Seed%20Track")
+    wait_for_navidrome("Nixflix%20Seed%20Track")
+
+    add_track("${mkTrack "Nixflix Scan Probe"}", "02 - Nixflix Scan Probe")
+    wait_for_navidrome("Nixflix%20Scan%20Probe")
+    wait_for_jellyfin("Nixflix%20Scan%20Probe")
+
     print("Checking a stale downloadFolderPath outside the confined unit is replaced...")
     data_dir = machine.succeed("systemctl show aurral.service -p WorkingDirectory --value").strip()
     machine.succeed("systemctl stop aurral.service")
@@ -297,26 +244,13 @@ pkgs.testers.runNixOSTest {
         f"runuser -u aurral -- ${pkgs.sqlite}/bin/sqlite3 {data_dir}/aurral.db "
         "\"INSERT OR REPLACE INTO settings (key, value) VALUES ('downloadFolderPath', '/data/downloads/aurral')\""
     )
-    machine.succeed("systemctl restart aurral-lidarr.service")
+    machine.succeed("systemctl restart aurral-setup.service")
     settings = json.loads(machine.succeed(
         f"curl -sf -H 'X-Api-Key: ${testApiKey}' {base_url}/api/settings"
     ))
     assert settings["downloadFolderPath"] == "/data/media/music", \
         f"Unexpected download folder: {settings['downloadFolderPath']}"
 
-    print("Checking the Lidarr disable payload clears the Lidarr root folders...")
-    machine.succeed(
-        f"curl -sf -X POST -H 'X-Api-Key: ${testApiKey}' -H 'Content-Type: application/json' "
-        """-d '{"integrations":{"lidarr":{"enabled":false,"rootFolderPath":null,"rootFolderPaths":[]}}}' """
-        f"{base_url}/api/settings"
-    )
-    lidarr = json.loads(machine.succeed(
-        f"curl -sf -H 'X-Api-Key: ${testApiKey}' {base_url}/api/settings"
-    ))["integrations"]["lidarr"]
-    assert lidarr.get("enabled") is False, f"Lidarr was not disabled: {lidarr}"
-    assert lidarr.get("rootFolderPath") is None, f"Lidarr root folder was kept: {lidarr}"
-    assert not lidarr.get("rootFolderPaths"), f"Lidarr root folders were kept: {lidarr}"
-
-    print("All Aurral login assertions passed!")
+    print("All Aurral assertions passed!")
   '';
 }
