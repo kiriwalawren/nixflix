@@ -2,8 +2,29 @@
 with lib;
 let
   cfg = config.nixflix.vpn;
+  applyResolvedFix = config.nixflix.enable && config.services.resolved.enable;
 in
 {
+  # VPN-Confinement's resolv.conf bind lands on resolved's stub-resolv.conf, which
+  # resolved replaces via rename() on DNS changes, detaching the bind. A private
+  # tmpfs keeps the bind intact. See tests/vm-tests/vpn-resolved-dns.nix
+  options.systemd.services = mkOption {
+    type = types.attrsOf (
+      types.submodule (
+        { config, ... }: {
+          config = mkIf (applyResolvedFix && config.vpnConfinement.enable) {
+            serviceConfig = {
+              TemporaryFileSystem = [ "/run/systemd/resolve" ];
+              BindReadOnlyPaths = [
+                "/etc/netns/${config.vpnConfinement.vpnNamespace}/resolv.conf:/run/systemd/resolve/stub-resolv.conf"
+              ];
+            };
+          };
+        }
+      )
+    );
+  };
+
   imports = [
     (mkRenamedOptionModule [ "nixflix" "vpn" "accessibleFrom" ] [ "nixflix" "vpn" "allowedIngress" ])
     (mkRemovedOptionModule [ "nixflix" "vpn" "openVPNPorts" ]
