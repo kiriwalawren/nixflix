@@ -53,7 +53,6 @@ pkgsUnfree.testers.runNixOSTest {
         serverConfig = {
           LegalNotice.Accepted = true;
           Preferences.WebUI = {
-            Username = "admin";
             LocalHostAuth = false;
             Locale = "en";
           };
@@ -112,6 +111,9 @@ pkgsUnfree.testers.runNixOSTest {
     assert sonarr_qbit["implementationName"] == "qBittorrent", "Expected qBittorrent implementation"
     sonarr_category = next(f for f in sonarr_qbit["fields"] if f["name"] == "tvCategory")
     assert sonarr_category["value"] == "sonarr", f"Expected tvCategory 'sonarr', found {sonarr_category['value']}"
+    sonarr_username = next(f for f in sonarr_qbit["fields"] if f["name"] == "username")
+    assert sonarr_username["value"] == "admin", \
+        f"Expected username to default to 'admin', found {sonarr_username.get('value')}"
     assert sonarr_qbit["enable"] is True, \
         f"Expected download client to be enabled (top-level override), found {sonarr_qbit['enable']}"
     assert sonarr_qbit["priority"] == 25, \

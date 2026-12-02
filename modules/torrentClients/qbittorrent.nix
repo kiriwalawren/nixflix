@@ -175,19 +175,27 @@ in
             };
           };
 
-          Preferences.WebUI.Address = mkOption {
-            type = types.str;
-            default =
-              if config.nixflix.vpn.enable && cfg.vpn.enable then
-                config.vpnNamespaces.${cfg.vpn.namespace}.namespaceAddress
-              else
-                "127.0.0.1";
-            defaultText = literalExpression ''
-              if config.nixflix.vpn.enable && config.nixflix.torrentClients.qbittorrent.vpn.enable
-              then config.vpnNamespaces.$${config.nixflix.torrentClients.qbittorrent.vpn.namespace}.namespaceAddress
-              else "127.0.0.1"
-            '';
-            description = "Bind address for the WebUI";
+          Preferences.WebUI = {
+            Address = mkOption {
+              type = types.str;
+              default =
+                if config.nixflix.vpn.enable && cfg.vpn.enable then
+                  config.vpnNamespaces.${cfg.vpn.namespace}.namespaceAddress
+                else
+                  "127.0.0.1";
+              defaultText = literalExpression ''
+                if config.nixflix.vpn.enable && config.nixflix.torrentClients.qbittorrent.vpn.enable
+                then config.vpnNamespaces.$${config.nixflix.torrentClients.qbittorrent.vpn.namespace}.namespaceAddress
+                else "127.0.0.1"
+              '';
+              description = "Bind address for the WebUI";
+            };
+
+            Username = mkOption {
+              type = types.str;
+              default = "admin";
+              description = "Username for the WebUI. Also used by the Starr services to connect to qBittorrent.";
+            };
           };
         };
 
