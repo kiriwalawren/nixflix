@@ -71,6 +71,22 @@ in
       description = "Port on which Seerr listens";
     };
 
+    bindAddress = mkOption {
+      type = types.str;
+      default =
+        if config.nixflix.vpn.enable && config.nixflix.seerr.vpn.enable then
+          config.vpnNamespaces.${config.nixflix.seerr.vpn.namespace}.namespaceAddress
+        else
+          "127.0.0.1";
+      defaultText = literalExpression ''
+        if config.nixflix.vpn.enable && config.nixflix.seerr.vpn.enable
+        then config.vpnNamespaces.$${config.nixflix.seerr.vpn.namespace}.namespaceAddress
+        else "127.0.0.1"
+      '';
+      example = "0.0.0.0";
+      description = "Address Seerr listens on.";
+    };
+
     openFirewall = mkOption {
       type = types.bool;
       default = false;
@@ -116,10 +132,10 @@ in
       type = types.str;
       readOnly = true;
       default =
-        if config.nixflix.vpn.enable && config.nixflix.seerr.vpn.enable then
-          config.vpnNamespaces.${config.nixflix.seerr.vpn.namespace}.namespaceAddress
+        if config.nixflix.seerr.bindAddress == "0.0.0.0" then
+          "127.0.0.1"
         else
-          "127.0.0.1";
+          config.nixflix.seerr.bindAddress;
       description = "Address for connecting to this service.";
     };
   };

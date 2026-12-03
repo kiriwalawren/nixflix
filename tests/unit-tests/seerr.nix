@@ -3,6 +3,7 @@
   lib,
   evalConfig,
   assertTest,
+  check,
   ...
 }:
 let
@@ -197,4 +198,31 @@ in
         nixflix.seerr.jellyfin.excludeLibraries = [ "Movies" ];
       }
   ) "1,3";
+
+  seerr-bind-address =
+    let
+      bindsTo =
+        bindAddress:
+        let
+          cfg =
+            (seerrWith (lib.optionalAttrs (bindAddress != null) { nixflix.seerr = { inherit bindAddress; }; }))
+            .config;
+        in
+        {
+          host = cfg.systemd.services.seerr.environment.HOST;
+          inherit (cfg.nixflix.seerr) connectionAddress;
+        };
+      default = bindsTo null;
+      all = bindsTo "0.0.0.0";
+      lan = bindsTo "192.168.1.10";
+    in
+    pkgs.runCommand "unit-test-seerr-bind-address" { } ''
+      ${check "default HOST is 127.0.0.1" (default.host == "127.0.0.1")}
+      ${check "default connectionAddress is 127.0.0.1" (default.connectionAddress == "127.0.0.1")}
+      ${check "0.0.0.0 sets HOST" (all.host == "0.0.0.0")}
+      ${check "0.0.0.0 connects via 127.0.0.1" (all.connectionAddress == "127.0.0.1")}
+      ${check "LAN IP sets HOST" (lan.host == "192.168.1.10")}
+      ${check "LAN IP is the connectionAddress" (lan.connectionAddress == "192.168.1.10")}
+      echo 'PASS: seerr-bind-address' > $out
+    '';
 }
