@@ -35,6 +35,11 @@ pkgsUnfree.testers.runNixOSTest {
 
       flaresolverr.enable = true;
 
+      downloadarr.qbittorrent.prowlarrCategoryMappings = {
+        sonarr = [ 5000 ];
+        radarr = [ 2000 ];
+      };
+
       torrentClients.qbittorrent = {
         enable = true;
         webuiPort = 8282;
@@ -117,6 +122,15 @@ pkgsUnfree.testers.runNixOSTest {
         f"Expected qBittorrent download client, found {clients_list}"
     assert qbittorrent['implementationName'] == 'qBittorrent', \
         "Expected qBittorrent implementation"
+
+    expected_mappings = [
+        {"clientCategory": "sonarr", "categories": [5000]},
+        {"clientCategory": "radarr", "categories": [2000]},
+    ]
+    assert qbittorrent["categories"] == expected_mappings, \
+        f"Expected qBittorrent mapped categories {expected_mappings}, got {qbittorrent['categories']}"
+    assert sabnzbd["categories"] == [], \
+        f"Expected no SABnzbd mapped categories, got {sabnzbd['categories']}"
 
     # Wait for tags and indexer proxies services
     machine.wait_for_unit("prowlarr-tags.service", timeout=60)

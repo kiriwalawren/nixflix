@@ -42,6 +42,36 @@ let
     description = "Categories per Starr service instance";
   };
 
+  mkMappingOption =
+    serviceName: newznabCategory:
+    mkOption {
+      type = types.listOf types.int;
+      default = optional config.nixflix.${serviceName}.enable newznabCategory;
+      defaultText = literalExpression "lib.optional config.nixflix.${serviceName}.enable ${toString newznabCategory}";
+      example = [ newznabCategory ];
+      description = ''
+        Indexer categories that Prowlarr sends to `categories.${serviceName}` on this client.
+        An empty list omits the mapping.
+      '';
+    };
+
+  prowlarrCategoryMappingsOption = mkOption {
+    type = types.submodule {
+      options = {
+        radarr = mkMappingOption "radarr" 2000;
+        sonarr = mkMappingOption "sonarr" 5000;
+        sonarr-anime = mkMappingOption "sonarr-anime" 5070;
+        lidarr = mkMappingOption "lidarr" 3000;
+      };
+    };
+    default = { };
+    description = ''
+      Prowlarr's "Mapped Categories" for this client. A release grabbed from Prowlarr's
+      Search page goes to the client category of the service whose indexer categories match it,
+      instead of `categories.prowlarr`. Replaces any mappings set in Prowlarr's UI.
+    '';
+  };
+
   mkDownloadClientType =
     {
       implementationName,
@@ -115,6 +145,8 @@ let
         );
 
         categories = categoriesOption;
+
+        prowlarrCategoryMappings = prowlarrCategoryMappingsOption;
       }
       // extraOptions;
     };

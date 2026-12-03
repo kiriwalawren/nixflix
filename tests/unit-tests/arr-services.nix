@@ -328,6 +328,70 @@
       echo 'PASS: downloadarr-qbittorrent-username' > $out
     '';
 
+  downloadarr-prowlarr-category-mappings =
+    let
+      mkArr = port: {
+        enable = true;
+        config = {
+          hostConfig = {
+            inherit port;
+            username = "admin";
+            password._secret = "/run/secrets/arr-pass";
+          };
+          apiKey._secret = "/run/secrets/arr-api";
+        };
+      };
+      config = evalConfig [
+        {
+          nixflix = {
+            enable = true;
+            prowlarr = mkArr 9696;
+            sonarr = mkArr 8989;
+            sonarr-anime = mkArr 8990;
+            radarr = mkArr 7878;
+            torrentClients.qbittorrent = {
+              enable = true;
+              password = "test123";
+            };
+            downloadarr.qbittorrent.categories.radarr = "movies";
+          };
+        }
+      ];
+      units = config.config.systemd.services;
+      prowlarrScript = units.prowlarr-downloadclients.script;
+      radarrScript = units.radarr-downloadclients.script;
+      expected = builtins.toJSON [
+        {
+          clientCategory = "sonarr-anime";
+          categories = [ 5070 ];
+        }
+        {
+          clientCategory = "sonarr";
+          categories = [ 5000 ];
+        }
+        {
+          clientCategory = "movies";
+          categories = [ 2000 ];
+        }
+      ];
+    in
+    pkgs.runCommand "unit-test-downloadarr-prowlarr-category-mappings" { } ''
+      ${check "prowlarr client gets mappings for enabled services, anime first, using client categories" (
+        lib.hasInfix ''"categories":${expected}'' prowlarrScript
+      )}
+      ${check "prowlarr client keeps its own category" (
+        lib.hasInfix ''"category":"prowlarr"'' prowlarrScript
+      )}
+      ${check "mapping options are not sent to any service" (
+        !lib.hasInfix "prowlarrCategoryMappings" prowlarrScript
+        && !lib.hasInfix "prowlarrCategoryMappings" radarrScript
+      )}
+      ${check "non-prowlarr services get no mapped categories" (
+        !lib.hasInfix "clientCategory" radarrScript
+      )}
+      echo 'PASS: downloadarr-prowlarr-category-mappings' > $out
+    '';
+
   # LoadCredential replaces the old -env root service; verify the generated unit
   arr-load-credential =
     let
