@@ -295,6 +295,39 @@
       echo 'PASS: download-clients-no-reverse-proxy' > $out
     '';
 
+  downloadarr-qbittorrent-username =
+    let
+      mkConfig =
+        serverConfig:
+        evalConfig [
+          {
+            nixflix = {
+              enable = true;
+              torrentClients.qbittorrent = {
+                enable = true;
+                password = "test123";
+                inherit serverConfig;
+              };
+            };
+          }
+        ];
+      defaultConfig = (mkConfig { }).config;
+      defaultUsername = defaultConfig.nixflix.downloadarr.qbittorrent.username;
+      customUsername =
+        (mkConfig { Preferences.WebUI.Username = "custom"; })
+        .config.nixflix.downloadarr.qbittorrent.username;
+    in
+    pkgs.runCommand "unit-test-downloadarr-qbittorrent-username" { } ''
+      ${check "qbittorrent username defaults to admin when WebUI.Username is unset" (
+        defaultUsername == "admin"
+      )}
+      ${check "qbittorrent serverConfig WebUI.Username defaults to admin" (
+        defaultConfig.services.qbittorrent.serverConfig.Preferences.WebUI.Username == "admin"
+      )}
+      ${check "qbittorrent username follows serverConfig WebUI.Username" (customUsername == "custom")}
+      echo 'PASS: downloadarr-qbittorrent-username' > $out
+    '';
+
   # LoadCredential replaces the old -env root service; verify the generated unit
   arr-load-credential =
     let
