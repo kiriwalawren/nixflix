@@ -237,11 +237,7 @@ in
           wantedBy = [ "multi-user.target" ];
 
           environment = {
-            HOST =
-              if config.nixflix.vpn.enable && cfg.vpn.enable then
-                config.vpnNamespaces.${cfg.vpn.namespace}.namespaceAddress
-              else
-                "127.0.0.1";
+            HOST = cfg.bindAddress;
             PORT = toString cfg.port;
             CONFIG_DIRECTORY = cfg.dataDir;
           }
