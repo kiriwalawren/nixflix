@@ -47,11 +47,33 @@ let
       stripped = builtins.removeAttrs client [
         "categories"
         "dependencies"
+        "prowlarrCategoryMappings"
       ];
       categoryField = categoryFieldFor serviceName;
       categoryValue = client.categories.${serviceName};
+      mappings = client.prowlarrCategoryMappings or { };
+      # sonarr-anime precedes sonarr: Prowlarr takes the first direct match, and 5070 is under 5000
+      mappedCategories =
+        concatMap
+          (
+            svc:
+            optional ((mappings.${svc} or [ ]) != [ ]) {
+              clientCategory = client.categories.${svc};
+              categories = mappings.${svc};
+            }
+          )
+          [
+            "sonarr-anime"
+            "sonarr"
+            "radarr"
+            "lidarr"
+          ];
     in
-    stripped // { ${categoryField} = categoryValue; };
+    stripped
+    // {
+      ${categoryField} = categoryValue;
+    }
+    // optionalAttrs (serviceName == "prowlarr") { categories = mappedCategories; };
 
   mkDownloadClientsService =
     serviceName:
