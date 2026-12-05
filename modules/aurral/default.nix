@@ -306,8 +306,6 @@ in
           // optionalAttrs (config.nixflix.globals.uids ? ${cfg.user}) {
             uid = mkForce config.nixflix.globals.uids.${cfg.user};
           };
-
-        groups.${cfg.group} = mkForce { };
       };
 
       systemd.tmpfiles.settings."10-aurral" = {
