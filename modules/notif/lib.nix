@@ -4,6 +4,7 @@ rec {
     "sonarr"
     "sonarr-anime"
     "radarr"
+    "radarr-anime"
     "lidarr"
     "seerr"
   ];
@@ -155,13 +156,20 @@ rec {
   seerrTypes =
     resolved: foldl' (acc: e: acc + (if resolved.${e.name} or false then e.bit else 0)) 0 seerrEvents;
 
-  baseService = svc: if svc == "sonarr-anime" then "sonarr" else svc;
+  baseService = svc: if svc == "sonarr-anime" then "sonarr" else if svc == "radarr-anime" then "radarr" else svc;
 
   withSonarrAnime =
     perService:
     perService
     // optionalAttrs (perService ? sonarr && !(perService ? "sonarr-anime")) {
       sonarr-anime = perService.sonarr;
+    };
+
+  withRadarrAnime =
+    perService:
+    perService
+    // optionalAttrs (perService ? radarr && !(perService ? "radarr-anime")) {
+      radarr-anime = perService.radarr;
     };
 
   field =
@@ -219,7 +227,7 @@ rec {
             };
             fields = spec.fields or { };
           }
-        ) (withSonarrAnime (removeAttrs perService [ "seerr" ]));
+        ) (withRadarrAnime (withSonarrAnime (removeAttrs perService [ "seerr" ])));
         extraOptions = fields;
         inherit fieldRenames;
       };
@@ -240,7 +248,7 @@ rec {
       seerr ? null,
     }:
     let
-      allPerService = withSonarrAnime perService;
+      allPerService = withRadarrAnime (withSonarrAnime perService);
       seerrHasTypes = seerr.hasTypes or true;
       perServiceEnable = "Set `enable = true` in the block of each service to target instead, for example `nixflix.notif.<connector>.radarr.enable = true;`.";
       allRemovedOptions = removedOptions // {

@@ -185,6 +185,7 @@ in
         "seerr-libraries.service"
       ]
       ++ optional nixflix.radarr.enable "radarr-config.service"
+      ++ optional nixflix.radarr-anime.enable "radarr-anime-config.service"
       ++ optional nixflix.recyclarr.enable "recyclarr.service"
       ++ optional (
         nixflix.recyclarr.enable && nixflix.recyclarr.cleanupUnmanagedProfiles.enable
@@ -196,6 +197,7 @@ in
         "seerr-libraries.service"
       ]
       ++ optional nixflix.radarr.enable "radarr-config.service"
+      ++ optional nixflix.radarr-anime.enable "radarr-anime-config.service"
       ++ optional (
         nixflix.recyclarr.enable && nixflix.recyclarr.cleanupUnmanagedProfiles.enable
       ) "recyclarr-cleanup-profiles.service";

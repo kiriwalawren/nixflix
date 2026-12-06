@@ -87,28 +87,44 @@ let
     };
   };
 
-  defaultInstance = optionalAttrs (config.nixflix.radarr.enable or false) {
-    Radarr = {
-      hostname = config.nixflix.radarr.connectionAddress;
-      port = config.nixflix.radarr.config.hostConfig.port or 7878;
-      inherit (config.nixflix.radarr.config) apiKey;
-      baseUrl = config.nixflix.radarr.config.hostConfig.urlBase;
-      activeDirectory = head (config.nixflix.radarr.mediaDirs or [ "/data/media/movies" ]);
-      isDefault = true;
-      externalUrl =
-        if config.nixflix.reverseProxy.enable then
-          "${config.nixflix.reverseProxy.httpScheme}://${config.nixflix.radarr.subdomain}.${config.nixflix.reverseProxy.domain}${config.nixflix.radarr.config.hostConfig.urlBase}"
-        else
-          "";
-    };
-  };
+  defaultInstance =
+    (optionalAttrs (config.nixflix.radarr.enable or false) {
+      Radarr = {
+        hostname = config.nixflix.radarr.connectionAddress;
+        port = config.nixflix.radarr.config.hostConfig.port or 7878;
+        inherit (config.nixflix.radarr.config) apiKey;
+        baseUrl = config.nixflix.radarr.config.hostConfig.urlBase;
+        activeDirectory = head (config.nixflix.radarr.mediaDirs or [ "/data/media/movies" ]);
+        isDefault = true;
+        externalUrl =
+          if config.nixflix.reverseProxy.enable then
+            "${config.nixflix.reverseProxy.httpScheme}://${config.nixflix.radarr.subdomain}.${config.nixflix.reverseProxy.domain}${config.nixflix.radarr.config.hostConfig.urlBase}"
+          else
+            "";
+      };
+    })
+    // (optionalAttrs (config.nixflix.radarr-anime.enable or false) {
+      "Radarr Anime" = {
+        hostname = config.nixflix.radarr-anime.connectionAddress;
+        port = config.nixflix.radarr-anime.config.hostConfig.port or 7879;
+        inherit (config.nixflix.radarr-anime.config) apiKey;
+        baseUrl = config.nixflix.radarr-anime.config.hostConfig.urlBase;
+        activeDirectory = head (config.nixflix.radarr-anime.mediaDirs or [ "/data/media/movies-anime" ]);
+        isDefault = false;
+        externalUrl =
+          if config.nixflix.reverseProxy.enable then
+            "${config.nixflix.reverseProxy.httpScheme}://${config.nixflix.radarr-anime.subdomain}.${config.nixflix.reverseProxy.domain}${config.nixflix.radarr-anime.config.hostConfig.urlBase}"
+          else
+            "";
+      };
+    });
 in
 {
   options.nixflix.seerr.radarr = mkOption {
     type = types.attrsOf radarrServerModule;
     default = defaultInstance;
     description = ''
-      Radarr instances to configure. Automatically configured from `config.nixflix.radarr` when enabled, otherwise `{}`.
+      Radarr instances to configure. Automatically configured from `config.nixflix.radarr` and `config.nixflix.radarr-anime` when enabled, otherwise `{}`.
 
       Default instances can be overridden with `lib.mkForce {}`.
     '';
@@ -123,6 +139,10 @@ in
         activeProfileName = "UHD-2160p";
         activeDirectory = "/movies-4k";
         is4k = true;
+      };
+      "Radarr Anime" = {
+        apiKey._secret = "/run/secrets/radarr-anime-apikey";
+        activeDirectory = "/movies-anime";
       };
     };
   };

@@ -1,0 +1,304 @@
+{
+  system ? builtins.currentSystem,
+  pkgs ? import <nixpkgs> { inherit system; },
+  nixosModules,
+}:
+let
+  pkgsUnfree = import pkgs.path {
+    inherit system;
+    config.allowUnfree = true;
+  };
+in
+pkgsUnfree.testers.runNixOSTest {
+  name = "radarr-anime-basic-test";
+
+  nodes.machine = { pkgs, ... }: {
+    imports = [ nixosModules ];
+
+    virtualisation.cores = 4;
+
+    nixflix = {
+      enable = true;
+
+      radarr-anime = {
+        enable = true;
+        user = "testuser";
+        mediaDirs = [ "/media/movies-anime" ];
+        config = {
+          hostConfig = {
+            instanceName = "Radarr's Apostrophe Test";
+            port = 7878;
+            username = "admin";
+            password._secret = pkgs.writeText "radarr-anime-password" "testpassword123";
+          };
+          apiKey._secret = pkgs.writeText "radarr-anime-apikey" "dcba4321dcba4321dcba4321dcba4321";
+          delayProfiles = [
+            {
+              enableUsenet = true;
+              enableTorrent = true;
+              preferredProtocol = "torrent";
+              usenetDelay = 0;
+              torrentDelay = 360;
+              bypassIfHighestQuality = true;
+              bypassIfAboveCustomFormatScore = false;
+              minimumCustomFormatScore = 0;
+              order = 2147483647;
+              tags = [ ];
+              id = 1;
+            }
+          ];
+          mediaManagement = {
+            autoUnmonitorPreviouslyDownloadedMovies = true;
+            recycleBin = "/var/lib/recyclebin";
+            recycleBinCleanupDays = 14;
+            downloadPropersAndRepacks = "doNotPrefer";
+            createEmptyMovieFolders = true;
+            deleteEmptyFolders = false;
+            fileDate = "cinemas";
+            rescanAfterRefresh = "never";
+            setPermissionsLinux = true;
+            chmodFolder = "775";
+            chownGroup = "media";
+            skipFreeSpaceCheckWhenImporting = true;
+            minimumFreeSpaceWhenImporting = 200;
+            copyUsingHardlinks = false;
+            importExtraFiles = true;
+            extraFileExtensions = "srt,ass,ssa";
+            enableMediaInfo = false;
+          };
+          metadata = {
+            XbmcMetadata = {
+              enable = true;
+              fields = {
+                movieMetadata = true;
+                useMovieNfo = true;
+                movieMetadataLanguage = 1;
+                movieMetadataURL = true;
+                addCollectionName = true;
+                movieImages = true;
+              };
+            };
+            MediaBrowserMetadata = {
+              enable = true;
+              fields = {
+                movieMetadata = true;
+              };
+            };
+            RoksboxMetadata = {
+              enable = true;
+              fields = {
+                movieMetadata = true;
+                movieImages = true;
+              };
+            };
+            WdtvMetadata = {
+              enable = false;
+              fields = {
+                movieMetadata = true;
+                movieImages = true;
+              };
+            };
+          };
+        };
+      };
+
+      torrentClients.qbittorrent = {
+        enable = true;
+        webuiPort = 8282;
+        password = "test123";
+        serverConfig = {
+          LegalNotice.Accepted = true;
+          Preferences = {
+            WebUI = {
+              Username = "admin";
+              Password_PBKDF2 = "@ByteArray(mLsFJ3Dsd3+uZt52Vu9FxA==:ON7uV17wWL0mlay5m5i7PYeBusWa7dgiH+eJG8wC/t+zihfqauUTS0q6DKTwsB5YtbOcmztixnuezjjApywXlw==)";
+            };
+            General.Locale = "en";
+          };
+        };
+      };
+
+      usenetClients.sabnzbd = {
+        enable = true;
+        settings = {
+          misc = {
+            api_key._secret = pkgs.writeText "sabnzbd-apikey" "sabnzbd555555555555555555555555555";
+            nzb_key._secret = pkgs.writeText "sabnzbd-nzbkey" "sabnzbdnzb666666666666666666666";
+            port = 8080;
+            host = "127.0.0.1";
+            url_base = "/sabnzbd";
+          };
+        };
+      };
+    };
+  };
+
+  testScript = ''
+    start_all()
+
+    # Wait for services to start (longer timeout for initial DB migrations)
+    machine.wait_for_unit("radarr-anime.service", timeout=180)
+    machine.wait_for_unit("sabnzbd.service", timeout=60)
+    machine.wait_for_open_port(7878, timeout=180)
+    machine.wait_for_open_port(8080, timeout=60)
+
+    # Wait for configuration services to complete
+    machine.wait_for_unit("radarr-anime-config.service", timeout=180)
+
+    # Wait for radarr-anime to come back up after restart
+    machine.wait_for_unit("radarr-anime.service", timeout=60)
+    machine.wait_for_open_port(7878, timeout=60)
+
+    # Test API connectivity
+    machine.succeed(
+        "curl -f -H 'X-Api-Key: dcba4321dcba4321dcba4321dcba4321' "
+        "http://127.0.0.1:7878/api/v3/system/status"
+    )
+
+    # Wait for root folders, delay profiles, and download clients services
+    machine.wait_for_unit("radarr-anime-rootfolders.service", timeout=60)
+    machine.wait_for_unit("radarr-anime-delayprofiles.service", timeout=60)
+    machine.wait_for_unit("radarr-anime-downloadclients.service", timeout=60)
+
+    # Check root folder
+    folders = machine.succeed(
+        "curl -s -H 'X-Api-Key: dcba4321dcba4321dcba4321dcba4321' "
+        "http://127.0.0.1:7878/api/v3/rootfolder"
+    )
+    print(f"Root folders: {folders}")
+    assert "/media/movies-anime" in folders, "Root folder not created"
+
+    # Check that SABnzbd download client was configured
+    import json
+    clients = machine.succeed(
+        "curl -s -H 'X-Api-Key: dcba4321dcba4321dcba4321dcba4321' "
+        "http://127.0.0.1:7878/api/v3/downloadclient"
+    )
+    clients_list = json.loads(clients)
+
+    print(f"Download clients: {clients}")
+    assert len(clients_list) == 2, f"Expected 2 download client, found {len(clients_list)}"
+
+    sabnzbd = next((c for c in clients_list if c["name"] == "SABnzbd"), None)
+    assert sabnzbd is not None, \
+        f"Expected SABnzbd download client, found {clients_list}"
+    assert sabnzbd['implementationName'] == 'SABnzbd', \
+        "Expected SABnzbd implementation"
+
+    qbittorrent = next((c for c in clients_list if c["name"] == "qBittorrent"), None)
+    assert qbittorrent is not None, \
+        f"Expected qBittorrent download client, found {clients_list}"
+    assert qbittorrent['implementationName'] == 'qBittorrent', \
+        "Expected qBittorrent implementation"
+
+    # Check that the movieCategory is set to 'radarr-anime'
+    category_field = next((field for field in clients_list[0]['fields'] if field['name'] == 'movieCategory'), None)
+    assert category_field is not None, "Expected movieCategory field in SABnzbd download client"
+    assert category_field['value'] == 'radarr-anime', \
+        f"Expected movieCategory 'radarr-anime', found '{category_field['value']}'"
+    print("SABnzbd download client configured successfully with radarr-anime category!")
+
+    # Check that default delay profile was created
+    delay_profiles = machine.succeed(
+        "curl -s -H 'X-Api-Key: dcba4321dcba4321dcba4321dcba4321' "
+        "http://127.0.0.1:7878/api/v3/delayprofile"
+    )
+    profiles_list = json.loads(delay_profiles)
+    print(f"Delay profiles: {delay_profiles}")
+    assert len(profiles_list) == 1, f"Expected 1 delay profile, found {len(profiles_list)}"
+    assert profiles_list[0]['id'] == 1, "Expected default delay profile with id=1"
+    assert profiles_list[0]['enableUsenet'] == True, "Expected enableUsenet=true"
+    assert profiles_list[0]['enableTorrent'] == True, "Expected enableTorrent=true"
+    assert profiles_list[0]['preferredProtocol'] == 'torrent', "Expected preferredProtocol=torrent"
+    assert profiles_list[0]['usenetDelay'] == 0, "Expected usenetDelay=0"
+    assert profiles_list[0]['torrentDelay'] == 360, "Expected torrentDelay=360"
+    assert profiles_list[0]['order'] == 2147483647, "Expected order=2147483647"
+    print("Default delay profile configured successfully!")
+
+    # Wait for media management service and verify settings
+    machine.wait_for_unit("radarr-anime-mediamanagement.service", timeout=60)
+
+    media_mgmt = machine.succeed(
+        "curl -s -H 'X-Api-Key: dcba4321dcba4321dcba4321dcba4321' "
+        "http://127.0.0.1:7878/api/v3/config/mediamanagement"
+    )
+    mm = json.loads(media_mgmt)
+    print(f"Media management: {media_mgmt}")
+    assert mm['autoUnmonitorPreviouslyDownloadedMovies'] == True, "autoUnmonitorPreviouslyDownloadedMovies not set"
+    assert mm['recycleBin'] == '/var/lib/recyclebin', "recycleBin not set"
+    assert mm['recycleBinCleanupDays'] == 14, "recycleBinCleanupDays not set"
+    assert mm['downloadPropersAndRepacks'] == 'doNotPrefer', "downloadPropersAndRepacks not set"
+    assert mm['createEmptyMovieFolders'] == True, "createEmptyMovieFolders not set"
+    assert mm['deleteEmptyFolders'] == False, "deleteEmptyFolders not set"
+    assert mm['fileDate'] == 'cinemas', "fileDate not set"
+    assert mm['rescanAfterRefresh'] == 'never', "rescanAfterRefresh not set"
+    assert mm['setPermissionsLinux'] == True, "setPermissionsLinux not set"
+    assert mm['chmodFolder'] == '775', "chmodFolder not set"
+    assert mm['chownGroup'] == 'media', "chownGroup not set"
+    assert mm['skipFreeSpaceCheckWhenImporting'] == True, "skipFreeSpaceCheckWhenImporting not set"
+    assert mm['minimumFreeSpaceWhenImporting'] == 200, "minimumFreeSpaceWhenImporting not set"
+    assert mm['copyUsingHardlinks'] == False, "copyUsingHardlinks not set"
+    assert mm['importExtraFiles'] == True, "importExtraFiles not set"
+    assert mm['extraFileExtensions'] == 'srt,ass,ssa', "extraFileExtensions not set"
+    assert mm['enableMediaInfo'] == False, "enableMediaInfo not set"
+    print("Media management configured successfully!")
+
+    # Wait for metadata service and verify metadata consumers
+    machine.wait_for_unit("radarr-anime-metadata.service", timeout=60)
+
+    metadata = machine.succeed(
+        "curl -s -H 'X-Api-Key: dcba4321dcba4321dcba4321dcba4321' "
+        "http://127.0.0.1:7878/api/v3/metadata"
+    )
+    print(f"Metadata: {metadata}")
+    consumers = {m['implementation']: m for m in json.loads(metadata)}
+    expected_metadata = {
+        'XbmcMetadata': (True, {
+            'movieMetadata': True,
+            'useMovieNfo': True,
+            'movieMetadataLanguage': 1,
+            'movieMetadataURL': True,
+            'addCollectionName': True,
+            'movieImages': True,
+        }),
+        'MediaBrowserMetadata': (True, {
+            'movieMetadata': True,
+        }),
+        'RoksboxMetadata': (True, {
+            'movieMetadata': True,
+            'movieImages': True,
+        }),
+        'WdtvMetadata': (False, {
+            'movieMetadata': True,
+            'movieImages': True,
+        }),
+    }
+    for implementation, (enabled, fields) in expected_metadata.items():
+        consumer = consumers[implementation]
+        assert consumer['enable'] == enabled, f"{implementation} enable not set"
+        actual_fields = {f['name']: f['value'] for f in consumer['fields']}
+        for name, value in fields.items():
+            assert actual_fields[name] == value, f"{implementation}.{name} not set"
+    print("Metadata configured successfully!")
+
+    machine.succeed("pgrep -u testuser Radarr")
+
+    # config.xml holds the API key. The service runs with UMask 0002 (for
+    # media hardlinks), so the data dir itself must keep other users out.
+    print(machine.succeed("stat -c '%a %U:%G %n' /var/lib/radarr-anime /var/lib/radarr-anime/config.xml"))
+    machine.fail("runuser -u nobody -- cat /var/lib/radarr-anime/config.xml")
+    dir_mode = machine.succeed("stat -c %a /var/lib/radarr-anime").strip()
+    assert dir_mode == "700", f"Expected /var/lib/radarr-anime mode 700, found {dir_mode}"
+
+    # Radarr Anime must be able to hardlink qBittorrent downloads into its media dir
+    machine.succeed("systemctl show -p UMask --value qbittorrent | grep -qx 0002")
+    machine.succeed("runuser -u qbittorrent -- sh -c 'umask 0002; touch /data/downloads/torrent/radarr-anime/test.mkv'")
+    machine.succeed(
+        "nsenter -t $(systemctl show -p MainPID --value radarr-anime) -m -- "
+        "setpriv --reuid=testuser --regid=media --clear-groups "
+        "ln /data/downloads/torrent/radarr-anime/test.mkv /media/movies-anime/test.mkv"
+    )
+    links = machine.succeed("stat -c %h /media/movies-anime/test.mkv").strip()
+    assert links == "2", f"Expected hardlink count 2, found {links}"
+  '';
+}

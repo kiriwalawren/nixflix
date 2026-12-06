@@ -14,6 +14,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Add provider-agnostic OIDC host configuration for Radarr and Sonarr ([#431](https://github.com/kiriwalawren/nixflix/pull/431))
 - `nixflix.seerr.bindAddress` and `nixflix.maintainerr.bindAddress` set the address each web UI listens on (default `127.0.0.1`, or the VPN namespace address when confined), and the derived `connectionAddress` follows it ([#438](https://github.com/kiriwalawren/nixflix/issues/438))
 - `nixflix.downloadarr.<client>.prowlarrCategoryMappings` sets Prowlarr's "Mapped Categories" on each download client, so a release grabbed from Prowlarr's Search page goes to the category Sonarr, Sonarr Anime, Radarr or Lidarr imports from. It defaults to TV (5000), TV/Anime (5070), Movies (2000) and Audio (3000) for each enabled service, and replaces mappings set in Prowlarr's UI ([#437](https://github.com/kiriwalawren/nixflix/issues/437))
+- `nixflix.radarr-anime` adds a separate Radarr instance for anime movies, mirroring `nixflix.sonarr-anime` (default media directory `<mediaDir>/movies-anime`, port 7879), with Prowlarr, Recyclarr (`[Anime] Remux-1080p`), Seerr (`Radarr Anime`), Downloadarr, Notif, a Jellyfin `Anime Movies` library and download-client category wiring ([#449](https://github.com/kiriwalawren/nixflix/issues/449))
 
 ### Fixed
 

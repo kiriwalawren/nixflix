@@ -25,6 +25,7 @@ let
     "sonarr"
     "sonarr-anime"
     "radarr"
+    "radarr-anime"
     "lidarr"
   ];
 

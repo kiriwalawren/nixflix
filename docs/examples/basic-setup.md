@@ -250,7 +250,7 @@ This example shows a working media server configuration based on a real producti
 
 **SABnzbd Download Client**: Automatically configured for each Arr service with service-specific categories
 
-**SABnzbd Categories**: Automatically created based on enabled services (radarr, sonarr, sonarr-anime, lidarr, prowlarr).
+**SABnzbd Categories**: Automatically created based on enabled services (radarr, radarr-anime, sonarr, sonarr-anime, lidarr, prowlarr).
 
 ### Key Features
 
@@ -273,6 +273,7 @@ This example shows a working media server configuration based on a real producti
 │   ├── music/           # Music → Jellyfin "Music" library
 │   ├── anime/           # Anime series → Jellyfin "Shows" library
 │   ├── movies/          # Movies → Jellyfin "Movies" library
+│   ├── movies-anime/    # Anime movies → Jellyfin "Anime Movies" library
 │   ├── tv/              # Standard TV shows → Jellyfin "Shows" library
 │   └── youtube/         # Pinchflat downloads → Jellyfin "YouTube" library
 ├── downloads/
@@ -286,6 +287,7 @@ This example shows a working media server configuration based on a real producti
     ├── postgres/
     ├── prowlarr/
     ├── radarr/
+    ├── radarr-anime/
     ├── seerr/
     ├── sonarr/
     └── sonarr-anime/
@@ -300,6 +302,7 @@ Pinchflat is the exception: its state lives in `/var/lib/pinchflat` (hardcoded b
 | Sonarr | `http://sonarr.nixflix` | `http://localhost:8989` | `sonarr` |
 | Sonarr Anime | `http://sonarr-anime.nixflix` | `http://localhost:8990` | `sonarr-anime` |
 | Radarr | `http://radarr.nixflix` | `http://localhost:7878` | `radarr` |
+| Radarr Anime | `http://radarr-anime.nixflix` | `http://localhost:7879` | `radarr-anime` |
 | Lidarr | `http://lidarr.nixflix` | `http://localhost:8686` | `lidarr` |
 | Prowlarr | `http://prowlarr.nixflix` | `http://localhost:9696` | `prowlarr` |
 | SABnzbd | `http://sabnzbd.nixflix` | `http://localhost:8080` | `sabnzbd` |

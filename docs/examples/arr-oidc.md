@@ -1,6 +1,6 @@
 # Radarr and Sonarr OIDC
 
-Radarr 7+ and Sonarr 5+ (including a separate `sonarr-anime` instance) can use
+Radarr 7+ and Sonarr 5+ (including separate `sonarr-anime` and `radarr-anime` instances) can use
 native OIDC for their web UI. Register **one confidential client per instance**
 with any compatible OIDC provider. The callback URI is the externally accessed
 HTTPS URL followed by `/signin-oidc` (include `urlBase`, if set). Configure the
@@ -30,7 +30,7 @@ sops-nix (not required by nixflix):
 }
 ```
 
-Apply the same settings to `nixflix.radarr` or `nixflix.sonarr-anime`, with a
+Apply the same settings to `nixflix.radarr`, `nixflix.sonarr-anime` or `nixflix.radarr-anime`, with a
 **different** client registration and redirect URI for each. Configure an API
 key separately as usual; integrations use the API key, not browser OIDC login.
 `userIdentifier` is the identity expected in the provider's claims: these

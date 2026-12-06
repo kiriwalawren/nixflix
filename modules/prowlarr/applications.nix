@@ -60,6 +60,7 @@ in
           "prowlarr-config.service"
         ]
         ++ lib.optional config.nixflix.radarr.enable "radarr-config.service"
+        ++ lib.optional config.nixflix.radarr-anime.enable "radarr-anime-config.service"
         ++ lib.optional config.nixflix.sonarr.enable "sonarr-config.service"
         ++ lib.optional config.nixflix.sonarr-anime.enable "sonarr-anime-config.service"
         ++ lib.optional config.nixflix.lidarr.enable "lidarr-config.service";
@@ -68,6 +69,7 @@ in
           "prowlarr-config.service"
         ]
         ++ lib.optional config.nixflix.radarr.enable "radarr-config.service"
+        ++ lib.optional config.nixflix.radarr-anime.enable "radarr-anime-config.service"
         ++ lib.optional config.nixflix.sonarr.enable "sonarr-config.service"
         ++ lib.optional config.nixflix.sonarr-anime.enable "sonarr-anime-config.service"
         ++ lib.optional config.nixflix.lidarr.enable "lidarr-config.service";

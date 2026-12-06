@@ -12,6 +12,12 @@ let
           description = "The categories to use for the Radarr instance";
         };
 
+        radarr-anime = mkOption {
+          type = types.str;
+          default = "radarr-anime";
+          description = "The categories to use for the Radarr Anime instance";
+        };
+
         sonarr = mkOption {
           type = types.str;
           default = "sonarr";
@@ -59,6 +65,7 @@ let
     type = types.submodule {
       options = {
         radarr = mkMappingOption "radarr" 2000;
+        radarr-anime = mkMappingOption "radarr-anime" 2070;
         sonarr = mkMappingOption "sonarr" 5000;
         sonarr-anime = mkMappingOption "sonarr-anime" 5070;
         lidarr = mkMappingOption "lidarr" 3000;

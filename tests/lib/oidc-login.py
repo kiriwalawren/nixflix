@@ -7,7 +7,7 @@ import requests
 from bs4 import BeautifulSoup
 
 name = sys.argv[1]
-assert name in {"radarr", "sonarr", "sonarr-anime"}, name
+assert name in {"radarr", "radarr-anime", "sonarr", "sonarr-anime"}, name
 BASE = f"https://{name}.test"
 session = requests.Session()
 session.trust_env = False

@@ -22,6 +22,7 @@
       prowlarr = 293;
       qbittorrent = 70;
       radarr = 275;
+      radarr-anime = 276;
       recyclarr = 269;
       sabnzbd = 38;
       seerr = 262;

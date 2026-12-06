@@ -26,6 +26,7 @@ let
     serviceName:
     {
       radarr = "movieCategory";
+      radarr-anime = "movieCategory";
       sonarr = "tvCategory";
       sonarr-anime = "tvCategory";
       lidarr = "musicCategory";
@@ -35,6 +36,7 @@ let
 
   arrServices = [
     "radarr"
+    "radarr-anime"
     "sonarr"
     "sonarr-anime"
     "lidarr"
@@ -52,7 +54,8 @@ let
       categoryField = categoryFieldFor serviceName;
       categoryValue = client.categories.${serviceName};
       mappings = client.prowlarrCategoryMappings or { };
-      # sonarr-anime precedes sonarr: Prowlarr takes the first direct match, and 5070 is under 5000
+      # Anime instances precede their base service: Prowlarr takes the first direct match,
+      # and 5070 is under 5000 (2070 under 2000)
       mappedCategories =
         concatMap
           (
@@ -65,6 +68,7 @@ let
           [
             "sonarr-anime"
             "sonarr"
+            "radarr-anime"
             "radarr"
             "lidarr"
           ];

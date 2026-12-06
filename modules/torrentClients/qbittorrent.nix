@@ -60,6 +60,7 @@ in
             in
             {
               radarr = getCategory "radarr";
+              radarr-anime = getCategory "radarr-anime";
               sonarr = getCategory "sonarr";
               sonarr-anime = getCategory "sonarr-anime";
               lidarr = getCategory "lidarr";
@@ -68,10 +69,11 @@ in
           defaultText = lib.literalExpression ''
             {
               radarr = lib.optionalString (config.nixflix.radarr.enable or false) "${cfg.downloadsDir}/radarr";
-              sonarr = lib.optionalString (config.nixflix.radarr.enable or false) "${cfg.downloadsDir}/sonarr";
-              sonarr-anime = lib.optionalString (config.nixflix.radarr.enable or false) "${cfg.downloadsDir}/sonarr-anime";
-              lidarr = lib.optionalString (config.nixflix.radarr.enable or false) "${cfg.downloadsDir}/lidarr";
-              prowlarr = lib.optionalString (config.nixflix.radarr.enable or false) "${cfg.downloadsDir}/prowlarr";
+              radarr-anime = lib.optionalString (config.nixflix.radarr-anime.enable or false) "${cfg.downloadsDir}/radarr-anime";
+              sonarr = lib.optionalString (config.nixflix.sonarr.enable or false) "${cfg.downloadsDir}/sonarr";
+              sonarr-anime = lib.optionalString (config.nixflix.sonarr-anime.enable or false) "${cfg.downloadsDir}/sonarr-anime";
+              lidarr = lib.optionalString (config.nixflix.lidarr.enable or false) "${cfg.downloadsDir}/lidarr";
+              prowlarr = lib.optionalString (config.nixflix.prowlarr.enable or false) "${cfg.downloadsDir}/prowlarr";
             }
           '';
           description = "Map of category names to their save paths (relative or absolute).";

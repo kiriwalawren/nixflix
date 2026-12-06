@@ -563,7 +563,7 @@ in
       }
     );
     default = null;
-    defaultText = "Generated from `nixflix.sonarr`, `nixflix.sonarr-anime`, and `nixflix.radarr` settings";
+    defaultText = "Generated from `nixflix.sonarr`, `nixflix.sonarr-anime`, `nixflix.radarr`, and `nixflix.radarr-anime` settings";
     example = literalExpression ''
       {
         sonarr.sonarr_main = {
@@ -597,7 +597,7 @@ in
       - service_type: `sonarr` or `radarr` (only these two keys are allowed)
       - instance_name: arbitrary name for the instance (e.g., `sonarr_main`, `radarr_4k`)
 
-      Defaults are `sonarr.sonarr`, `sonarr.sonarr_anime`, and `radarr.radarr`.
+      Defaults are `sonarr.sonarr`, `sonarr.sonarr_anime`, `radarr.radarr`, and `radarr.radarr_anime`.
 
       Each instance supports guide-backed quality profiles (via `trash_id`) or
       user-defined ones (via `name`), custom formats and custom format groups

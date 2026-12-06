@@ -13,6 +13,7 @@ in
     ./lidarr
     ./postgres.nix
     ./prowlarr
+    ./radarr-anime.nix
     ./radarr.nix
     ./recyclarr
     ./sonarr-anime.nix
