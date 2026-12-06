@@ -9,6 +9,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Added
 
 - Added Aurral configuration ([#378](https://github.com/kiriwalawren/nixflix/pull/378))
+- Fix redundant group configuration causing mediaUsers failure ([#443](https://github.com/kiriwalawren/nixflix/pull/443))
 - `nixflix.navidrome.libraries` adds Navidrome libraries beyond `settings.MusicFolder`. `navidrome-libraries.service` creates them, gives existing non-admin users access to new ones, scans them, and deletes the ones it created once they are removed from config (music files are left alone) ([#378](https://github.com/kiriwalawren/nixflix/pull/378))
 - Add provider-agnostic OIDC host configuration for Radarr and Sonarr ([#431](https://github.com/kiriwalawren/nixflix/pull/431))
 - `nixflix.seerr.bindAddress` and `nixflix.maintainerr.bindAddress` set the address each web UI listens on (default `127.0.0.1`, or the VPN namespace address when confined), and the derived `connectionAddress` follows it ([#438](https://github.com/kiriwalawren/nixflix/issues/438))
