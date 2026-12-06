@@ -110,7 +110,7 @@ let
       dir = mkOption {
         type = types.str;
         default = "";
-        description = "Directory name for this category";
+        description = "Folder for this category's completed downloads, relative to `misc.complete_dir` or absolute. Created at boot when set.";
       };
       priority = mkOption {
         type = types.int;
