@@ -181,13 +181,11 @@ in
               cfg.settings.misc.admin_dir
               cfg.settings.misc.log_dir
             ]
-            ++ map (
-              category:
-              if lib.hasPrefix "/" category.dir then
-                category.dir
-              else
-                "${cfg.settings.misc.complete_dir}/${category.dir}"
-            ) (lib.filter (category: category.dir != "") cfg.settings.categories)
+            ++ map (dir: if lib.hasPrefix "/" dir then dir else "${cfg.settings.misc.complete_dir}/${dir}") (
+              lib.filter (dir: dir != "") (
+                map (category: lib.removeSuffix "*" category.dir) cfg.settings.categories
+              )
+            )
           )
         );
 

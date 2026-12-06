@@ -236,6 +236,10 @@
                     name = "books";
                     dir = "/srv/books";
                   }
+                  {
+                    name = "movies";
+                    dir = "movies*";
+                  }
                   { name = "*"; }
                 ];
               };
@@ -253,6 +257,10 @@
         relativeDir.user == sabnzbd.user && relativeDir.group == sabnzbd.group
       )}
       ${check "absolute category dir is created as is" (tmpfiles ? "/srv/books")}
+      ${check "trailing * is stripped like SABnzbd does" (
+        tmpfiles ? "${sabnzbd.settings.misc.complete_dir}/movies"
+        && !(tmpfiles ? "${sabnzbd.settings.misc.complete_dir}/movies*")
+      )}
       ${check "category without dir adds no entry" (
         !(tmpfiles ? "${sabnzbd.settings.misc.complete_dir}/")
       )}
