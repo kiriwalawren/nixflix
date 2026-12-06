@@ -440,8 +440,11 @@ let
 
       web_color = mkOption {
         type = types.str;
-        default = "Gold";
-        description = "Web interface color scheme.";
+        default = "Auto";
+        description = ''
+          Web interface color scheme. Glitter ships `Auto` (follows the browser's dark mode
+          preference), `Light` and `Night`.
+        '';
       };
 
       language = mkOption {

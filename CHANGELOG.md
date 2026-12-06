@@ -21,6 +21,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Fix VPN-confined services losing DNS until restarted when the host's systemd-resolved configuration changes ([#436](https://github.com/kiriwalawren/nixflix/pull/436))
 - Fix qBittorrent download client failing when no WebUI username is set ([#439](https://github.com/kiriwalawren/nixflix/issues/439))
 - Fix `services.navidrome.plugins` deprecation warning on newer nixpkgs. Custom plugin packages must now install to `$out/share/plugins/<name>.ndp`
+- `nixflix.usenetClients.sabnzbd.settings.misc.web_color` now defaults to `Auto` instead of `Gold`, which Glitter doesn't ship and which left the web UI on the light scheme regardless of the browser's dark mode
 
 ## [6.0.0] - 2026-11-16
 
