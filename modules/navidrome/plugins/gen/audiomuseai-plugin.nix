@@ -7,6 +7,14 @@ in
 {
   type = lib.types.submodule {
     options = {
+      "alchemyTemperature" = lib.mkOption {
+        type = lib.types.numbers.between 0 10;
+        default = 1;
+        description = ''
+          Temperature
+
+          Song Alchemy randomness: 0 returns the closest songs, higher values pick more varied songs. Default: 1'';
+      };
       "apiToken" = secrets.mkSecretOption {
         default = "";
         description = ''
@@ -43,14 +51,16 @@ in
           "similarSong"
           "lyricsBySong"
           "hyperbolic"
+          "dclap"
+          "songAlchemy"
         ];
         default = "similarSong";
         description = ''
           Instant Mix Functionality
 
-          Which AudioMuse-AI similarity engine powers Instant Mix. 'Lyrics by Song' needs the SemGrove index and 'Hyperbolic Similarity' needs the hyperbolic projection built in AudioMuse-AI. Default: Similar Song.
+          Which AudioMuse-AI similarity engine powers Instant Mix. 'Lyrics by Song' needs the SemGrove index, 'Hyperbolic Similarity' needs the hyperbolic projection and 'DCLAP' needs the CLAP index built in AudioMuse-AI. Default: Similar Song.
 
-          One of: `similarSong` (Similar Song), `lyricsBySong` (Lyrics by Song), `hyperbolic` (Hyperbolic Similarity)'';
+          One of: `similarSong` (Similar Song), `lyricsBySong` (Lyrics by Song), `hyperbolic` (Hyperbolic Similarity), `dclap` (DCLAP), `songAlchemy` (Song Alchemy)'';
       };
       "radiusSimilarity" = lib.mkOption {
         type = lib.types.bool;
