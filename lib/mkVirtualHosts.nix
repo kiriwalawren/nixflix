@@ -34,6 +34,7 @@ let
       stripHeaders ? [ ],
       websocketUpgrade ? false,
       disableBuffering ? false,
+      largeResponseHeaders ? false,
     }:
     let
       themeParkTag =
@@ -46,6 +47,12 @@ let
       hideHeaders = lib.concatMapStringsSep "\n" (h: ''proxy_hide_header "${h}";'') stripHeaders;
       bufferingConfig = lib.optionalString disableBuffering ''
         proxy_buffering off;
+      '';
+      # e.g. Radarr/Sonarr OIDC sign-in sets a chunked login cookie larger than nginx's 4K/8K default
+      headerBufferConfig = lib.optionalString largeResponseHeaders ''
+        proxy_buffer_size 32k;
+        proxy_buffers 8 32k;
+        proxy_busy_buffers_size 64k;
       '';
     in
     lib.mkIf cfg.nginx.enable {
@@ -61,6 +68,7 @@ let
         extraConfig = ''
           proxy_redirect off;
           ${bufferingConfig}
+          ${headerBufferConfig}
           ${hideHeaders}
           ${themeConfig}
           ${extraConfig}
@@ -129,6 +137,7 @@ in
       stripHeaders ? [ ],
       websocketUpgrade ? false,
       disableBuffering ? false,
+      largeResponseHeaders ? false,
     }:
     let
       proxyArgs = {
@@ -144,7 +153,7 @@ in
     in
     {
       services.nginx.virtualHosts.${hostname} = lib.mkIf expose (
-        mkNginxVirtualHost (proxyArgs // { inherit websocketUpgrade; })
+        mkNginxVirtualHost (proxyArgs // { inherit websocketUpgrade largeResponseHeaders; })
       );
 
       services.caddy.virtualHosts."${caddyHostPrefix}${hostname}" = lib.mkIf expose (
