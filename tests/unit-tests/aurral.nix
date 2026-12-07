@@ -365,6 +365,13 @@ in
       ) == 1
     )}
 
+    ${check "aurral keeps the media group definition" (
+      let
+        cfg = aurralConfig { };
+      in
+      cfg.users.groups.media.gid == cfg.nixflix.globals.gids.media
+    )}
+
     echo 'PASS: aurral-users' > $out
   '';
 
