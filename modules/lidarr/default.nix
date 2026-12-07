@@ -9,6 +9,7 @@ in
     ./qualityProfiles.nix
     ./metadataProfiles.nix
     ./metadataProvider.nix
+    ./naming.nix
   ];
 
   config.nixflix.lidarr = {
