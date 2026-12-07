@@ -13,11 +13,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `nixflix.navidrome.libraries` adds Navidrome libraries beyond `settings.MusicFolder`. `navidrome-libraries.service` creates them, gives existing non-admin users access to new ones, scans them, and deletes the ones it created once they are removed from config (music files are left alone) ([#378](https://github.com/kiriwalawren/nixflix/pull/378))
 - Add provider-agnostic OIDC host configuration for Radarr and Sonarr ([#431](https://github.com/kiriwalawren/nixflix/pull/431))
 - `nixflix.seerr.bindAddress` and `nixflix.maintainerr.bindAddress` set the address each web UI listens on (default `127.0.0.1`, or the VPN namespace address when confined), and the derived `connectionAddress` follows it ([#438](https://github.com/kiriwalawren/nixflix/issues/438))
+- `nixflix.lidarr.config.naming` sets Lidarr's track naming: `renameTracks`, `standardTrackFormat` and `multiDiscTrackFormat`. `renameTracks` defaults to `true`, unlike Lidarr, so imported tracks go into album folders that Jellyfin and Navidrome can group. `lidarr-naming.service` replaces naming settings set in Lidarr's UI ([#292](https://github.com/kiriwalawren/nixflix/issues/292))
 - `nixflix.downloadarr.<client>.prowlarrCategoryMappings` sets Prowlarr's "Mapped Categories" on each download client, so a release grabbed from Prowlarr's Search page goes to the category Sonarr, Sonarr Anime, Radarr or Lidarr imports from. It defaults to TV (5000), TV/Anime (5070), Movies (2000) and Audio (3000) for each enabled service, and replaces mappings set in Prowlarr's UI ([#437](https://github.com/kiriwalawren/nixflix/issues/437))
 - `nixflix.radarr-anime` adds a separate Radarr instance for anime movies, mirroring `nixflix.sonarr-anime` (default media directory `<mediaDir>/movies-anime`, port 7879), with Prowlarr, Recyclarr (`[Anime] Remux-1080p`), Seerr (`Radarr Anime`), Downloadarr, Notif, a Jellyfin `Anime Movies` library and download-client category wiring ([#449](https://github.com/kiriwalawren/nixflix/issues/449))
 
 ### Fixed
 
+- Fix 502 after Radarr/Sonarr OIDC sign-in behind nginx: the login cookie exceeded nginx's response header buffer
 - Defining a Jellyfin `Music` library without enabling Lidarr no longer turns off real-time monitoring for every Jellyfin library. `nixflix.notif.jellyfin.lidarr.enable` now also requires `nixflix.lidarr.enable` ([#378](https://github.com/kiriwalawren/nixflix/pull/378))
 - Fix prowlarr service race conditions
 - Fix VPN-confined services losing DNS until restarted when the host's systemd-resolved configuration changes ([#436](https://github.com/kiriwalawren/nixflix/pull/436))
