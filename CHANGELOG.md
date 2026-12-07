@@ -9,6 +9,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Added
 
 - Added Aurral configuration ([#378](https://github.com/kiriwalawren/nixflix/pull/378))
+- Fix redundant group configuration causing mediaUsers failure ([#443](https://github.com/kiriwalawren/nixflix/pull/443))
 - `nixflix.navidrome.libraries` adds Navidrome libraries beyond `settings.MusicFolder`. `navidrome-libraries.service` creates them, gives existing non-admin users access to new ones, scans them, and deletes the ones it created once they are removed from config (music files are left alone) ([#378](https://github.com/kiriwalawren/nixflix/pull/378))
 - Add provider-agnostic OIDC host configuration for Radarr and Sonarr ([#431](https://github.com/kiriwalawren/nixflix/pull/431))
 - `nixflix.seerr.bindAddress` and `nixflix.maintainerr.bindAddress` set the address each web UI listens on (default `127.0.0.1`, or the VPN namespace address when confined), and the derived `connectionAddress` follows it ([#438](https://github.com/kiriwalawren/nixflix/issues/438))
@@ -22,6 +23,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Fix VPN-confined services losing DNS until restarted when the host's systemd-resolved configuration changes ([#436](https://github.com/kiriwalawren/nixflix/pull/436))
 - Fix qBittorrent download client failing when no WebUI username is set ([#439](https://github.com/kiriwalawren/nixflix/issues/439))
 - Fix `services.navidrome.plugins` deprecation warning on newer nixpkgs. Custom plugin packages must now install to `$out/share/plugins/<name>.ndp`
+- SABnzbd category folders are now created at boot, so Sonarr, Radarr and Lidarr no longer report that they cannot see the download client's folder until each category's first download finishes
+- The OpenSubtitles username in the `subbuzz` (`OpenSubUserName`) and `Open Subtitles` (`Username`) plugin configs accepts `{ _secret = ...; }` like the password next to it
+- `nixflix.usenetClients.sabnzbd.settings.misc.web_color` now defaults to `Auto` instead of `Gold`, which Glitter doesn't ship and which left the web UI on the light scheme regardless of the browser's dark mode
 
 ## [6.0.0] - 2026-11-16
 

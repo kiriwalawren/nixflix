@@ -327,6 +327,7 @@
                   enable = true;
                   config = {
                     EnableOpenSubtitles = true;
+                    OpenSubUserName._secret = "/run/secrets/opensubtitles-username";
                     EnableYifySubtitles = true;
                     MinScore = 60;
                     Cache.SubLifeInMinutes = "Always";
@@ -399,6 +400,11 @@
       )}
       ${check "subbuzz SubPostProcessing.EncodeSubtitlesToUTF8 config value" (
         !jellyfinCfg.plugins.subbuzz.config.SubPostProcessing.EncodeSubtitlesToUTF8
+      )}
+
+      ${check "subbuzz OpenSubUserName is read from its secret file" (
+        lib.hasInfix "/run/secrets/opensubtitles-username" pluginService.script
+        && lib.hasInfix ''.["OpenSubUserName"] = ('' pluginService.script
       )}
 
       ${check "Open Subtitles Username config value" (

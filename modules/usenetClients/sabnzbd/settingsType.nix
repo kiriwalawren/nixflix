@@ -110,7 +110,7 @@ let
       dir = mkOption {
         type = types.str;
         default = "";
-        description = "Directory name for this category";
+        description = "Folder for this category's completed downloads, relative to `misc.complete_dir` or absolute. Created at boot when set.";
       };
       priority = mkOption {
         type = types.int;
@@ -440,8 +440,11 @@ let
 
       web_color = mkOption {
         type = types.str;
-        default = "Gold";
-        description = "Web interface color scheme.";
+        default = "Auto";
+        description = ''
+          Web interface color scheme. Glitter ships `Auto` (follows the browser's dark mode
+          preference), `Light` and `Night`.
+        '';
       };
 
       language = mkOption {

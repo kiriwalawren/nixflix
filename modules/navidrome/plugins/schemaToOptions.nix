@@ -9,7 +9,7 @@ let
     schema:
     if schema.type or null == "string" then
       ""
-    else if schema.type or null == "integer" then
+    else if schema.type or null == "integer" || schema.type or null == "number" then
       0
     else if schema.type or null == "boolean" then
       false
@@ -64,6 +64,12 @@ let
       })"
     else if schema.type or null == "integer" then
       "lib.types.int"
+    else if schema.type or null == "number" && ((schema ? minimum) || (schema ? maximum)) then
+      "(lib.types.numbers.between ${toNix (schema.minimum or (-1000000000000))} ${
+        toNix (schema.maximum or 1000000000000)
+      })"
+    else if schema.type or null == "number" then
+      "lib.types.number"
     else if schema.type or null == "boolean" then
       "lib.types.bool"
     else
@@ -194,7 +200,9 @@ let
       ''
         lib.mkOption {
           type = lib.types.attrsOf lib.types.anything;
-          default = ${toNix (schema.default or { })};
+          default = ${
+            toNix (if builtins.isAttrs (schema.default or { }) then schema.default or { } else { })
+          };
           description = ${toNix ''
             Freeform passthrough: this field's JSON-Schema shape was not recognized by
             schemaToOptions.nix. Set keys directly; they pass through verbatim. Original

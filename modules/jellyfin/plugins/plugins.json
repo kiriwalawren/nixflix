@@ -1228,6 +1228,15 @@
     "owner": "SiroxCW",
     "versions": [
       {
+        "changelog": "v1.7.1.0\n- Fix: aniworld.to search, browsing and downloads broke after aniworld switched to the same site layout as s.to. Old aniworld links (/anime/stream/…, /filme/film-N) still work\n- Fix: Filemoon downloads failed with \"Failed to decrypt Byse playback data\" after Filemoon changed its key format\n- Feature: Downloads wait instead of failing when aniworld.to or s.to show the server a captcha after many links in a short time. They re-check every 5 minutes and give up after 90 minutes (then use the Proxy Server setting)\n- Feature: Cover images are loaded through the Jellyfin server, so browsers no longer contact the streaming sites (on by default, #27, thanks @mochabyte0x)\n- Fix: Movies are saved as \"Title/Title.mkv\" so Jellyfin recognizes them. aniworld/s.to films use this layout too when a movie download path is set (#28)",
+        "checksum": "5ab1719e45e913fb63d70d3d83eeae23",
+        "hash": "sha256-buICYv0yC/AYvTrKqWGz8kWcqILnTiRrK/gS701TPlM=",
+        "sourceUrl": "https://github.com/SiroxCW/Jellyfin-AniWorld-Downloader/releases/download/v1.7.1.0/jellyfin-aniworld-downloader-v1.7.1.0.zip",
+        "targetAbi": "10.11.0.0",
+        "timestamp": "2026-12-02T08:26:21Z",
+        "version": "1.7.1.0"
+      },
+      {
         "changelog": "v1.7.0.0\n- Feature: New movie sources — Filmo (filmo.to), FilmPalast, MegaKino and Moflix\n- Feature: UI rework — single Browse tab with provider switching (AniWorld, SerienStream, Filmo, FilmPalast, MegaKino, Moflix) and a \"Search All\" that queries every source at once\n- Feature: Tabbed settings page — one tab per site plus a General tab\n- UI: Mobile-optimized layout; emoji replaced with bundled Font Awesome icons (no CDN, works offline)\n- Change: Default s.to base URL is now https://serienstream.to (still changeable in settings)\n- Fix: Search and Search All buttons now always the same width",
         "checksum": "76f9c9dfb9665696c4b49ef7d599dfda",
         "hash": "sha256-7IczFv6bcKbCk4A5NZrrFMJrhQSqd/nnat99pG+xpQA=",
@@ -1307,15 +1316,6 @@
         "targetAbi": "10.9.0.0",
         "timestamp": "2026-03-06T18:14:42Z",
         "version": "1.4.0.0"
-      },
-      {
-        "changelog": "v1.3.2.0\n- Feature: Improved download queue display (downloads tab)\n- Feature: Language indicator in title detail view\n- Feature: More user-friendly title detail view\n- Feature: Episodes refresh when navigating back to title\n- Fix: Same episode could be queued multiple times\n- Fix: Changing language by redownloading didn't work if language was used before\n- Fix: Missing downloaded info in title detail view\n- Fix: Download progress not reaching 100% in UI",
-        "checksum": "a7dcc6715aeb6b7e4a8178c1d4ef65a8",
-        "hash": "sha256-eUBEDkCor0WflIFHO57QE0f+uxm7n4Vw9t2exlrvSH4=",
-        "sourceUrl": "https://github.com/SiroxCW/Jellyfin-AniWorld-Downloader/releases/download/v1.3.2.0/jellyfin-aniworld-downloader-v1.3.2.0.zip",
-        "targetAbi": "10.9.0.0",
-        "timestamp": "2026-03-05T14:44:37Z",
-        "version": "1.3.2.0"
       }
     ]
   },
@@ -1865,12 +1865,30 @@
   },
   "Artwork Generator": {
     "category": "MoviesAndShows",
-    "description": "Artwork Generator draws posters, thumbs, backdrops, and text logos from frames of your own video, through designs you control.",
+    "description": "Artwork Generator draws posters, thumbs, backdrops, and text logos from frames of your own video, through designs you control. It continues as Bract, which installs from https://repo.siphonophore.org/stable.",
     "guid": "b8715e44-6b77-4c88-9c74-2b6f4c7b9a1e",
     "imageUrl": "https://raw.githubusercontent.com/JPKribs/jellyfin-plugin-artworkgenerator/refs/heads/master/Jellyfin.Plugin.ArtworkGenerator/Assets/Logo.png",
     "overview": "Generate artwork from your own video.",
     "owner": "JPKribs",
     "versions": [
+      {
+        "changelog": "\n## Changed\n- Move to Bract in Settings names the repository Bract installs from\n- The catalog description says Artwork Generator continues as Bract",
+        "checksum": "767f12f4aa402f1580ceddbcb130d2a6",
+        "hash": "sha256-3hVZFZFL2BQKBccxj4TGMGPMRR+9skKlhL2+QIRXsCc=",
+        "sourceUrl": "https://github.com/JPKribs/jellyfin-plugin-artworkgenerator/releases/download/v12.4.9.1/jellyfin-plugin-artworkgenerator-12.4.9.1.zip",
+        "targetAbi": "12.4.0.0",
+        "timestamp": "2026-12-02T02:38:08Z",
+        "version": "12.4.9.1"
+      },
+      {
+        "changelog": "\n## Added\n- Move to Bract in Settings exports the settings, designs, logo designs, and profiles as one file that Bract imports\n- The docs say how to move to Bract, the Siphonophore plugin that carries Artwork Generator forward",
+        "checksum": "9acb0626b777d7a07b9b665d3c7d486a",
+        "hash": "sha256-WXiofVoXWZjHArLDESzYAaU63DZKMdCBBTRpZsHAUvg=",
+        "sourceUrl": "https://github.com/JPKribs/jellyfin-plugin-artworkgenerator/releases/download/v12.4.9.0/jellyfin-plugin-artworkgenerator-12.4.9.0.zip",
+        "targetAbi": "12.4.0.0",
+        "timestamp": "2026-12-01T06:53:33Z",
+        "version": "12.4.9.0"
+      },
       {
         "changelog": "\n## Changed\n- The server log stays quieter, with per item steps such as frame extraction retries and backdrop fallbacks written at Debug\n\n## Developer\n- skills/logging.md sets how activity entries and server log lines are written",
         "checksum": "a8c59cb8d5570cc97500db071900d4d3",
@@ -1942,24 +1960,6 @@
         "targetAbi": "12.4.0.0",
         "timestamp": "2026-11-16T09:25:26Z",
         "version": "12.4.5.1"
-      },
-      {
-        "changelog": "\n## Added\n- Fonts on the Settings tab, which uploads .ttf and .otf fonts of up to 20 MB to the plugin fonts folder and lists them by family and style with Delete\n- Nine bundled font families under the SIL Open Font License, Anton, Bebas Neue, Lora, Montserrat, Noto Sans, Oswald, Playfair Display, Poppins, and Roboto, available to every design and logo design on any server\n\n## Changed\n- Whole libraries no longer get generated artwork, since it did not work\n- The font lists on Designs and Logos group families under Uploaded, Bundled, and Server, and show a new upload the next time the tab opens\n- A font family name is looked up in uploaded fonts first, then bundled fonts, then fonts installed on the server, and a missing style uses the nearest one the family has\n- The Designs tab no longer lists the sample images under the preview\n- Every tab takes the JPKribs.Jellyfin.Base 2026.11.19 look, and results show beside the Save button or the picker rather than in a popup\n- Remove replaces Delete on the Designs, Logos, and Profiles pickers, and Import comes before Export\n- Names are checked in the New and Rename dialogs before they close\n- The logo preview shows the logo over a Dark, Light, or Checkered background\n- Assigned items on the Profiles tab sit under a tab for each kind and are picked with a library search that shows their artwork\n- The Images table on the Profiles tab is a grid for each image, under the tabs Primary, Thumb, Logo, and Backdrop. An image's design choices show grayed out until Generate is on, and the third design until a second is picked\n- Every tab saves through the Base Save Bar, which says when there are unsaved changes and marks a field that is out of range\n- The Logos tab names the Sample Name box and shows the artwork a sampled color comes from as a card under it\n- Color settings use the Base color picker with its opacity box. When Palette Colors or Color From sampling is on, only an opacity slider shows, in percent\n- Every Save is the same full width Save Bar, with any other actions in a full width row above it\n\n## Fixed\n- Color settings keep their picker at its own size, with their label above\n\n## Developer\n- Uses JPKribs.Jellyfin.Base 2026.11.19, whose record selector, buttons, Preview Frame, Media Picker, Media Card, List, Matrix Grid with disabled cells, Sub Tabs, Save Bar with its failed reason, Color Picker, Slider, validation, prompt and confirm dialogs, change tracker, indent, callout, and status text replace the hand built versions\n- Fields show and hide through Base's bindReveal and setVisible, and a hidden field is disabled so Base's validation skips it\n- ag_shared.css holds only layout between Base components\n- ag_shared.js holds the tab list and is the one module that imports Base\n- Plugin classes carry the ag- prefix\n- GET Fonts returns each family once with its source, Uploaded, Bundled, or System, in that order\n- GET, POST, and DELETE Fonts/Uploaded list, upload, and delete fonts in the fonts folder. POST takes the file name and base64 data in the body, and DELETE takes the file name in the body\n- The bundled fonts and their OFL.txt files are embedded resources, so the plugin stays one DLL\n- Adds starthere.md, agent.md, and the guides in skills",
-        "checksum": "7702ad322323f0e013b7559ece03e03f",
-        "hash": "sha256-2QrBtQZ5O5bHjvtAQXaNlmzof4WGwjOJvqY+sHfJwL4=",
-        "sourceUrl": "https://github.com/JPKribs/jellyfin-plugin-artworkgenerator/releases/download/v12.4.5.0/jellyfin-plugin-artworkgenerator-12.4.5.0.zip",
-        "targetAbi": "12.4.0.0",
-        "timestamp": "2026-11-16T05:27:06Z",
-        "version": "12.4.5.0"
-      },
-      {
-        "changelog": "\n## Fixed\n- The arrows on collapsible sections are back to their usual size\n\n## Developer\n- Uses JPKribs.Jellyfin.Base 2026.11.13.3",
-        "checksum": "1b6e81e0e86c2df1ec80beaeaa8dd520",
-        "hash": "sha256-Scnb2QWRZ7HOYa5EhDDQxDdkdO68z4HWG3GclVmBBC0=",
-        "sourceUrl": "https://github.com/JPKribs/jellyfin-plugin-artworkgenerator/releases/download/v12.4.4.4/jellyfin-plugin-artworkgenerator-12.4.4.4.zip",
-        "targetAbi": "12.4.0.0",
-        "timestamp": "2026-11-13T20:01:53Z",
-        "version": "12.4.4.4"
       }
     ]
   },
@@ -2128,6 +2128,33 @@
     "owner": "nikarh",
     "versions": [
       {
+        "changelog": "### Added\n- Jellyfin 10.11 is supported again. Every release is now built once per range of Jellyfin versions:\n  10.11, 12.0 to 12.3, and 12.4 and newer, and Jellyfin installs the build that matches it",
+        "checksum": "80e5c848180fa628fef8a15f0ec64726",
+        "hash": "sha256-aiW3LxPvHfY1SDSSXAHP9qQRdgB92wxawaR9mEu/IK4=",
+        "sourceUrl": "https://github.com/nikarh/jellyfin-plugin-authelia/releases/download/1.0.19/authelia-authentication_1.0.19.1204.zip",
+        "targetAbi": "12.4.0.0",
+        "timestamp": "2026-12-04T21:22:03Z",
+        "version": "1.0.19.1204"
+      },
+      {
+        "changelog": "### Added\n- Jellyfin 10.11 is supported again. Every release is now built once per range of Jellyfin versions:\n  10.11, 12.0 to 12.3, and 12.4 and newer, and Jellyfin installs the build that matches it",
+        "checksum": "85e217068037a0d2b1cd6ddb3da96063",
+        "hash": "sha256-fIl1zZfcDnA9p2kUINTrLnTGBXvahBJVLVRY5jyC4Ps=",
+        "sourceUrl": "https://github.com/nikarh/jellyfin-plugin-authelia/releases/download/1.0.19/authelia-authentication_1.0.19.1200.zip",
+        "targetAbi": "12.0.0.0",
+        "timestamp": "2026-12-04T21:22:00Z",
+        "version": "1.0.19.1200"
+      },
+      {
+        "changelog": "### Added\n- Jellyfin 10.11 is supported again. Every release is now built once per range of Jellyfin versions:\n  10.11, 12.0 to 12.3, and 12.4 and newer, and Jellyfin installs the build that matches it",
+        "checksum": "c708725d53d92f2802ea6bee203475d5",
+        "hash": "sha256-RQIUFXVkqfXi4F7zOOKZB8fROAGW89V6rDufGmCXhwM=",
+        "sourceUrl": "https://github.com/nikarh/jellyfin-plugin-authelia/releases/download/1.0.19/authelia-authentication_1.0.19.1011.zip",
+        "targetAbi": "10.11.0.0",
+        "timestamp": "2026-12-04T21:21:56Z",
+        "version": "1.0.19.1011"
+      },
+      {
         "changelog": "### Fixed\n- TLS settings: the Authelia server certificate is now always validated against the server hostname,\n  and the default system validation is used when no custom root CA is configured",
         "checksum": "9496a29bb6180edf24fa8b2ace9e217c",
         "hash": "sha256-oweIsi/WcIYX7oR8qq4Zwss9Tqq9I7C9OlFJu5NI/gc=",
@@ -2189,24 +2216,6 @@
         "targetAbi": "10.8.0.0",
         "timestamp": "2023-11-11T12:15:19Z",
         "version": "1.0.12.0"
-      },
-      {
-        "changelog": "### Changed\n- Upgraded dependencies",
-        "checksum": "6c8add9f44d1619228e71e0d69892b00",
-        "hash": "sha256-6RzIFFA2rDycB1BVjz6q+op0JvzUih1ghwFY/4Li24w=",
-        "sourceUrl": "https://github.com/nikarh/jellyfin-plugin-authelia/releases/download/1.0.11/authelia-authentication_1.0.11.0.zip",
-        "targetAbi": "10.8.0.0",
-        "timestamp": "2023-10-05T06:52:49Z",
-        "version": "1.0.11.0"
-      },
-      {
-        "changelog": "### Added\n- Initial release",
-        "checksum": "509ac4b4c9c21cd6555ecc4d5b9cbee1",
-        "hash": "sha256-o9mYCgY9VJM6KKvlfobtMPATM7b8NM+mLZS7RNrS1rY=",
-        "sourceUrl": "https://github.com/nikarh/jellyfin-plugin-authelia/releases/download/1.0.10/authelia-authentication_1.0.10.0.zip",
-        "targetAbi": "10.8.0.0",
-        "timestamp": "2022-05-12T12:50:17Z",
-        "version": "1.0.10.0"
       }
     ]
   },
@@ -2777,6 +2786,15 @@
     "owner": "AHouseOfBards",
     "versions": [
       {
+        "changelog": "**Fixed**\n\n- \"undefined asked for more time\" on the profile screen, and answering it from there failed. (#51)\n\n**Added**\n\n- A profile with a PIN can change it under **Name and avatar**, by entering the current one. (#50)\n- Brazilian Portuguese. (#53)\n",
+        "checksum": "929fae506420c1f95d54e021994c0c61",
+        "hash": "sha256-SmZ7/kLjLQbPlVW+ToQ3dDZ99TGpWd2IHoP0HjsMZ5M=",
+        "sourceUrl": "https://github.com/AHouseOfBards/Bonfire/releases/download/v2.1.2/Jellyfin.Profiles.zip",
+        "targetAbi": "10.11.0.0",
+        "timestamp": "2026-12-03T04:48:19Z",
+        "version": "2.1.2.0"
+      },
+      {
         "changelog": "**Fixed**\n\n- Videos would not play in Jellyfin Media Player after picking a profile. (#49)\n",
         "checksum": "90c49d622a79a25539db6c8a24ed7991",
         "hash": "sha256-Uz1JySiFNMJX2vJW0EgIJiKGThw3vKw0E2rCIdJrCSw=",
@@ -2856,15 +2874,6 @@
         "targetAbi": "10.11.0.0",
         "timestamp": "2026-11-01T18:00:00Z",
         "version": "1.7.0.0"
-      },
-      {
-        "changelog": "**Fixed**\n\n- Switching profiles reset a profile's audio and subtitle language to the main account's. [#36]\n\n**Added**\n\n- Turkish translation. [#35]",
-        "checksum": "d6ba06d5f2dba50bd0e0bf56049c2cf5",
-        "hash": "sha256-jdQufrLO5xEuR7WVa1/rdcpOyg1YukC1TEAKLzhiuh8=",
-        "sourceUrl": "https://github.com/AHouseOfBards/Bonfire-JellyProfiles/releases/download/v1.6.6/Jellyfin.Profiles.zip",
-        "targetAbi": "10.11.0.0",
-        "timestamp": "2026-10-28T00:00:00Z",
-        "version": "1.6.6.0"
       }
     ]
   },
@@ -3050,6 +3059,15 @@
     "owner": "lennykean",
     "versions": [
       {
+        "changelog": "improve jellytag ui",
+        "checksum": "f1cec95073939cca05940cbc8c3f11f8",
+        "hash": "sha256-h4wk5l1lM5ioF+qlHGKl7Bb8pdt1DdQq0aUrtzu/wKU=",
+        "sourceUrl": "https://github.com/lennykean/jellyfin-powertoys/releases/download/v1.4.3.0/JellyfinPowertoys.CastCurator.zip",
+        "targetAbi": "12.1.0.0",
+        "timestamp": "2026-12-04T07:21:49Z",
+        "version": "1.4.3.0"
+      },
+      {
         "changelog": "harden jellywrap against catastrophic errors from bad input and interruptions",
         "checksum": "ff0ee506ff0b5f882b3d3077fd97a7c3",
         "hash": "sha256-hF7I3vcTmSv3hF1oDhIUujYkeUA550vQbt9I6+MHINg=",
@@ -3129,15 +3147,6 @@
         "targetAbi": "10.11.0.0",
         "timestamp": "2026-03-19T19:01:46Z",
         "version": "1.2.6.1"
-      },
-      {
-        "changelog": "jellytag: skip action sheet injection if there is no item context.",
-        "checksum": "3d7c2dd5e8f431f6204ab0ecdb177a1d",
-        "hash": "sha256-8ihNmUOjqxAdPF2H3TuTHUj17vxkTtBiHhMIzQc16RE=",
-        "sourceUrl": "https://github.com/lennykean/jellyfin-powertoys/releases/download/v1.2.6.0/JellyfinPowertoys.CastCurator.zip",
-        "targetAbi": "10.11.0.0",
-        "timestamp": "2026-03-19T18:55:27Z",
-        "version": "1.2.6.0"
       }
     ]
   },
@@ -5530,6 +5539,15 @@
     "owner": "lstb1t",
     "versions": [
       {
+        "changelog": "## [0.26.31.1] - 2026-11-29\n\n### 🐛 Bug Fixes\n\n- Refill missing episodes of ended local series (#383)\n- Time downloaded subtitles to the played file (#385)\n- Keep jellyfin responsive during many stream syncs (#384)\n- Show new episodes on their release day (#386)\n- Play a version that a stream sync replaced (#387)\n- Load a page opened while a next episode's stream sync fails (#388)\n",
+        "checksum": "d82ec6f68cdc1a7476a4b926561718bb",
+        "hash": "sha256-XVAZpZgP7RR8aOwp/JQcbFg+B4fVGSzetYh0g3zGEIo=",
+        "sourceUrl": "https://github.com/lostb1t/Gelato/releases/download/v0.26.31.1/gelato_0.26.31.1.zip",
+        "targetAbi": "12.1.0.0",
+        "timestamp": "2026-11-29T22:49:52Z",
+        "version": "0.26.31.1"
+      },
+      {
         "changelog": "## [0.26.31.0] - 2026-11-24\n\n### 🚀 Features\n\n- Send the stream's file name to the subtitle addon (#375)\n\n### 🐛 Bug Fixes\n\n- Pick downloaded subtitles by language (#374)\n- Show a name for subtitles without a title (#377)\n",
         "checksum": "c19d4578ed1c597a440a16acbff61fe4",
         "hash": "sha256-Q92WMaFQTu3rV+wea/nt12vNyd0A5qkUpNf827M6540=",
@@ -5600,15 +5618,6 @@
         "targetAbi": "12.1.0.0",
         "timestamp": "2026-10-19T22:53:09Z",
         "version": "0.26.27.0"
-      },
-      {
-        "changelog": "## [0.26.26.0] - 2026-10-18\n\n### 🚀 Features\n\n- Skip segments from a stream's named chapters with RemuxDB on (#300)\n- Look segments up again and read chapters of rows probed before (#303)\n- List a stream that probed to a short clip after the others (#304)\n- Add a title to the library when its request is approved in Seerr (#306)\n- Show how to set up the seerr webhook on the settings page and in the readme (#307)\n\n### 🐛 Bug Fixes\n\n- Keep an episode edit made while its series refresh runs (#301)\n- Leave a local series that is being scanned to the next tree sync run (#302)\n- Keep a title deleted right after it was added from coming back (#308)\n- List a catalog's moved movies in its library at once (#309)\n\n### ⚡ Performance\n\n- Leave a probed short stream and a placeholder unprobed at play (#305)\n",
-        "checksum": "02d8f65ae173ec6ad013cd11549822d6",
-        "hash": "sha256-Yy8DmGQeG3qzhn3XMvQjJj2YFZER6GGqYP68Hx6N588=",
-        "sourceUrl": "https://github.com/lostb1t/Gelato/releases/download/v0.26.26.0/gelato_0.26.26.0.zip",
-        "targetAbi": "12.1.0.0",
-        "timestamp": "2026-10-18T11:26:58Z",
-        "version": "0.26.26.0"
       }
     ]
   },
@@ -5996,6 +6005,33 @@
     "owner": "mxschll",
     "versions": [
       {
+        "changelog": "\n### Build\n\n- Bump taiki-e/install-action from 2.88.0 to 2.90.11 (#46) (746eb07)\n\n### Documentation\n\n- Install harmonie with Docker in the README (ecfd043)\n- Simplify README and settings text, drop refresh schedule details (c5b67ba)",
+        "checksum": "242e783ec947aace755a8bc14b52aee4",
+        "hash": "sha256-2evKNUkfbPhbNnGodKu9Gj2hpX7ZDcdJZPxf5GxyLXk=",
+        "sourceUrl": "https://github.com/mxschll/jellyfin-harmonie/releases/download/v1.14.3/jellyfin-harmonie_1.14.3.2.zip",
+        "targetAbi": "12.0.0.0",
+        "timestamp": "2026-12-04T09:53:58Z",
+        "version": "1.14.3.2"
+      },
+      {
+        "changelog": "\n### Build\n\n- Bump taiki-e/install-action from 2.88.0 to 2.90.11 (#46) (746eb07)\n\n### Documentation\n\n- Install harmonie with Docker in the README (ecfd043)\n- Simplify README and settings text, drop refresh schedule details (c5b67ba)",
+        "checksum": "8f8b9bff91c3328d2bbb7242876eb601",
+        "hash": "sha256-FsyH6L/X/ulPhYywiQDSbqtvqkA2kOyKRLY+1xAySHg=",
+        "sourceUrl": "https://github.com/mxschll/jellyfin-harmonie/releases/download/v1.14.3/jellyfin-harmonie_1.14.3.1.zip",
+        "targetAbi": "10.11.0.0",
+        "timestamp": "2026-12-04T09:53:58Z",
+        "version": "1.14.3.1"
+      },
+      {
+        "changelog": "\n### Build\n\n- Bump taiki-e/install-action from 2.88.0 to 2.90.11 (#46) (746eb07)\n\n### Documentation\n\n- Install harmonie with Docker in the README (ecfd043)\n- Simplify README and settings text, drop refresh schedule details (c5b67ba)",
+        "checksum": "33d00bc2fde23e6c3fca726bd4c460bb",
+        "hash": "sha256-s4qKt5ya9hMcLgU4mRaz+3VEAS77HKTWIV0ETvz5nsQ=",
+        "sourceUrl": "https://github.com/mxschll/jellyfin-harmonie/releases/download/v1.14.3/jellyfin-harmonie_1.14.3.0.zip",
+        "targetAbi": "10.10.0.0",
+        "timestamp": "2026-12-04T09:53:58Z",
+        "version": "1.14.3.0"
+      },
+      {
         "changelog": "\n### Bug Fixes\n\n- Schedule playlist refresh tasks by wall clock so restarts cannot postpone them (8c33f6f)",
         "checksum": "ee1de5fad9bdc0a79bce5bbe5a0709b0",
         "hash": "sha256-Awj8/HVnJzcLLv8mJVkE/kStdqoa0/InNG1DySKZXmM=",
@@ -6057,33 +6093,6 @@
         "targetAbi": "10.11.0.0",
         "timestamp": "2026-11-18T09:52:40Z",
         "version": "1.14.0.1"
-      },
-      {
-        "changelog": "\n### Features\n\n- Add per-user unheard playlists (#44) (01d3045)\n\n### Other\n\n- Bump Microsoft.NET.Test.Sdk from 18.11.0 to 18.12.0 (#43) (5bd3db9)",
-        "checksum": "b1ae324be77c6aec7389a4ead5521613",
-        "hash": "sha256-JgAA8OZYsRtyESn26MHF+ESouBh/P4LlXpMLV8I1htc=",
-        "sourceUrl": "https://github.com/mxschll/jellyfin-harmonie/releases/download/v1.14.0/jellyfin-harmonie_1.14.0.0.zip",
-        "targetAbi": "10.10.0.0",
-        "timestamp": "2026-11-18T09:52:40Z",
-        "version": "1.14.0.0"
-      },
-      {
-        "changelog": "\n### Build\n\n- Bump taiki-e/install-action from 2.87.21 to 2.88.0 (#41) (649d023)",
-        "checksum": "fcf078fa71501e1d4a02da2f26f0d260",
-        "hash": "sha256-Xg4YUlf3sIM1vm4BeKrBc41seTwXrhsxDhaTHx+qBHA=",
-        "sourceUrl": "https://github.com/mxschll/jellyfin-harmonie/releases/download/v1.13.5/jellyfin-harmonie_1.13.5.1.zip",
-        "targetAbi": "10.11.0.0",
-        "timestamp": "2026-11-01T09:57:07Z",
-        "version": "1.13.5.1"
-      },
-      {
-        "changelog": "\n### Build\n\n- Bump taiki-e/install-action from 2.87.21 to 2.88.0 (#41) (649d023)",
-        "checksum": "bcaa8c35516151be061fd17ae971a05c",
-        "hash": "sha256-3g0XnowvkCbqAm4G+kLAl5fZvap6rW+HRd7Z1qVlW2k=",
-        "sourceUrl": "https://github.com/mxschll/jellyfin-harmonie/releases/download/v1.13.5/jellyfin-harmonie_1.13.5.0.zip",
-        "targetAbi": "10.10.0.0",
-        "timestamp": "2026-11-01T09:57:07Z",
-        "version": "1.13.5.0"
       }
     ]
   },
@@ -7351,6 +7360,15 @@
     "owner": "n00bcodr",
     "versions": [
       {
+        "changelog": "**Build for Jellyfin 12.**\n\n- Isolate inline scripts and escape script names in generated JS\n - Keep emoji and other non-BMP characters when sanitizing for XML\n - Report injected-script syntax errors against the script's name\n - Use the browser's parser for script syntax checks on the config page",
+        "checksum": "CF4143207E0245FC877F1C431797B967",
+        "hash": "sha256-0WJm0ohEU120eJvs3UW6nA4OSOIE2SyGZS5V4zpp3F0=",
+        "sourceUrl": "https://github.com/n00bcodr/Jellyfin-JavaScript-Injector/releases/download/4.2.0.0/Jellyfin.Plugin.JavaScriptInjector_12.0.0.zip",
+        "targetAbi": "12.0.0.0",
+        "timestamp": "2026-12-06T05:49:34",
+        "version": "4.2.0.0"
+      },
+      {
         "changelog": "**Build for Jellyfin 12.**\n\n- Make config page save button floating with unsaved-changes state\n - Add module and external URL support for scripts\n - Update README for unified manifest and module/external scripts",
         "checksum": "2C0AF54DDF603599B294E307F75E434D",
         "hash": "sha256-/EpJ/dYmk7bu8Wry/RGmdaLiik9jKAJ9QlWHzlB02bs=",
@@ -7430,15 +7448,6 @@
         "targetAbi": "10.11.0.0",
         "timestamp": "2025-10-20T17:27:02",
         "version": "3.0.0.0"
-      },
-      {
-        "changelog": "**Build for Jellyfin 10.9 only. Not for Jellyfin 12.**\n\n- Use [file-transformation-plugin](https://github.com/IAmParadox27/jellyfin-plugin-file-transformation) to 'inject' javascript without modifying index.html\n - This is to help with all the permission issues for docker installs.\n - Fallback if file-transformation-plugin is not installed to the regular index.html modification",
-        "checksum": "89c5e8c0d140e8fcb8826202b1b91de8",
-        "hash": "sha256-BzT4Hk4ulHsnkV9eKyy2oK6su98Am0x6rydfjAY/AWY=",
-        "sourceUrl": "https://github.com/n00bcodr/jellyfin-javascript-injector/releases/download/2.0.0.0/javascript-injector-2.0.0.0.zip",
-        "targetAbi": "10.9.9.0",
-        "timestamp": "2025-08-19T13:27:21Z",
-        "version": "2.0.0.0"
       }
     ]
   },
@@ -7486,6 +7495,42 @@
     "imageUrl": "https://raw.githubusercontent.com/kinggeorges12/JellyBridge/refs/heads/main/Screenshots/Icon.svg",
     "owner": "kinggeorges12",
     "versions": [
+      {
+        "changelog": "Jellyfin 12.0.0: JellyBridge v5.3 - New features by @Krylik thanks to guidance from @fallenbagel (and the Seerr team): User requests for favorites now process correctly through the approve requests feature, along with blocklists. Remember to upgrade your Jellyseerr instances, as the Docker image kinggeorges12/jellyseerr is DEPRECATED.",
+        "checksum": "3F12FB3DBC52CAD427EE0743BCCB3563",
+        "hash": "sha256-Tjsw/8710sdsP7F7zBqCiWESWOYwepiX5eMFh1N8mCQ=",
+        "sourceUrl": "https://github.com/kinggeorges12/JellyBridge/releases/download/v5.3/JellyBridge-5.3.12.0.zip",
+        "targetAbi": "12.0.0",
+        "timestamp": "2026-12-03T23:55:30.043Z",
+        "version": "5.3.12.0"
+      },
+      {
+        "changelog": "Jellyfin 10.11.9: JellyBridge v5.3 - New features by @Krylik thanks to guidance from @fallenbagel (and the Seerr team): User requests for favorites now process correctly through the approve requests feature, along with blocklists. Remember to upgrade your Jellyseerr instances, as the Docker image kinggeorges12/jellyseerr is DEPRECATED.",
+        "checksum": "DD5DD0F3E4B6B6545A4E484B4C951D40",
+        "hash": "sha256-5JJ8K5a5+lzp/USfo/aGQ5lnd2OyDZeqhNE9YCdsKE4=",
+        "sourceUrl": "https://github.com/kinggeorges12/JellyBridge/releases/download/v5.3/JellyBridge-5.3.11.9.zip",
+        "targetAbi": "10.11.9.0",
+        "timestamp": "2026-12-03T23:55:30.043Z",
+        "version": "5.3.11.9"
+      },
+      {
+        "changelog": "Jellyfin 10.11.0: JellyBridge v5.3 - New features by @Krylik thanks to guidance from @fallenbagel (and the Seerr team): User requests for favorites now process correctly through the approve requests feature, along with blocklists. Remember to upgrade your Jellyseerr instances, as the Docker image kinggeorges12/jellyseerr is DEPRECATED.",
+        "checksum": "5D102D17C6DABB238809B58EE88B01D7",
+        "hash": "sha256-whb/CDj8WCoZrKZdlzo1E9YIXZJIxQcH24RBw3byjOU=",
+        "sourceUrl": "https://github.com/kinggeorges12/JellyBridge/releases/download/v5.3/JellyBridge-5.3.11.0.zip",
+        "targetAbi": "10.11.0.0",
+        "timestamp": "2026-12-03T23:55:30.043Z",
+        "version": "5.3.11.0"
+      },
+      {
+        "changelog": "Jellyfin 10.10.7: JellyBridge v5.3 - New features by @Krylik thanks to guidance from @fallenbagel (and the Seerr team): User requests for favorites now process correctly through the approve requests feature, along with blocklists. Remember to upgrade your Jellyseerr instances, as the Docker image kinggeorges12/jellyseerr is DEPRECATED.",
+        "checksum": "0F38F01ACDFA74543EBD5D4744905D1E",
+        "hash": "sha256-b8/xhjYTpAbqzQfZzl3fr4LCykWKWiWO9NQ6qh5Wvus=",
+        "sourceUrl": "https://github.com/kinggeorges12/JellyBridge/releases/download/v5.3/JellyBridge-5.3.10.7.zip",
+        "targetAbi": "10.10.0.0",
+        "timestamp": "2026-12-03T23:55:30.043Z",
+        "version": "5.3.10.7"
+      },
       {
         "changelog": "Jellyfin 12.0.0: JellyBridge v5.2 - New features by @MoFaye: Jellyfin global search shows results from Jellyseerr (#78), use media artwork for promo videos (#79 and #82), add filters on discover import for TMDB ratings (#81). See github page for upcoming changes in JellyBridge v6.",
         "checksum": "5F94B99743DBF16C546636FA35257024",
@@ -7539,42 +7584,6 @@
         "targetAbi": "10.11.9.0",
         "timestamp": "2026-11-17T06:03:27.856Z",
         "version": "5.1.11.9"
-      },
-      {
-        "changelog": "Jellyfin 10.11.0: JellyBridge v5.1 - New features by @MoFaye: Request Seasons option available in Manage Favorites Requests (#67). New bug fixes by @MoFaye: force jellyfin to look for new JellyBridge items (#65), promo video generation no longer blocks running tasks (#60, #69, #70), library refresh works more reliably (#71), prevent users from creating a duplicate library when clicking Create Discover Library button. Other security fixes: API key is never passed from the plugin settings to the configuration page (uses a masked value *** on the plugin page).",
-        "checksum": "95BB6859741B623D420CC70EADD02634",
-        "hash": "sha256-bHCX+LGw7udFNSgmaZbujCOkq4d6dH9DqqhAcRY4zUs=",
-        "sourceUrl": "https://github.com/kinggeorges12/JellyBridge/releases/download/v5.1/JellyBridge-5.1.11.0.zip",
-        "targetAbi": "10.11.0.0",
-        "timestamp": "2026-11-17T06:03:27.856Z",
-        "version": "5.1.11.0"
-      },
-      {
-        "changelog": "Jellyfin 10.10.7: JellyBridge v5.1 - New features by @MoFaye: Request Seasons option available in Manage Favorites Requests (#67). New bug fixes by @MoFaye: force jellyfin to look for new JellyBridge items (#65), promo video generation no longer blocks running tasks (#60, #69, #70), library refresh works more reliably (#71), prevent users from creating a duplicate library when clicking Create Discover Library button. Other security fixes: API key is never passed from the plugin settings to the configuration page (uses a masked value *** on the plugin page).",
-        "checksum": "49B0E97EFC6E33BDC534D3F539560FAE",
-        "hash": "sha256-9uJJsQIzFqs2HewgIQRCRpmmQ13xRFL8L++kz3TEknE=",
-        "sourceUrl": "https://github.com/kinggeorges12/JellyBridge/releases/download/v5.1/JellyBridge-5.1.10.7.zip",
-        "targetAbi": "10.10.0.0",
-        "timestamp": "2026-11-17T06:03:27.856Z",
-        "version": "5.1.10.7"
-      },
-      {
-        "changelog": "Jellyfin 12.0.0: JellyBridge v5.0 - All users should upgrade to 5.0 as soon as possible to apply a major security vulnerability fix by @MoFaye. Minor bug fix for Jellyseerr API by @MoFaye: blocklisted items no longer appear in Discover library, and removing all networks now results in a variety of networks from the Jellyseerr sync.",
-        "checksum": "62DCA1B18E6BCB3580D60C34FBBA8B20",
-        "hash": "sha256-MAgswzanIzmu/KXNWuAEuegURVieOC/bejdDDG12xfE=",
-        "sourceUrl": "https://github.com/kinggeorges12/JellyBridge/releases/download/v5.0/JellyBridge-5.0.12.0.zip",
-        "targetAbi": "12.0.0",
-        "timestamp": "2026-11-15T16:25:34.927Z",
-        "version": "5.0.12.0"
-      },
-      {
-        "changelog": "Jellyfin 10.11.9: JellyBridge v5.0 - All users should upgrade to 5.0 as soon as possible to apply a major security vulnerability fix by @MoFaye. Minor bug fix for Jellyseerr API by @MoFaye: blocklisted items no longer appear in Discover library, and removing all networks now results in a variety of networks from the Jellyseerr sync.",
-        "checksum": "5C7EFF1B5988492144FCD504B5D044FE",
-        "hash": "sha256-/NFoJ9We/X4G9FJiAkgoAx1WjnLGDYbGApk00kSyS4M=",
-        "sourceUrl": "https://github.com/kinggeorges12/JellyBridge/releases/download/v5.0/JellyBridge-5.0.11.9.zip",
-        "targetAbi": "10.11.9.0",
-        "timestamp": "2026-11-15T16:25:34.927Z",
-        "version": "5.0.11.9"
       }
     ]
   },
@@ -7606,13 +7615,40 @@
     "owner": "Jellyfin-PG",
     "versions": [
       {
-        "changelog": "Fixes for keyboard for dos, and removal of force ejs download.",
-        "checksum": "069a381a40a34a83bfdd085a2ebaa361",
-        "hash": "sha256-zrdQQEFBnFgl45MzlwNHplTPWxi+3NGfIsIrVCP2VrI=",
-        "sourceUrl": "https://github.com/Jellyfin-PG/JellyEmu/releases/download/v0.9.5.5/JellyEmu_0.9.5.5.zip",
+        "changelog": "Minor fix for loading wrong emulation platform for love and flash.",
+        "checksum": "210e6b7d87c4cb8a729b0594881fc8fd",
+        "hash": "sha256-Ykq62FD1PMPPj5fcP/DeBckJBt9XStmWtIL5QE0eCNY=",
+        "sourceUrl": "https://github.com/Jellyfin-PG/JellyEmu/releases/download/v0.9.7.1/JellyEmu_0.9.7.1.zip",
         "targetAbi": "10.11.0.0",
-        "timestamp": "2026-11-27T23:00:00Z",
-        "version": "0.9.5.5"
+        "timestamp": "2026-12-05T22:00:00Z",
+        "version": "0.9.7.1"
+      },
+      {
+        "changelog": "Retro achievement support! and a lot of major fixes, some optimization.",
+        "checksum": "a43e2b3f0b148b11cda52b466dfba448",
+        "hash": "sha256-THKY4WCsgGCe6SeCvjNIZBVIlBsSZkiJW1Nan7q0UKE=",
+        "sourceUrl": "https://github.com/Jellyfin-PG/JellyEmu/releases/download/v0.9.7.0/JellyEmu_0.9.7.0.zip",
+        "targetAbi": "10.11.0.0",
+        "timestamp": "2026-12-05T21:00:00Z",
+        "version": "0.9.7.0"
+      },
+      {
+        "changelog": "Arcade and DOS virtual controls, Automatic translation, Save Slot Sharing, Quantum Safe Encryption, Game Trailers.",
+        "checksum": "bd609c7c15101dd87fdf996a854a08e0",
+        "hash": "sha256-PJakp6eoRKRAgMza1Z2Jf8sLyOmUTytZ/DkXIRYiNzw=",
+        "sourceUrl": "https://github.com/Jellyfin-PG/JellyEmu/releases/download/v0.9.6.0/JellyEmu_0.9.6.0.zip",
+        "targetAbi": "10.11.0.0",
+        "timestamp": "2026-12-05T01:00:00Z",
+        "version": "0.9.6.0"
+      },
+      {
+        "changelog": "Offline rom cache, with fix for cache clear button, now for all systems, and overhaul of virtual controls.",
+        "checksum": "c867a0c3e8a3bf7d6fde4e7cb6e30520",
+        "hash": "sha256-A471HmfeJVcyoG3qOE3ImD5cCxByM1WeqLAKnabnQYs=",
+        "sourceUrl": "https://github.com/Jellyfin-PG/JellyEmu/releases/download/v.0.9.5.6/JellyEmu_0.9.5.6.zip",
+        "targetAbi": "10.11.0.0",
+        "timestamp": "2026-11-30T19:00:00Z",
+        "version": "0.9.5.6"
       },
       {
         "changelog": "Fixes statistics, 3ds, removal of individual bindings, retroarch cloudsync.",
@@ -7667,33 +7703,6 @@
         "targetAbi": "10.11.0.0",
         "timestamp": "2026-09-23T03:00:00Z",
         "version": "0.9.2.3"
-      },
-      {
-        "changelog": "Full changelog here. https://github.com/Jellyfin-PG/JellyEmu/pull/228.",
-        "checksum": "06152f4cbc71c3caf9031f8915d934df",
-        "hash": "sha256-KglOjVm394mEIiApHKG9T4zOEq2gExnSDYna9aiqdmo=",
-        "sourceUrl": "https://github.com/Jellyfin-PG/JellyEmu/releases/download/v0.9.2.2/JellyEmu_0.9.2.2.zip",
-        "targetAbi": "10.11.0.0",
-        "timestamp": "2026-09-23T03:00:00Z",
-        "version": "0.9.2.2"
-      },
-      {
-        "changelog": "Full changelog here. https://github.com/Jellyfin-PG/JellyEmu/pull/218.",
-        "checksum": "852d70e0b724bdd9149ccc3cc36d59cd",
-        "hash": "sha256-Z5w+ZPgd1wJzWAqu3vPwANM2jbUrZlku7iXHMUMIqWg=",
-        "sourceUrl": "https://github.com/Jellyfin-PG/JellyEmu/releases/download/v0.9.2.1/JellyEmu_0.9.2.1.zip",
-        "targetAbi": "10.11.0.0",
-        "timestamp": "2026-09-15T20:30:00Z",
-        "version": "0.9.2.1"
-      },
-      {
-        "changelog": "Full changelog here. https://github.com/Jellyfin-PG/JellyEmu/pull/210.",
-        "checksum": "5fc2b4dc8587243b17d29505503038f4",
-        "hash": "sha256-v6C1VyYpQscF32rDPgk5s9U4GBeb7x9Rq+aWKzvbVkM=",
-        "sourceUrl": "https://github.com/Jellyfin-PG/JellyEmu/releases/download/v0.9.2/JellyEmu_0.9.2.0.zip",
-        "targetAbi": "10.11.0.0",
-        "timestamp": "2026-09-11T14:30:00Z",
-        "version": "0.9.2.0"
       }
     ]
   },
@@ -7705,6 +7714,33 @@
     "overview": "Customisable announcement banners for Jellyfin.",
     "owner": "MorganKryze",
     "versions": [
+      {
+        "changelog": "- Add an optional **show chance** for rotation banners: set the chance (1 to 100%) that they appear when a user opens Jellyfin, for the whole rotation and optionally per message. Rolled once per visit, so browsing between pages never makes a banner pop in or out. Defaults to 100%, so existing setups are unchanged. The permanent banner and maintenance mode are not affected. (requested by @tonyaellie #15)\r\n- Fix the admin page wrongly reporting File Transformation as a missing dependency on Jellyfin 12. It is only required on 10.11.\r",
+        "checksum": "FD28772053DB394A3BF265E550D177CD",
+        "hash": "sha256-rFxAlCKWR+VIV/3T6z7NrLAxWF/Jg8E8WO6FfGNFF2c=",
+        "sourceUrl": "https://github.com/MorganKryze/JellyFlare/releases/download/v1.19.0/Jellyfin.Plugin.JellyFlare-jf12.zip",
+        "targetAbi": "12.0.0.0",
+        "timestamp": "2026-12-02T10:04:59",
+        "version": "1.19.0.0"
+      },
+      {
+        "changelog": "- Fix the maintenance overlay not showing on the login page. It now appears before login too, with an \"Administrator sign-in\" button so admins can still reach the login form during maintenance (other users' logins stay refused).\r\n- The banner script is now loaded for every visitor and starts as soon as someone logs in, without a page reload.\r\n\r\nNative builds for Jellyfin 10.11 and 12.x, as in 1.18.0. Your server installs the matching one automatically.\r",
+        "checksum": "5EA7F2E4F20F8DA172ACC345ABA66B4C",
+        "hash": "sha256-1/vb2uzTb3z4vQQcCIdQSZcDtk0hLrY+k2FwDca2/KQ=",
+        "sourceUrl": "https://github.com/MorganKryze/JellyFlare/releases/download/v1.18.1/Jellyfin.Plugin.JellyFlare-jf12.zip",
+        "targetAbi": "12.0.0.0",
+        "timestamp": "2026-11-30T22:41:25",
+        "version": "1.18.1.0"
+      },
+      {
+        "changelog": "- Native Jellyfin 12.x build: .NET 10, built against Jellyfin 12.0 packages, targetAbi 12.0.0.0.\r\n- The Jellyfin 10.11 build is still published under the same version number. Each server installs the build that matches it, nothing to choose.\r\n\r\n**Upgrading from 10.11 to 12.x:** use the JS Injector 12 manifest (`https://raw.githubusercontent.com/n00bcodr/jellyfin-plugins/main/12/manifest.json`). File Transformation is optional on 12.x. Its 12.x build (3.0.3+) works, but a leftover 10.11 build stops the banner from injecting, so update or remove it.\r",
+        "checksum": "AC8060C6A26CF4ECF80B06D1C2890FBC",
+        "hash": "sha256-ja+M53XQYOhT+1GeO6wevEU1MY7cmDXJdhJlh9YWYsw=",
+        "sourceUrl": "https://github.com/MorganKryze/JellyFlare/releases/download/v1.18.0/Jellyfin.Plugin.JellyFlare-jf12.zip",
+        "targetAbi": "12.0.0.0",
+        "timestamp": "2026-11-30T21:17:37",
+        "version": "1.18.0.0"
+      },
       {
         "changelog": "- Fix the banner covering the top navigation on Jellyfin 12.0's new \"modern\" UI. JellyFlare now detects the layout and pushes the nav bar and content down instead of drawing over them. 10.11 and TV unchanged. (fixes #12)\r\n\r\n**Jellyfin 12.0:** you don't need the File Transformation plugin. JavaScript Injector injects the banner on its own. If you kept File Transformation from 10.11, remove it: its current build isn't 12.0-compatible and, while installed, stops the banner from injecting.\r\n\r\nThanks to @nothing2obvi for the report and for confirming the File Transformation behaviour on 12.0. ❤️",
         "checksum": "48DFA86151BF1FE92F598D1D7083E936",
@@ -7767,33 +7803,6 @@
         "targetAbi": "10.11.6.0",
         "timestamp": "2026-04-18T00:03:45",
         "version": "1.13.0.0"
-      },
-      {
-        "changelog": "- Fix copy and open link in Jellyfin Media Player on desktop not working\r\n- Update CI to avoid overwriting releases",
-        "checksum": "DBE4697E9161CCD6B1F3475047E2537E",
-        "hash": "sha256-t0CnqBlM9KmcX2HVtj3tsKAOSSqcdRs2c9rCsVX4YQw=",
-        "sourceUrl": "https://github.com/MorganKryze/JellyFlare/releases/download/v1.12.3/Jellyfin.Plugin.JellyFlare.zip",
-        "targetAbi": "10.11.6.0",
-        "timestamp": "2026-04-17T16:19:00",
-        "version": "1.12.3.0"
-      },
-      {
-        "changelog": "- Add route filtering on each banner\r\n- Add new project status in the README: project stays active but has reach a satisfying state and stays opens to bug report and feature requests but will not be as proactive as in its early development",
-        "checksum": "5DDFF467007FA8896D2A9F2EFF9D7E7F",
-        "hash": "sha256-mzuJk/SGg3httREyNuQJrof5+/pWoKalLL47g0Q8yUM=",
-        "sourceUrl": "https://github.com/MorganKryze/JellyFlare/releases/download/v1.12.2/Jellyfin.Plugin.JellyFlare.zip",
-        "targetAbi": "10.11.6.0",
-        "timestamp": "2026-04-17T15:35:54",
-        "version": "1.12.2.0"
-      },
-      {
-        "changelog": "- Add scheduling for maintenance mode and restart\r\n- Improve UX for maintenance tab\r\n- Add documentation link to the config page\r\n- Add dependency warning on the config page as a warning banner",
-        "checksum": "B8D72BC92EF695FF3288A82A76638E39",
-        "hash": "sha256-Fz/swRFS7fZyrM4/58eqGY1CnSVSWC4M/xs44yFjBlM=",
-        "sourceUrl": "https://github.com/MorganKryze/JellyFlare/releases/download/v1.12.1/Jellyfin.Plugin.JellyFlare.zip",
-        "targetAbi": "10.11.6.0",
-        "timestamp": "2026-04-01T15:12:05",
-        "version": "1.12.1.0"
       }
     ]
   },
@@ -7943,6 +7952,15 @@
     "owner": "lennykean",
     "versions": [
       {
+        "changelog": "improve jellytag ui",
+        "checksum": "28ff901a8e19d2240c8c59db57205d39",
+        "hash": "sha256-DVKY/+f2E0t+AfFV3Hf++2TkLV0k3hKN04Okf2al4K4=",
+        "sourceUrl": "https://github.com/lennykean/jellyfin-powertoys/releases/download/v1.4.3.0/JellyfinPowertoys.JellyTag.zip",
+        "targetAbi": "12.1.0.0",
+        "timestamp": "2026-12-04T07:21:49Z",
+        "version": "1.4.3.0"
+      },
+      {
         "changelog": "harden jellywrap against catastrophic errors from bad input and interruptions",
         "checksum": "db33143a9d413f63a51eb83079f44741",
         "hash": "sha256-NUE//hAUL2DS33GKU81tOBGi5zm2ODokRx2C8OGnwkk=",
@@ -8022,15 +8040,6 @@
         "targetAbi": "10.11.0.0",
         "timestamp": "2026-03-19T19:01:46Z",
         "version": "1.2.6.1"
-      },
-      {
-        "changelog": "jellytag: skip action sheet injection if there is no item context.",
-        "checksum": "698b269a6f36e7431d7c165a5deaffb1",
-        "hash": "sha256-eJNaxhvYBWWv2LT9mgBEZ19mk8V41rCcCEX6BNzzYvc=",
-        "sourceUrl": "https://github.com/lennykean/jellyfin-powertoys/releases/download/v1.2.6.0/JellyfinPowertoys.JellyTag.zip",
-        "targetAbi": "10.11.0.0",
-        "timestamp": "2026-03-19T18:55:27Z",
-        "version": "1.2.6.0"
       }
     ]
   },
@@ -8562,6 +8571,15 @@
     "owner": "n00bcodr",
     "versions": [
       {
+        "changelog": "**Build for Jellyfin 12.**\n\n- feat(reclaimerr): send the acting user's mapped Reclaimerr name on admin calls\n - fix(reclaimerr): user audit no longer reads a refused sign-in as a problem with the users ([#1097](https://github.com/n00bcodr/Jellyfin-Enhanced/issues/1097))\n - fix(hidden-content): hide a home row whose every item is hidden ([#1098](https://github.com/n00bcodr/Jellyfin-Enhanced/issues/1098))\n - chore(ci)(deps): bump the github-actions group with 5 updates ([#1099](https://github.com/n00bcodr/Jellyfin-Enhanced/issues/1099))\n - fix(seerr): TV remote navigation in More Info, the request window and the header ([#1023](https://github.com/n00bcodr/Jellyfin-Enhanced/issues/1023))\n - fix(compat): CSS and API fallbacks for older TV engines ([#1024](https://github.com/n00bcodr/Jellyfin-Enhanced/issues/1024))\n - fix(compat): create custom elements with their is type for older TV engines ([#1025](https://github.com/n00bcodr/Jellyfin-Enhanced/issues/1025))\n - fix(seerr): one remote stop per card, and OK opens the title on TV ([#1103](https://github.com/n00bcodr/Jellyfin-Enhanced/issues/1103))\n - feat(mdblist): choose a 0-100, 0-10 or 0-5 scale for the item-details ratings row\n - fix(maintainerr): say what Maintainerr returned when no manual collection is found\n - fix(player): keep touch holds from toggling controls or scrolling ([#1094](https://github.com/n00bcodr/Jellyfin-Enhanced/issues/1094))\n - feat(seerr): approve requests with options, and tags, request-as and auto-approve notice in request dialogs\n - chore(tests): regenerate production inventory\n - feat(player): auto-skip recaps, previews and commercials\n - fix(mdblist): count title gate users so one title never has two lookups in flight ([#1109](https://github.com/n00bcodr/Jellyfin-Enhanced/issues/1109))\n - fix(ddd): don't cache a cancelled lookup as a failure\n - fix(awards): answer a cancelled lookup with 499 instead of logging an error\n - test(browser): add the new auto-skip toggles to the settings hub fixture\n - Translations update from Hosted Weblate ([#1107](https://github.com/n00bcodr/Jellyfin-Enhanced/issues/1107))\n - feat(spoiler): option to keep season posters visible\n - feat(tags): more Custom tag icons and a visual icon picker\n - fix(seerr): show a deleted title that is downloading again as processing\n - fix(bookmarks): find replacements across the whole library and allow manual picks\n - Translated using Weblate (Turkish)\n - Translations update from Hosted Weblate ([#1111](https://github.com/n00bcodr/Jellyfin-Enhanced/issues/1111))",
+        "checksum": "8CE44EE7EFE64642BC973002A08C1384",
+        "hash": "sha256-EG95BC6OUZ0E06bFg8wKvk7nYn2MvB5HVkcgSPR6ZJ0=",
+        "sourceUrl": "https://github.com/n00bcodr/Jellyfin-Enhanced/releases/download/12.18.0.0/Jellyfin.Plugin.JellyfinEnhanced_12.0.0.zip",
+        "targetAbi": "12.0.0.0",
+        "timestamp": "2026-11-28T16:50:45",
+        "version": "12.18.0.0"
+      },
+      {
         "changelog": "**Build for Jellyfin 12.**\n\n- fix(discovery): keep detail-page discovery section after native lists when a theme sets flex order\n - fix(maintainerr): pick the collection by the version selected on the item page\n - feat(maintainerr): mark, keep and postpone seasons from the item menu\n - chore(ci)(deps): bump trufflesecurity/trufflehog from 3.99.8 to 3.99.9 in the github-actions group ([#1073](https://github.com/n00bcodr/Jellyfin-Enhanced/issues/1073))\n - fix(tags): keep the version picker on the remembered pick when the item page refreshes it\n - feat(reclaimerr): Reclaimerr as a removal tool beside Maintainerr, with a Leaving Soon page ([#1075](https://github.com/n00bcodr/Jellyfin-Enhanced/issues/1075))\n - feat(seerr): show the series' Similar and Recommended rows on season and episode pages ([#1074](https://github.com/n00bcodr/Jellyfin-Enhanced/issues/1074))\n - fix(bookmarks): clear the seek-bar marker when the last bookmark is deleted ([#1072](https://github.com/n00bcodr/Jellyfin-Enhanced/issues/1072))\n - Translations update from Hosted Weblate ([#1077](https://github.com/n00bcodr/Jellyfin-Enhanced/issues/1077))\n - Translations update from Hosted Weblate ([#1078](https://github.com/n00bcodr/Jellyfin-Enhanced/issues/1078))\n - fix(elsewhere): explain, check and allow uploading the custom branding icon ([#1080](https://github.com/n00bcodr/Jellyfin-Enhanced/issues/1080))\n - fix(config): keep the MDBList ratings list in step on the Services tab and style it like the other groups\n - fix(mdblist): drop the AniList rating source, honour 429 Retry-After and rate-limit headers\n - feat(leaving-soon): serve the leaving titles as an item list for KefinTweaks\n - feat(leaving-soon): hide watched titles in the home row\n - chore(tests): regenerate production inventory\n - fix(seerr): keep the region in the search language so TMDB returns the right regional titles ([#1082](https://github.com/n00bcodr/Jellyfin-Enhanced/issues/1082))\n - fix(tests): update api.md route total and config flag groups for leaving soon\n - feat(admin): analytics icon on reported settings and tab/card in the config page address\n - chore(tests): regenerate production inventory\n - fix(seerr): let the discovery section span the full width on themes that grid .detailSection\n - fix(admin): keep Media Tags deep links when the address follows the open tab, update api.md route total and in-place link test\n - feat(seerr): filters on Recommendations, filters in the page address, all or any, Without genres and language, saved filters ([#1084](https://github.com/n00bcodr/Jellyfin-Enhanced/issues/1084))\n - fix(seerr): Filters pill and Series tab under Jellyfish, Zesty and JellyFlix themes ([#1085](https://github.com/n00bcodr/Jellyfin-Enhanced/issues/1085))\n - perf(tags): write the quality chip base CSS once instead of once per quality colour (374 KB to 26 KB)\n - docs: Open in Jellyfin page, docs restructure, and move the build to Zensical ([#1086](https://github.com/n00bcodr/Jellyfin-Enhanced/issues/1086))\n - feat(reclaimerr): create Reclaimerr accounts for Jellyfin users and show a person's own removal requests\n - chore(tests): regenerate production inventory\n - fix(activity): show season and episode for episodes in Active Streams\n - docs(api): document reclaimerr/create-users and bump the route total to 224\n - feat(leaving-soon): request-style cards, sizes, and sturdier Reclaimerr request handling ([#1089](https://github.com/n00bcodr/Jellyfin-Enhanced/issues/1089))\n - perf: lighter Home screen with lazy feature bundles and cheaper tags ([#1088](https://github.com/n00bcodr/Jellyfin-Enhanced/issues/1088))\n - fix(admintags): Media Tags confirmations no longer rebuild the configuration page ([#1090](https://github.com/n00bcodr/Jellyfin-Enhanced/issues/1090))\n - feat(reclaimerr): approve a deletion request for later, with Reclaimerr's grace period, now, or a chosen day\n - feat(reclaimerr): use Reclaimerr 0.6.15's token API, add a user audit, drop the service account ([#1091](https://github.com/n00bcodr/Jellyfin-Enhanced/issues/1091))\n - fix(admin): analytics icons reapply on refresh, hide sidebar links for hidden groups, search-mode card gaps, wrap New badge on small widths\n - fix(leavingsoon): drop Cancel and Reset timer from the removal date dialog, remove unused locale key\n - fix(i18n): add the 72 missing leavingsoon and discovery filter strings to every locale\n - chore(i18n): drop four obsolete discovery filter keys from every locale (Weblate sync)\n - test(leavingsoon): the removal date dialog no longer has Reset timer or Cancel\n - test(admin): wait for the search debounce instead of a fixed 250 ms\n - fix(reclaimerr): drop a redundant string cast flagged by CodeQL\n - Translations update from Hosted Weblate ([#1093](https://github.com/n00bcodr/Jellyfin-Enhanced/issues/1093))\n - fix(reclaimerr): drop a redundant string cast flagged by CodeQL",
         "checksum": "BBF5BA99F508FED1547AC4ED5680BAD3",
         "hash": "sha256-dRHGrYGEboLYmzAQwfjfLaQ5D/IXsx7ZzXRzNcSwvjk=",
@@ -8641,15 +8659,6 @@
         "targetAbi": "12.0.0.0",
         "timestamp": "2026-09-26T09:09:02",
         "version": "12.9.0.0"
-      },
-      {
-        "changelog": "**Build for Jellyfin 12.**\n\n- fix(analytics): refresh reports after build or host changes ([#824](https://github.com/n00bcodr/Jellyfin-Enhanced/issues/824))\n - fix(cdn): continue asset refresh after request timeouts ([#825](https://github.com/n00bcodr/Jellyfin-Enhanced/issues/825))\n - fix(native-tabs): stop header tray icons overlapping on narrow displays\n - Translations update from Hosted Weblate ([#811](https://github.com/n00bcodr/Jellyfin-Enhanced/issues/811))\n - chore(ci)(deps): bump the github-actions group with 3 updates ([#832](https://github.com/n00bcodr/Jellyfin-Enhanced/issues/832))\n - fix: continue watching/next up removal not closing ([#828](https://github.com/n00bcodr/Jellyfin-Enhanced/issues/828))\n - feat(random-button): animate a rolling Lucide dice icon\n - docs: clarify Plugin Pages links live in the user profile menu on Jellyfin 12\n - fix(activity-feed): stop requesting avatars for users without a profile image\n - feat(cdn): bundle Material Symbols fonts instead of proxying Google Fonts\n - feat(spoiler-guard): add next-episode image reveal toggle\n - Update Australian Ratings\n - fix(shortcuts): make player shortcuts override Jellyfin defaults and block reserved keys",
-        "checksum": "3EE5241E2514EE20BE352B33812F42ED",
-        "hash": "sha256-qUOpYlS2WDwZiiqoK3V1YVrrVf0ayrYEamZoRgx0ew0=",
-        "sourceUrl": "https://github.com/n00bcodr/Jellyfin-Enhanced/releases/download/12.8.0.0/Jellyfin.Plugin.JellyfinEnhanced_12.0.0.zip",
-        "targetAbi": "12.0.0.0",
-        "timestamp": "2026-09-19T10:48:28",
-        "version": "12.8.0.0"
       }
     ]
   },
@@ -8762,6 +8771,15 @@
     "owner": "JellyPlugins",
     "versions": [
       {
+        "changelog": "v3.1.1.2 - Richer metadata, fairer recommendations and safer playlists\n\n- Recommendations share available cached title details from Seerr, Trakt, Radarr and Sonarr, using typed provider IDs and multilingual genre aliases rather than translated title names\n- More specific personal matches distinguish content beyond broad genres; balanced movie/series lists respect unfinished collection order and gently rotate recent playlist picks\n- Improved learning from real choices among available titles while retaining original feedback dates, older confirmed requests and dismissals, and independent ranking-quality checks\n- New read-only administrator diagnostics explain provider, cache and metadata status; explicit recovery resolves ambiguous playlist creation without deleting playlists\n- Bounded provider requests, caches and memory-aware work preserve working Discovery results during malformed metadata, slow providers and incomplete refreshes; stale Trakt results cannot reappear as fresh\n- Private playlist updates preserve exact selections and rich prediction details through recovery, respect current access rules, and protect manual playlists and unrelated files during cleanup\n- The V6 model schema is unchanged; Activate runs refresh available details and let learning adapt without resetting media, watch history or saved feedback\n- Published Codecov coverage: 94% backend and 98% UI; Docker E2E suite inventory: 411 tests\n- Requires Jellyfin 12.4",
+        "checksum": "cc99f01d22335e62843286e1724e197a",
+        "hash": "sha256-oXdvqFiOjXcVly2JC8N4K4jmWHnwe41JnYRAirC3WWc=",
+        "sourceUrl": "https://github.com/JellyPlugins/jellyfin-helper/releases/download/3.1.1.2/JellyfinHelper_3.1.1.2.zip",
+        "targetAbi": "12.4.0.0",
+        "timestamp": "2026-12-05T09:35:14Z",
+        "version": "3.1.1.2"
+      },
+      {
         "changelog": "v3.1.1.1 - Recommendation Engine V6 and reliable personal Discovery\n\n- Recommendation Engine V6 requires fresh Learned/Neural fitting over Activate runs; media, watch history, settings and spent acceptance IDs remain intact, and loading does not rewrite older parameter files\n- One shared 41-feature contract, rebalanced bounded heuristic scoring, and Neural 41 -> 82 -> 96 -> 48 -> 24 -> 1 with 17,269 parameters\n- Coherent story keywords and confirmed next-part collections support recommendations without language/genre-only confidence or skipping known collection gaps\n- Cold/warm personal mixtures and admin/demo diagnostics distinguish global priors, provisional participation and independent verification; saved ranking diagnostics never trigger generation\n- Personal provider-title Discovery routes reuse existing retrieval slots; 20 optional details share a 15-second per-user budget across fair lanes without weakening certification or request checks\n- Complete Adam checkpoints preserve early-stopping and restart continuation; normalization/clamp coordinates and fitting-only imputation priors remain consistent\n- Inactive-model retirement retains trust receipts and exact acceptance ledgers, allowing healthy global fallback only when withdrawal/recovery restrictions permit it\n- Partial or ambiguous active Arr roots withhold orphan verdicts; remote Windows/UNC and POSIX paths keep independent comparison semantics\n- Local verification: 8,109 backend, 1,771 UI, 112 browser/documentation fixtures, 64 multilingual demo checks and 4 targeted per-user filesystem E2E tests passed\n- Published Codecov coverage: 94% backend and 97% UI; full Docker E2E suite inventory: 411 tests in 58 files\n- Requires Jellyfin 12.4",
         "checksum": "504bf1a25ea80acd15384232224e0301",
         "hash": "sha256-F9UjtuOhD0iWitFWJNeBO+ai8OMCX0Qop1TElfncNto=",
@@ -8841,15 +8859,6 @@
         "targetAbi": "12.2.0.0",
         "timestamp": "2026-10-13T15:52:50Z",
         "version": "3.0.1.0"
-      },
-      {
-        "changelog": "v3.0.0.4 - Per-library file counts, boxset link fix\n\n- The Per-Library Breakdown now shows a file count below every size value (trickplay folders included), so sparse and dense libraries are distinguishable at a glance\n- Boxset library rows no longer link into the Library Explorer, whose scope excludes boxsets; they render as plain text instead of opening an empty state\n- Every task dropdown in Settings now explains what the task does, via an info button next to each task name, in all dashboard languages\n- The Overview Trickplay card now also shows the space used by trickplay images Jellyfin stores internally, on its own line below the alongside-media total, marked with an (internal) badge, or as the headline when no alongside data exists\n- Compact log view on phones: log entries stack as cards below 700 px instead of squeezing into a four-column table, so no horizontal scrolling is needed, and rows keep breathing room at the screen edges\n- Roomier Library Explorer filter popovers on phones using nearly the full viewport width, like the bitrate editor\n- Tested by 6219 unit tests and 352 end-to-end tests\n- Requires Jellyfin 12.1 - if you are on Jellyfin 10.x, stay on v2.1.0.6",
-        "checksum": "a4510319c8f330e427a8d26cf3d0745f",
-        "hash": "sha256-1p/e1WxcRQd8mTWfUTw/3zlHewX2nCyG/i4K7yZ7bBE=",
-        "sourceUrl": "https://github.com/JellyPlugins/jellyfin-helper/releases/download/3.0.0.4/JellyfinHelper_3.0.0.4.zip",
-        "targetAbi": "12.1.0.0",
-        "timestamp": "2026-09-26T21:37:58Z",
-        "version": "3.0.0.4"
       }
     ]
   },
@@ -8973,6 +8982,42 @@
     "owner": "ZL154",
     "versions": [
       {
+        "changelog": "# v2.8.1\n\nA security and correctness hardening release. It resolves several narrow edge cases in the sign-in gates, OIDC token and claim binding, admin and self-service step-up verification, and password-reset handling that were reported privately by the community. Drop-in from any 2.5.x, 2.6.x, 2.7.x or 2.8.x, with no config or data migration and no change to day-to-day behaviour on a correctly configured server. Updating is recommended for all servers.\n\n## Security and correctness\n\n- Hardening across the password sign-in gates, OIDC subject/claim binding, step-up verification (admin and self-service), and password-reset flows. These close narrow edge cases rather than change normal behaviour, and no configuration change is required.\n- With thanks to the community members who reported issues privately and responsibly.\n\n## Upgrade notes\n\nIn-place from any 2.5.x, 2.6.x, 2.7.x or 2.8.x, no schema or configuration migration. Both the 10.11 (.NET 9) and 12 (.NET 10) packages are published and your server selects the right one automatically. Sigstore-signed and SLSA build-provenance attested.",
+        "checksum": "523FF28E2A005E4834B52331CA76121C",
+        "hash": "sha256-5dzYC3QSi68qyANrS9vVWv6VQRr7UJ/TUPQpapJ9z0I=",
+        "sourceUrl": "https://github.com/ZL154/JellyfinSecurity/releases/download/v2.8.1/Jellyfin.Plugin.TwoFactorAuthv2.8.1.0-jf12.zip",
+        "targetAbi": "12.0.0.0",
+        "timestamp": "2026-12-03T18:19:59Z",
+        "version": "2.8.1.1"
+      },
+      {
+        "changelog": "# v2.8.1\n\nA security and correctness hardening release. It resolves several narrow edge cases in the sign-in gates, OIDC token and claim binding, admin and self-service step-up verification, and password-reset handling that were reported privately by the community. Drop-in from any 2.5.x, 2.6.x, 2.7.x or 2.8.x, with no config or data migration and no change to day-to-day behaviour on a correctly configured server. Updating is recommended for all servers.\n\n## Security and correctness\n\n- Hardening across the password sign-in gates, OIDC subject/claim binding, step-up verification (admin and self-service), and password-reset flows. These close narrow edge cases rather than change normal behaviour, and no configuration change is required.\n- With thanks to the community members who reported issues privately and responsibly.\n\n## Upgrade notes\n\nIn-place from any 2.5.x, 2.6.x, 2.7.x or 2.8.x, no schema or configuration migration. Both the 10.11 (.NET 9) and 12 (.NET 10) packages are published and your server selects the right one automatically. Sigstore-signed and SLSA build-provenance attested.",
+        "checksum": "0F841AE921338DF6F7245260DD21274C",
+        "hash": "sha256-cCIi34b8Qi2cFaJ9MNF0lmJaVWW/vMn2AFv2i4OhVGw=",
+        "sourceUrl": "https://github.com/ZL154/JellyfinSecurity/releases/download/v2.8.1/Jellyfin.Plugin.TwoFactorAuthv2.8.1.0.zip",
+        "targetAbi": "10.11.0.0",
+        "timestamp": "2026-12-03T18:19:59Z",
+        "version": "2.8.1.0"
+      },
+      {
+        "changelog": "# v2.8.0\n\nA contributor-driven release: a CVE dependency fix and two OIDC hardening changes from @libussa, a batch of features and fixes from @camarigor, and a Polish translation and login fixes from @przeniek. Drop-in from any 2.5.x, 2.6.x or 2.7.x, no config or data migration. The new settings are all opt-in and off by default.\n\n## Security\n\n- **Patched a CBOR denial-of-service dependency** *(#357, by @libussa).* System.Formats.Cbor (pulled in by Fido2) moves to 9.0.24 for CVE-2026-118747 / GHSA-vmv3-wvjp-wqpj.\n- **OIDC account links are bound to the provider's issuer** *(#358, by @libussa).* A link was keyed on the provider slug plus the IdP subject; a slug can be re-pointed or reused, so a `sub` from a different issuer could match an existing link. Links now carry the issuer, a renamed slug migrates its links, and links whose provider changed are retired and shown as such on the Setup page.\n- **OIDC email auto-fill requires a verified claim** *(#359, by @libussa).* Filling the plugin email (which receives OTP codes and reset links) from the IdP now needs `email_verified`, the same bar the email-match sign-in path already applied.\n\n## Features\n\n- **Turn passkeys off for the whole server** *(#345, by @camarigor).* A new **Allow passkeys** setting (on by default). While off, every passkey ceremony is refused and a saved passkey stops counting as a second factor; turning it off is refused while a user relies on a passkey, and the page lists them.\n- **Download GeoIP databases automatically** *(#351, by @camarigor).* Opt-in DB-IP Lite downloads on a schedule (no account), in a new Settings → GeoIP databases section, and the plugin reopens a database file replaced on disk without a restart.\n- **Apply the server's Branding CSS to the plugin's pages** *(#348, by @camarigor).* Opt-in: the sign-in, challenge, Setup, pairing, reset and set-password pages pick up Dashboard → Branding CSS; scope your own rules with `body.tfa-page`.\n- **Recover a single-server browser session through the 2FA portal** *(by @camarigor)* when password sign-in is disabled for its address.\n\n## Fixes\n\n- **Don't ask a passwordless account for a second factor after a passkey** *(#360, by @camarigor).* When an account cannot sign in with a password at all, the \"ask for a second factor after password\" preference no longer forces a challenge.\n- **Hide Jellyfin's stock username, password and sign-in button before the login form first paints** *(by @camarigor)* when password sign-in is off for the browser's address, so password managers don't attach to fields that are about to vanish; Remember Me stays next to the SSO button.\n- **The standard-login link and the SSO button stay on the visible login view, and the link is translated** *(by @przeniek).*\n- **Clearer diagnostics for code-alone behind a proxy** *(#367, #368).* When the plugin can't see the client's own address — the case behind a reverse proxy that isn't in Trusted Proxy CIDRs — the code-alone refusal now names the fix in the server log and the README (and notes that Seerr / Jellyseerr should use an app password, since they forward a client-writable address). No behaviour change.\n\n## Internationalization\n\n- **Polish (pl) translation** *(by @przeniek)*, with the admin, setup and login strings added by this release's features filled in.\n\n## Dependencies\n\n- MaxMind.Db 5.3.0, QuestPDF 2026.9.2, Fido2 4.3.2, and CI-action bumps. Jellyfin runtime references stay pinned.\n\n## Upgrade notes\n\nIn-place from any 2.5.x–2.7.x, no schema or config migration. Both the 10.11 (.NET 9) and 12 (.NET 10) packages are published; the server selects the right one. Sigstore-signed and SLSA build-provenance attested.",
+        "checksum": "0DD7F769252FE4B792866C38AD17CCBC",
+        "hash": "sha256-U3ja96daCJwakLnEsFyToqdYsN/xuEIkAgMzJO0Intc=",
+        "sourceUrl": "https://github.com/ZL154/JellyfinSecurity/releases/download/v2.8.0/Jellyfin.Plugin.TwoFactorAuthv2.8.0.0-jf12.zip",
+        "targetAbi": "12.0.0.0",
+        "timestamp": "2026-12-02T22:22:26Z",
+        "version": "2.8.0.1"
+      },
+      {
+        "changelog": "# v2.8.0\n\nA contributor-driven release: a CVE dependency fix and two OIDC hardening changes from @libussa, a batch of features and fixes from @camarigor, and a Polish translation and login fixes from @przeniek. Drop-in from any 2.5.x, 2.6.x or 2.7.x, no config or data migration. The new settings are all opt-in and off by default.\n\n## Security\n\n- **Patched a CBOR denial-of-service dependency** *(#357, by @libussa).* System.Formats.Cbor (pulled in by Fido2) moves to 9.0.24 for CVE-2026-118747 / GHSA-vmv3-wvjp-wqpj.\n- **OIDC account links are bound to the provider's issuer** *(#358, by @libussa).* A link was keyed on the provider slug plus the IdP subject; a slug can be re-pointed or reused, so a `sub` from a different issuer could match an existing link. Links now carry the issuer, a renamed slug migrates its links, and links whose provider changed are retired and shown as such on the Setup page.\n- **OIDC email auto-fill requires a verified claim** *(#359, by @libussa).* Filling the plugin email (which receives OTP codes and reset links) from the IdP now needs `email_verified`, the same bar the email-match sign-in path already applied.\n\n## Features\n\n- **Turn passkeys off for the whole server** *(#345, by @camarigor).* A new **Allow passkeys** setting (on by default). While off, every passkey ceremony is refused and a saved passkey stops counting as a second factor; turning it off is refused while a user relies on a passkey, and the page lists them.\n- **Download GeoIP databases automatically** *(#351, by @camarigor).* Opt-in DB-IP Lite downloads on a schedule (no account), in a new Settings → GeoIP databases section, and the plugin reopens a database file replaced on disk without a restart.\n- **Apply the server's Branding CSS to the plugin's pages** *(#348, by @camarigor).* Opt-in: the sign-in, challenge, Setup, pairing, reset and set-password pages pick up Dashboard → Branding CSS; scope your own rules with `body.tfa-page`.\n- **Recover a single-server browser session through the 2FA portal** *(by @camarigor)* when password sign-in is disabled for its address.\n\n## Fixes\n\n- **Don't ask a passwordless account for a second factor after a passkey** *(#360, by @camarigor).* When an account cannot sign in with a password at all, the \"ask for a second factor after password\" preference no longer forces a challenge.\n- **Hide Jellyfin's stock username, password and sign-in button before the login form first paints** *(by @camarigor)* when password sign-in is off for the browser's address, so password managers don't attach to fields that are about to vanish; Remember Me stays next to the SSO button.\n- **The standard-login link and the SSO button stay on the visible login view, and the link is translated** *(by @przeniek).*\n- **Clearer diagnostics for code-alone behind a proxy** *(#367, #368).* When the plugin can't see the client's own address — the case behind a reverse proxy that isn't in Trusted Proxy CIDRs — the code-alone refusal now names the fix in the server log and the README (and notes that Seerr / Jellyseerr should use an app password, since they forward a client-writable address). No behaviour change.\n\n## Internationalization\n\n- **Polish (pl) translation** *(by @przeniek)*, with the admin, setup and login strings added by this release's features filled in.\n\n## Dependencies\n\n- MaxMind.Db 5.3.0, QuestPDF 2026.9.2, Fido2 4.3.2, and CI-action bumps. Jellyfin runtime references stay pinned.\n\n## Upgrade notes\n\nIn-place from any 2.5.x–2.7.x, no schema or config migration. Both the 10.11 (.NET 9) and 12 (.NET 10) packages are published; the server selects the right one. Sigstore-signed and SLSA build-provenance attested.",
+        "checksum": "7257E080D34FEA9336793EC4C547200D",
+        "hash": "sha256-H2pXqpSsRj6ZZmB3vyu0HS4VxcQSnQYdckK9xFrnrYw=",
+        "sourceUrl": "https://github.com/ZL154/JellyfinSecurity/releases/download/v2.8.0/Jellyfin.Plugin.TwoFactorAuthv2.8.0.0.zip",
+        "targetAbi": "10.11.0.0",
+        "timestamp": "2026-12-02T22:22:26Z",
+        "version": "2.8.0.0"
+      },
+      {
         "changelog": "# v2.7.0\n\nA large release built mostly from contributor pull requests by @camarigor, with community fixes from @cterence and @Samalbert977. It adds sign-in paths for the clients and proxies that can't show a two-factor challenge, usernameless passkeys, localized emails, and a batch of login, lockout, and passkey correctness fixes. Drop-in from any 2.5.x or 2.6.x, with no config or data migration. Every new sign-in feature is opt-in and off by default.\n\n## Sign-in for limited clients and proxies\n\n- **Send the login page straight to a provider** *(#297, by @camarigor; opt-in).* For an SSO-only server, a web browser can open the configured provider's sign-in without a click, with loop guards and an `?oidcAuto=0` escape so a redirect that returns to the login page can never loop.\n- **Sign in through a trusted reverse proxy that names the user** *(#298, by @camarigor; opt-in, off by default).* Header sign-in for setups where a proxy authenticates people itself (NetBird, Authelia, oauth2-proxy). It is gated on a trusted-proxy CIDR checked against the raw TCP peer, a same-origin `Sec-Fetch-Site`, a single clean header value, a rate limit, and an admin refusal unless explicitly allowed — the username header is believed only after all of those pass.\n- **Accept the authenticator code typed after the password** *(#312, by @camarigor; opt-in).* An app that can't show the challenge signs in with the password immediately followed by the current 6-digit code, no space (`MyPassword123456`); the plugin checks the password, then the code, and only the password goes on to Jellyfin.\n- **Send a sign-in code to apps that can't show the challenge** *(#313, by @camarigor; opt-in).* The challenge also emails, and Telegrams, an 8-digit code, re-entered with the password — or alone, same address only. Complements the one-time device codes from v2.6.5 (#270).\n\n## Passkeys\n\n- **Sign in with a passkey without typing a username** *(#319, by @camarigor).* With the username field empty, the browser offers the passkeys it holds for the site and the server names the account of the one picked.\n- **Keep the bridge token out of the password field** *(#332, by @camarigor).* Stops password managers prompting to \"update saved login\" after a passkey sign-in.\n- **Choose whether a passkey adds a second factor after a password sign-in** *(#339, by @camarigor; on by default).* A passkey registered only for passwordless sign-in no longer forces a 2FA challenge after a password; admin enforcement and a verified authenticator app still take precedence.\n- **A passkey challenge now behaves like a code** *(#327, by @camarigor).* Completing it clears failure state and honours Trust-this-device, and a newly added passkey is offered in the step-up prompt without a reload.\n\n## Correctness and hardening\n\n- **Step-up is now required to change where codes are delivered** *(#305, by @camarigor).* The Email and Telegram link/unlink endpoints are gated like other factor changes, closing a gap where a hijacked session could redirect a user's one-time codes.\n- **A 2FA challenge no longer counts as a failed sign-in**, and an expired lockout clears itself *(#329, by @camarigor).*\n- **A completed password change clears the plugin's temporary lockout** *(by @camarigor)*, leaving 2FA, IP bans, the token blocklist, and Jellyfin's own lockout untouched.\n- **Quick Connect tokens the plugin already approved are no longer blocked** *(#304, by @camarigor).*\n- **Requesting a step-up proof no longer counts as a failed attempt** *(by @camarigor).*\n- **The standard-login-page redirect loop is fixed** *(#295, by @Samalbert977).* A browser holding a blocked token can reach Jellyfin's own login page, with the SSO button, again.\n- **`PW` is accepted as the sign-in password field** *(#316, by @cterence).* go-jellyfin clients such as Supersonic can sign in with an app password again.\n- **OIDC auto-created users never inherit a disabled state** *(#243).* The template-user policy copy no longer carries `IsDisabled`, so a user the identity provider just authenticated can't be born disabled, and removing the plugin can't leave one stranded.\n\n## Settings page and proxies\n\n- **The settings page loads behind Jellyfin's nginx example** *(#309, by @camarigor).* It no longer needs a synchronous request, so a `sync-xhr=()` permissions policy no longer leaves it blank; the README documents the header tweaks.\n- **A reverse proxy or WAF that replaces the plugin's answer is named in the error** *(#320, by @camarigor)*, with a narrow ModSecurity exclusion documented for the passkey endpoints.\n\n## Internationalization\n\n- **Reset and sign-in-code emails, and the reset page, are shown in the recipient's language** *(#318, by @camarigor).*\n\n## Dependencies\n\n- Fido2 4.3.1, QRCoder 1.8.1, MailKit 4.18.2, System.Security.Cryptography.Pkcs 10.0.14, plus analyzer and CI action bumps *(#301 and the folded Dependabot batch).* The Jellyfin runtime references stay pinned.\n\n## Upgrade notes\n\nIn-place from any 2.5.x or 2.6.x, no schema or config migration. Both the 10.11 (.NET 9) and 12 (.NET 10) packages are published; the server selects the right one. Sigstore-signed and SLSA build-provenance attested.",
         "checksum": "9016D93538AD54BE9CFBD418DFAAE856",
         "hash": "sha256-f7w5CiXGtd1CFcdIFuDNVZvraS4kKjJX1kvc7HBqH4U=",
@@ -9025,42 +9070,6 @@
         "targetAbi": "10.11.0.0",
         "timestamp": "2026-10-12T16:56:29Z",
         "version": "2.6.4.0"
-      },
-      {
-        "changelog": "# v2.6.3\n\nA safety release on top of v2.6.2: uninstalling, disabling, or losing the plugin no longer locks out the accounts that used it. Drop-in from any 2.5.x or 2.6.x, with no config or data migration.\n\n## Accounts are handed back to Jellyfin when the plugin goes away\n\n*(Fixes #232, seen in #213, by @camarigor.)*\n\nSigning in with a passkey, creating an app password, or using the OIDC bridge moves an account onto the plugin's own sign-in provider, and nothing moved it back. So once the plugin was uninstalled, disabled, or failed to load, Jellyfin refused every sign-in for those accounts, administrators included.\n\nThe plugin now hands those accounts back to Jellyfin's own authentication provider when it is uninstalled or disabled, and takes them back the next time it starts (so an app password created before the uninstall works again after a reinstall). Concretely:\n\n- **Uninstall** moves every account on the plugin's provider back to the provider the plugin was delegating password checks to (Jellyfin's default on a stock server), before Jellyfin removes the plugin.\n- **Disable** does the same, through a filter that runs after Jellyfin disables the plugin.\n- **Reinstall / re-enable** then restores those accounts to the plugin on the next start, each only while it is still on the handed-back provider.\n\nThe hand-back only ever runs on an administrator's own uninstall or disable, and only moves accounts that are actually on the plugin's provider; while the plugin is running, nothing changes.\n\n## Recovery when the plugin cannot load\n\nNo code can run for a plugin folder that was deleted or a build that will not load, so the README now documents the ways out: re-enable and restart, save the account's profile page (which moves it to the default provider), or the two-line `sqlite3` fix with Jellyfin stopped.\n\n## Upgrade notes\n\nIn-place upgrade from any 2.5.x or 2.6.x, with no schema or configuration migration. The only new on-disk state is a short-lived `handed-back.json` that exists between a hand-back and the next start. Both the 10.11 (.NET 9) and 12 (.NET 10) packages are published and your server selects the right one automatically. Sigstore-signed and SLSA build-provenance attested.",
-        "checksum": "B02AC94288FB62354537A97876DB7DAE",
-        "hash": "sha256-K1pHdybA+MmWz8/748Iw3/iLGj53VzZY4uL15uv0lJE=",
-        "sourceUrl": "https://github.com/ZL154/JellyfinSecurity/releases/download/v2.6.3/Jellyfin.Plugin.TwoFactorAuthv2.6.3.0-jf12.zip",
-        "targetAbi": "12.0.0.0",
-        "timestamp": "2026-09-25T19:47:55Z",
-        "version": "2.6.3.1"
-      },
-      {
-        "changelog": "# v2.6.3\n\nA safety release on top of v2.6.2: uninstalling, disabling, or losing the plugin no longer locks out the accounts that used it. Drop-in from any 2.5.x or 2.6.x, with no config or data migration.\n\n## Accounts are handed back to Jellyfin when the plugin goes away\n\n*(Fixes #232, seen in #213, by @camarigor.)*\n\nSigning in with a passkey, creating an app password, or using the OIDC bridge moves an account onto the plugin's own sign-in provider, and nothing moved it back. So once the plugin was uninstalled, disabled, or failed to load, Jellyfin refused every sign-in for those accounts, administrators included.\n\nThe plugin now hands those accounts back to Jellyfin's own authentication provider when it is uninstalled or disabled, and takes them back the next time it starts (so an app password created before the uninstall works again after a reinstall). Concretely:\n\n- **Uninstall** moves every account on the plugin's provider back to the provider the plugin was delegating password checks to (Jellyfin's default on a stock server), before Jellyfin removes the plugin.\n- **Disable** does the same, through a filter that runs after Jellyfin disables the plugin.\n- **Reinstall / re-enable** then restores those accounts to the plugin on the next start, each only while it is still on the handed-back provider.\n\nThe hand-back only ever runs on an administrator's own uninstall or disable, and only moves accounts that are actually on the plugin's provider; while the plugin is running, nothing changes.\n\n## Recovery when the plugin cannot load\n\nNo code can run for a plugin folder that was deleted or a build that will not load, so the README now documents the ways out: re-enable and restart, save the account's profile page (which moves it to the default provider), or the two-line `sqlite3` fix with Jellyfin stopped.\n\n## Upgrade notes\n\nIn-place upgrade from any 2.5.x or 2.6.x, with no schema or configuration migration. The only new on-disk state is a short-lived `handed-back.json` that exists between a hand-back and the next start. Both the 10.11 (.NET 9) and 12 (.NET 10) packages are published and your server selects the right one automatically. Sigstore-signed and SLSA build-provenance attested.",
-        "checksum": "35A6C1A64AE753314133D93F3D327ADB",
-        "hash": "sha256-UV6mf/ZPGrfYy39PFtGT0uUIQHYUeoZjwVv5Vswevjw=",
-        "sourceUrl": "https://github.com/ZL154/JellyfinSecurity/releases/download/v2.6.3/Jellyfin.Plugin.TwoFactorAuthv2.6.3.0.zip",
-        "targetAbi": "10.11.0.0",
-        "timestamp": "2026-09-25T19:47:55Z",
-        "version": "2.6.3.0"
-      },
-      {
-        "changelog": "# v2.6.1\n\nA focused fix release on top of v2.6.0: OIDC sign-in now hands off to the 2FA prompt correctly when a user has both SSO and plugin TOTP, and a native-library crash that could core-dump the whole Jellyfin process is gone. Drop-in from any 2.5.x or 2.6.0, with no config or data migration.\n\n## OIDC sign-in reaches the 2FA prompt instead of erroring\n\n*(Fixes #204, by @Faffu.)*\n\nIf a user signed in with OIDC/SSO **and** also had plugin TOTP enabled, the sign-in stopped on the callback page with **\"Sign-in could not be completed. Error: HTTP 401\"**. That 401 was actually the expected `TwoFactorRequired` response with a challenge token, but the bridge page treated any 401 as a terminal failure and never opened the TOTP page.\n\nBoth sign-in bridges (the browser callback and the in-app webview) now recognise a `TwoFactorRequired` response and continue to the existing 2FA challenge, then complete sign-in once the code is accepted. A wrong code is still rejected, an ordinary 401 is still an authentication failure, and credentials are not stored before the second factor is completed. The challenge redirect is built from the server's own base path, never from anything in the response.\n\n## No more `libsodium` core dumps\n\n*(Fixes #203, reported by @bluej007.)*\n\nOn some hosts (seen on the linuxserver.io image on Jellyfin 12) the Jellyfin process could randomly core-dump while browsing the dashboard, with the crash inside the dynamic linker loading `libsodium.so`.\n\nThe cause was the recovery-code PDF service eagerly loading `libsodium.so` as if it were a QuestPDF dependency. It is not: `libsodium` belongs to the passkey code (NSec), and loading it late from the PDF path meant even servers that never use passkeys pulled it in, where a late load of that library can crash glibc's loader outright. The PDF service now loads only its real native dependencies; `libsodium` is loaded on demand only when a passkey is actually used, so passkeys are unaffected and everyone else stops crashing.\n\n## Upgrade notes\n\nIn-place upgrade from any 2.5.x or 2.6.0, with no schema or configuration migration. Both the 10.11 (.NET 9) and 12 (.NET 10) packages are published for this version and your server selects the right one automatically. Sigstore-signed and SLSA build-provenance attested.",
-        "checksum": "2FB281F46BC50CA9EF52AD73D206D571",
-        "hash": "sha256-KmU2pLFBk4TZYSMjbqv6CqU3Cg6smeNHeFgDItjLxTs=",
-        "sourceUrl": "https://github.com/ZL154/JellyfinSecurity/releases/download/v2.6.1/Jellyfin.Plugin.TwoFactorAuthv2.6.1.0-jf12.zip",
-        "targetAbi": "12.0.0.0",
-        "timestamp": "2026-09-15T04:23:47Z",
-        "version": "2.6.1.1"
-      },
-      {
-        "changelog": "# v2.6.1\n\nA focused fix release on top of v2.6.0: OIDC sign-in now hands off to the 2FA prompt correctly when a user has both SSO and plugin TOTP, and a native-library crash that could core-dump the whole Jellyfin process is gone. Drop-in from any 2.5.x or 2.6.0, with no config or data migration.\n\n## OIDC sign-in reaches the 2FA prompt instead of erroring\n\n*(Fixes #204, by @Faffu.)*\n\nIf a user signed in with OIDC/SSO **and** also had plugin TOTP enabled, the sign-in stopped on the callback page with **\"Sign-in could not be completed. Error: HTTP 401\"**. That 401 was actually the expected `TwoFactorRequired` response with a challenge token, but the bridge page treated any 401 as a terminal failure and never opened the TOTP page.\n\nBoth sign-in bridges (the browser callback and the in-app webview) now recognise a `TwoFactorRequired` response and continue to the existing 2FA challenge, then complete sign-in once the code is accepted. A wrong code is still rejected, an ordinary 401 is still an authentication failure, and credentials are not stored before the second factor is completed. The challenge redirect is built from the server's own base path, never from anything in the response.\n\n## No more `libsodium` core dumps\n\n*(Fixes #203, reported by @bluej007.)*\n\nOn some hosts (seen on the linuxserver.io image on Jellyfin 12) the Jellyfin process could randomly core-dump while browsing the dashboard, with the crash inside the dynamic linker loading `libsodium.so`.\n\nThe cause was the recovery-code PDF service eagerly loading `libsodium.so` as if it were a QuestPDF dependency. It is not: `libsodium` belongs to the passkey code (NSec), and loading it late from the PDF path meant even servers that never use passkeys pulled it in, where a late load of that library can crash glibc's loader outright. The PDF service now loads only its real native dependencies; `libsodium` is loaded on demand only when a passkey is actually used, so passkeys are unaffected and everyone else stops crashing.\n\n## Upgrade notes\n\nIn-place upgrade from any 2.5.x or 2.6.0, with no schema or configuration migration. Both the 10.11 (.NET 9) and 12 (.NET 10) packages are published for this version and your server selects the right one automatically. Sigstore-signed and SLSA build-provenance attested.",
-        "checksum": "F1324A6BCAD775DF1E8E02A5377C192E",
-        "hash": "sha256-592gxmSmEKqF6dpB2GkiaHe1X0+JqPrBFptSU2Gsn7A=",
-        "sourceUrl": "https://github.com/ZL154/JellyfinSecurity/releases/download/v2.6.1/Jellyfin.Plugin.TwoFactorAuthv2.6.1.0.zip",
-        "targetAbi": "10.11.0.0",
-        "timestamp": "2026-09-15T04:23:47Z",
-        "version": "2.6.1.0"
       }
     ]
   },
@@ -9110,6 +9119,15 @@
     "overview": "Tweaks for Jellyfin",
     "owner": "n00bcodr",
     "versions": [
+      {
+        "changelog": "**Build for Jellyfin 12.**\n\n- Add forced Media Segment Actions to Playback settings\n - Show forced settings on the user settings pages\n - Check settings page selectors in the upstream drift check",
+        "checksum": "AEDC6EF2513D86D6930D8225F0330887",
+        "hash": "sha256-vpmjKS/ESCqSBMbgr7pjppiMTATbLzjW4dhD+pT40y8=",
+        "sourceUrl": "https://github.com/n00bcodr/JellyfinTweaks/releases/download/5.2.0.0/Jellyfin.Plugin.JellyTweaks_12.0.0.zip",
+        "targetAbi": "12.0.0.0",
+        "timestamp": "2026-12-05T16:12:55",
+        "version": "5.2.0.0"
+      },
       {
         "changelog": "**Build for Jellyfin 12.**\n\n- Fix Home Screen Sections resetting after restart\n - Resolve the Playlists home screen toggle per user\n - Apply landing screens to Jellyfin 12 browser storage\n - Resolve Playlists and Live TV in Library Order per user\n - Don't force desktop/mobile layout on TV devices\n - Rewrite README with compatibility matrix and settings overview",
         "checksum": "6F3550040C7A3374338F66BE89ECFC91",
@@ -9190,15 +9208,6 @@
         "targetAbi": "10.9.4.0",
         "timestamp": "2025-08-19T07:02:58Z",
         "version": "2.1.0.0"
-      },
-      {
-        "changelog": "**Build for Jellyfin 10.9 only. Not for Jellyfin 12.**\n\n- Complete refactor to use localStorage, no longer modifies core files.\n- Added options for Theme Videos, Rewatching, and Episode Images in Next Up.",
-        "checksum": "29622399261e493ce33e2a24296ef76e",
-        "hash": "sha256-YC5BR43k/+sh/GttdY14kNgR7ESpwi+kFH80Ybl/oSI=",
-        "sourceUrl": "https://github.com/n00bcodr/JellyfinTweaks/releases/download/2.0.0.0/JellyFin.Tweaks.Plugin.zip",
-        "targetAbi": "10.9.4.0",
-        "timestamp": "2025-05-13T16:00:30Z",
-        "version": "2.0.0.0"
       }
     ]
   },
@@ -9821,6 +9830,15 @@
     "overview": "A Spotify Wrapped style video of Jellyfin's usage over the year.",
     "owner": "lennykean",
     "versions": [
+      {
+        "changelog": "improve jellytag ui",
+        "checksum": "228d7ab0094b82752285281d94817bc3",
+        "hash": "sha256-nHVnzbKfqCjrYD/zAb8e0ewk9fpQ/7cP6FFQIksFr/M=",
+        "sourceUrl": "https://github.com/lennykean/jellyfin-powertoys/releases/download/v1.4.3.0/JellyfinPowertoys.Jellywrap.zip",
+        "targetAbi": "12.1.0.0",
+        "timestamp": "2026-12-04T07:21:50Z",
+        "version": "1.4.3.0"
+      },
       {
         "changelog": "harden jellywrap against catastrophic errors from bad input and interruptions",
         "checksum": "d9521fc1b1703a2bb24fe67acb9722b9",
@@ -10769,6 +10787,15 @@
     "owner": "MoazSalem",
     "versions": [
       {
+        "changelog": "Release 1.12.0.14",
+        "checksum": "0de45970fc9d72984fa8bd4f8cbb9eb2",
+        "hash": "sha256-2LrFKuNBUAHT940B5fB6LyWX7h3c61E62vOlmXzhy7k=",
+        "sourceUrl": "https://github.com/MoazSalem/litefin-plugin/releases/download/v1.12.0.14/Litefin.Plugin_1.12.0.14.zip",
+        "targetAbi": "12.0.0.0",
+        "timestamp": "2026-12-01T11:08:35Z",
+        "version": "1.12.0.14"
+      },
+      {
         "changelog": "Release 1.12.0.13",
         "checksum": "a40063c847031c995c39abd4c6327fa2",
         "hash": "sha256-3L3d6lPoNlCsd4IA/MblwaMA37SAEM5QiV1HPjKN6MA=",
@@ -10848,15 +10875,6 @@
         "targetAbi": "12.0.0.0",
         "timestamp": "2026-10-25T18:20:34Z",
         "version": "1.12.0.5"
-      },
-      {
-        "changelog": "Release 1.12.0.4",
-        "checksum": "2e70d7d5ddc0b512d7baa45a21679b42",
-        "hash": "sha256-CqolnrG1ANG4mil1gjA2uPzQ3vEzVicCc+WbxPmH81U=",
-        "sourceUrl": "https://github.com/MoazSalem/litefin-plugin/releases/download/v1.12.0.4/Litefin.Plugin_1.12.0.4.zip",
-        "targetAbi": "12.0.0.0",
-        "timestamp": "2026-10-13T14:13:54Z",
-        "version": "1.12.0.4"
       }
     ]
   },
@@ -10868,6 +10886,15 @@
     "overview": "Build looping TV channels from your library.",
     "owner": "JPKribs",
     "versions": [
+      {
+        "changelog": "\n## Added\n- A Dashboard with a card for the channels, the titles in the Popular Channel, the sessions, and the live encode speed\n\n## Changed\n- The pages are tools in a sidebar, Dashboard, Channels, Popular, Sessions, Settings, and Troubleshooting, in place of tabs\n- Stress test and Reset are in Troubleshooting, and Apply saves the recommended stream count\n- The Popular Channel turns on and off with a large checkbox at the top of Popular\n- Every page takes Stolon's look, with an icon tile on each section header\n- A session's ffmpeg log opens in a sidecar at the side of the page\n\n## Developer\n- Uses Siphonophore.Stolon 12.4.33 in place of JPKribs.Jellyfin.Base, restored from GitHub Packages through nuget.config\n- The Build and CodeQL workflows run their own jobs, and every workflow that restores passes the token the Stolon restore needs\n- GET livechannels/popular counts the movies and episodes in the Popular Channel's loop",
+        "checksum": "dfe7b0b58267edbbe3b2243e7e4b2fcb",
+        "hash": "sha256-NnJtknDY5KS2Yh39NccwBxa6zJGsGSMag4n9mzAi/Oo=",
+        "sourceUrl": "https://github.com/JPKribs/jellyfin-plugin-livechannels/releases/download/v12.4.6.0/jellyfin-plugin-livechannels-12.4.6.0.zip",
+        "targetAbi": "12.4.0.0",
+        "timestamp": "2026-12-02T03:39:25Z",
+        "version": "12.4.6.0"
+      },
       {
         "changelog": "\n## Changed\n- Activity log entries have a generic name, such as Channel started, and an overview that names each channel or recording once and the administrator who stopped a stream\n- The server log stays quieter, with per stream steps such as tuning in and opening a stream written at Debug\n\n## Developer\n- skills/logging.md sets how activity entries and server log lines are written",
         "checksum": "377675b61b2b3a85f72b93c3c8837dc6",
@@ -10948,15 +10975,6 @@
         "targetAbi": "12.4.0.0",
         "timestamp": "2026-11-16T07:45:55Z",
         "version": "12.4.2.5"
-      },
-      {
-        "changelog": "\n## Fixed\n- The arrows on collapsible sections are back to their usual size\n\n## Developer\n- Uses JPKribs.Jellyfin.Base 2026.11.13.3",
-        "checksum": "0da012dae2e8535cb4be79df1e578021",
-        "hash": "sha256-xSoYbnYgY1HkPhs6NOdOVWwFYE0v1KFP36RVez9nZps=",
-        "sourceUrl": "https://github.com/JPKribs/jellyfin-plugin-livechannels/releases/download/v12.4.2.4/jellyfin-plugin-livechannels-12.4.2.4.zip",
-        "targetAbi": "12.4.0.0",
-        "timestamp": "2026-11-13T20:06:55Z",
-        "version": "12.4.2.4"
       }
     ]
   },
@@ -10987,6 +11005,15 @@
     "overview": "Your channel groups in the original TV guide, plus web EPG and remote playback",
     "owner": "iEnki",
     "versions": [
+      {
+        "changelog": "- Restore the automatic jump to Live TV after selecting a group in the official Android TV / Fire TV app 0.20. The app now reports itself as \"Jellyfin for Android TV\"; for TVs signed in before that update, Jellyfin still derived a second session with the old app name and no live connection, so the navigation command was silently skipped. The plugin now uses the connected session of the same user and TV device and no longer creates that stale session. Signing out and in on the TV is not required.\n- Also open Live TV right after a Jellyfin server restart: the app reports its capabilities only when it starts, so a reconnected TV without reported capabilities is now treated as supporting the Live TV jump. A TV that explicitly reports no support is still skipped.\n- Log a short reason when a group is selected but no connected TV session can open Live TV.\n- Wholphin: after selecting a group, the first and focused tile is now **Open TV Guide**. It is Jellyfin's Live TV view, which Wholphin opens on its TV Guide tab with only the selected group's channels. Wholphin still ignores server navigation commands, so the TV cannot switch by itself; one click replaces navigating to Live TV manually. Wholphin reopens the tab last used on its Live TV page.\n- Tested 1.3.0.2 and 1.3.0.3 betas are included; 1.3.1.0 is numerically higher, so Jellyfin offers it as an update from both catalogs.\n\n",
+        "checksum": "06771089df40b3fa3076253b18b19d4f",
+        "hash": "sha256-8OscNVTpURVBG1jm2XxQTXE6cyRBXCzjzhe+djtqAo8=",
+        "sourceUrl": "https://github.com/iEnki/jellyfin-plugin-livetv-control-center/releases/download/v1.3.1.0/live-tv-control-center_1.3.1.0.zip",
+        "targetAbi": "12.0.0.0",
+        "timestamp": "2026-12-02T13:00:01Z",
+        "version": "1.3.1.0"
+      },
       {
         "changelog": "- Administrators can now copy central groups into their own personal collection when switching back to personal mode, or import them later. Both management screens require an explicit copy/skip choice on mode switch. Existing personal groups take precedence when IDs match; central groups and other users' personal groups remain untouched. Custom group images are copied with newly imported groups.\n- Require administrators to explicitly choose whether to copy their personal groups when switching to central management. The no-copy choice preserves personal groups for later use, and both the web dialog and plugin dashboard offer a later import. Reject an ambiguous mode-switch request instead of silently showing an empty central group list.\n\n",
         "checksum": "08c1a112e495b287c79ef19a60b7ca47",
@@ -11440,6 +11467,15 @@
     "owner": "Felitendo",
     "versions": [
       {
+        "changelog": "## v1.7.5.0\n### New\n- New optional \"API key\" setting under LRCLIB server. A key from lrclib.net/developers raises the rate limit, so \"Requests per minute\" can go up to 300. -> #65\n- The key is only sent to lrclib.net. If LRCLIB rejects it, the plugin logs a warning and keeps going without it.",
+        "checksum": "d00fd9b171d89f0fe6af5b32c706800e",
+        "hash": "sha256-4aNY2LiFLMGytCBkvjUFSI1jGG1l1en0HMStiK3tp9w=",
+        "sourceUrl": "https://github.com/Felitendo/jellyfin-plugin-lyrics/releases/download/v1.7.5/lyrics_1.7.5.0_jf12.zip",
+        "targetAbi": "12.0.0.0",
+        "timestamp": "2026-12-01T08:12:42Z",
+        "version": "1.7.5.0"
+      },
+      {
         "changelog": "## v1.7.4.0\n### Fixes\n- Rate limit warnings in the log now show the real wait until the next request. Before, they only showed LRCLIB's Retry-After. -> #64",
         "checksum": "5842ff9d5e180f4a447483e500b4970a",
         "hash": "sha256-ueWGx1Smb7Y8EaT77E5krWPrOwPIjih+k9XEnxlk/ig=",
@@ -11519,15 +11555,6 @@
         "targetAbi": "10.11.0.0",
         "timestamp": "2026-05-20T06:54:14Z",
         "version": "1.6.3.0"
-      },
-      {
-        "changelog": "## v1.6.2.0\n### What's New\n- Auto-removes the official \"LrcLib Lyrics\" plugin (`jellyfin-plugin-lrclib`) on startup if installed, since both plugins register the same lyrics provider and conflict. This plugin is a fork that fixes critical issues — see README. The old plugin can be reinstalled later to switch back.",
-        "checksum": "ee8093940bd444dd028e2c905fe8b5ce",
-        "hash": "sha256-6P/cD1fTHqnKkYm+9Da6Chg/k5SQ3UVBhrvDg4nWQ+E=",
-        "sourceUrl": "https://github.com/Felitendo/jellyfin-plugin-lyrics/releases/download/v1.6.2/lyrics_1.6.2.0.zip",
-        "targetAbi": "10.11.0.0",
-        "timestamp": "2026-05-08T09:52:43Z",
-        "version": "1.6.2.0"
       }
     ]
   },
@@ -12575,6 +12602,24 @@
     "owner": "a.sac.",
     "versions": [
       {
+        "changelog": "\n- [7509552] fix: leave missing episodes out of the index, add typo tolerance settings (#155)",
+        "checksum": "3e2ff72da56936a98fd38968ae5bea78",
+        "hash": "sha256-i2X+HLXUH3UTs1zlt59V9RdAThXyCt2LWCa4bmCD63I=",
+        "sourceUrl": "https://github.com/arnesacnussem/jellyfin-plugin-meilisearch/releases/download/1.12.1.9/meilisearch_1.12.1.9.zip",
+        "targetAbi": "12.0.0.0",
+        "timestamp": "2026-12-05T13:33:15Z",
+        "version": "1.12.1.9"
+      },
+      {
+        "changelog": "\n- [a746f6d] fix: scope library searches to all descendants, apply every config change, add tests (#154)\n- [e69cc32] fix: report failed searches instead of returning no results (#153)\n- [b65577f] feat: setting for a minimum ranking score (#151)\n- [619cbe7] fix: follow-ups to indexing items as they change\n- [1604227] feat: index items as they are added or updated (#146)\n- [0cbfd94] fix: follow-ups to the configurable search timeout\n- [4e4a8f5] feat: configurable search timeout (#147)",
+        "checksum": "2ed18ec7a9c0e2be8ff732fc67819ec5",
+        "hash": "sha256-1G17zWfO/a8jZX1c6iFSuQT+YhOBvCGWZoI2tbRIebU=",
+        "sourceUrl": "https://github.com/arnesacnussem/jellyfin-plugin-meilisearch/releases/download/1.12.1.8/meilisearch_1.12.1.8.zip",
+        "targetAbi": "12.0.0.0",
+        "timestamp": "2026-12-05T12:51:19Z",
+        "version": "1.12.1.8"
+      },
+      {
         "changelog": "\n- [7ddbf3a] feat: add a setting to search people by name only (#145)\n- [882fdfa] ci(deps): bump actions/setup-dotnet from 6.0.0 to 6.1.0 (#144)",
         "checksum": "fd57c93ea53197e31ed4e819226d3d39",
         "hash": "sha256-Lzd9SBN29hO7F/roiQOvM+5BLvpiUro9cVmSWaStxdE=",
@@ -12645,24 +12690,6 @@
         "targetAbi": "10.11.7.0",
         "timestamp": "2026-04-28T19:19:12Z",
         "version": "1.11.1.15"
-      },
-      {
-        "changelog": "- [f31f2a8] fix: deduplicate items by id in MeilisearchMutateFilter (#112)\n- [c0c0fde] Feat: configurable item types for search results (#111)",
-        "checksum": "4c4f8a43315cab601550e3cf568e745e",
-        "hash": "sha256-Ak6usdbgy2eSZFD3KVcvqoGatVr+kJLe3S46lQV+qQg=",
-        "sourceUrl": "https://github.com/arnesacnussem/jellyfin-plugin-meilisearch/releases/download/1.11.1.12/meilisearch_1.11.1.12.zip",
-        "targetAbi": "10.11.0.0",
-        "timestamp": "2026-04-27T10:09:50Z",
-        "version": "1.11.1.12"
-      },
-      {
-        "changelog": "- [de593e5] ci(deps): bump actions/upload-artifact from 7.0.0 to 7.0.1 (#107)\n- [e120910] ci(deps): bump ad-m/github-push-action from 1.0.0 to 1.1.0 (#108)\n- [1064e0a] ci(deps): bump actions/download-artifact from 8.0.0 to 8.0.1 (#104)\n- [8f43a19] ci(deps): bump ncipollo/release-action from 1.20.0 to 1.21.0 (#105)\n- [4db069b] ci(deps): bump actions/setup-dotnet from 5.1.0 to 5.2.0 (#103)\n- [f346ede] ci(deps): bump actions/upload-artifact from 6.0.0 to 7.0.0 (#101)\n- [a43dedc] ci(deps): bump actions/download-artifact from 7.0.0 to 8.0.0 (#102)\n- [c51c0e9] refactor(db): use async query and dispose DbContext properly",
-        "checksum": "9677c6b2c8e22e058b50f677cc94a250",
-        "hash": "sha256-fJRRM13DGexF41opgp95C811jQWDu84KusKSA4nbbLo=",
-        "sourceUrl": "https://github.com/arnesacnussem/jellyfin-plugin-meilisearch/releases/download/1.11.1.11/meilisearch_1.11.1.11.zip",
-        "targetAbi": "10.11.0.0",
-        "timestamp": "2026-04-27T10:08:47Z",
-        "version": "1.11.1.11"
       }
     ]
   },
@@ -13350,6 +13377,15 @@
     "owner": "jyourstone",
     "versions": [
       {
+        "changelog": "Bug Fixes\n- Albums with tracks in disc subfolders (for example \"CD 01\" and \"CD 02\") now receive propagated tags when \"Propagate Tags to Parent Albums and Artists\" is enabled. Previously only the songs were tagged.",
+        "checksum": "9C29B7EF85F42FC08341D59B6FA28419",
+        "hash": "sha256-PPMhSibU7lDsxBSDRX9faqbKj2PSM1G9DqEp5AhuwlQ=",
+        "sourceUrl": "https://github.com/jyourstone/jellyfin-musictags-plugin/releases/download/v12.0.1.0/Jellyfin.Plugin.MusicTags_v12.0.1.0_12.0.0.0.zip",
+        "targetAbi": "12.0.0.0",
+        "timestamp": "2026-12-05",
+        "version": "12.0.1.0"
+      },
+      {
         "changelog": "MusicTags now runs on Jellyfin 12.\n\nFeatures\n- Support for Jellyfin 12. This release requires Jellyfin 12; servers still on Jellyfin 10.11 keep v10.11.3.3 and are not offered this update.",
         "checksum": "DFA033B56E1562D7DC5AE5D278AB176E",
         "hash": "sha256-NgitUpsp7wyvqs72icDYWc+MFoyJ2OyyutDcHTnbEpk=",
@@ -13429,15 +13465,6 @@
         "targetAbi": "10.11.0",
         "timestamp": "2025-10-23",
         "version": "10.11.1.0"
-      },
-      {
-        "changelog": "Version bump",
-        "checksum": "8FF786EFFF59D4EFA86861C22A7C303C",
-        "hash": "sha256-BD7rcnRqKQe11YILk4HfhR5PgZash/t4CsTvlQEYLjA=",
-        "sourceUrl": "https://github.com/jyourstone/jellyfin-musictags-plugin/releases/download/v10.11.0.3/Jellyfin.Plugin.MusicTags_v10.11.0.3.zip",
-        "targetAbi": "10.11.0",
-        "timestamp": "2025-10-20",
-        "version": "10.11.0.3"
       }
     ]
   },
@@ -13449,6 +13476,24 @@
     "overview": "MyAnimeList metadata provider",
     "owner": "Ryan Dash",
     "versions": [
+      {
+        "changelog": "https://github.com/ryandash/jellyfin-plugin-myanimelist/releases/tag/v12.4.3.0",
+        "checksum": "12e070f53b243d520e0166682805e60b",
+        "hash": "sha256-kNPc2IPJqEzyHo/CX3Uuj6SmyGa3YJIGyW3uax2ZtjQ=",
+        "sourceUrl": "https://github.com/ryandash/jellyfin-plugin-myanimelist/releases/download/v12.4.3.0/myanimelist_12.4.3.0.zip",
+        "targetAbi": "12.4.0",
+        "timestamp": "2026-12-03T21:01:39Z",
+        "version": "12.4.3.0"
+      },
+      {
+        "changelog": "https://github.com/ryandash/jellyfin-plugin-myanimelist/releases/tag/v12.4.2.0",
+        "checksum": "27fe306f87af58eba624043603af1ef2",
+        "hash": "sha256-OyaWXUFUEmZsI2X1JW+oEJz0T1Ymy4eLQyoV0s5b1LE=",
+        "sourceUrl": "https://github.com/ryandash/jellyfin-plugin-myanimelist/releases/download/v12.4.2.0/myanimelist_12.4.2.0.zip",
+        "targetAbi": "12.4.0",
+        "timestamp": "2026-12-02T02:37:35Z",
+        "version": "12.4.2.0"
+      },
       {
         "changelog": "https://github.com/ryandash/jellyfin-plugin-myanimelist/releases/tag/v12.4.1.2",
         "checksum": "7cbec820250f45386ec430df5f5e3b78",
@@ -13520,24 +13565,6 @@
         "targetAbi": "12.0.0",
         "timestamp": "2026-09-08T13:36:16Z",
         "version": "12.0.0.0"
-      },
-      {
-        "changelog": "https://github.com/ryandash/jellyfin-plugin-myanimelist/releases/tag/v11.11.8.1",
-        "checksum": "f45b51f749314079791d2bee0e949571",
-        "hash": "sha256-UgOCoFSBLlaVTI/ncQwUwlULOX/yd/N/+xGhrsWF5Gk=",
-        "sourceUrl": "https://github.com/ryandash/jellyfin-plugin-myanimelist/releases/download/v11.11.8.1/myanimelist_11.11.8.1.zip",
-        "targetAbi": "10.11.11",
-        "timestamp": "2026-08-30T03:42:17Z",
-        "version": "11.11.8.1"
-      },
-      {
-        "changelog": "https://github.com/ryandash/jellyfin-plugin-myanimelist/releases/tag/v11.11.7.1",
-        "checksum": "620b3ea6ca66015436f5d8d8c6cba406",
-        "hash": "sha256-7cETZZeZCSUWy2k4uV/0+3IAFgwkPkZsMoJxZoJXeaQ=",
-        "sourceUrl": "https://github.com/ryandash/jellyfin-plugin-myanimelist/releases/download/v11.11.7.1/myanimelist_11.11.7.1.zip",
-        "targetAbi": "10.11.11",
-        "timestamp": "2026-08-30T01:28:42Z",
-        "version": "11.11.7.1"
       }
     ]
   },
@@ -14678,6 +14705,15 @@
     "owner": "ElieM & Peterdu1109",
     "versions": [
       {
+        "changelog": "<a style='color:white;text-decoration:none' href=\"https://github.com/ElieMFR/NotifySync/releases/tag/6.1.1.0\">📋 <span style='text-decoration:underline'>Release Notes v6.1.1.0</span></a>",
+        "checksum": "EA15393C737FE5FF1F688BE7D2828C0B",
+        "hash": "sha256-gAqmwuMMcYz7jV6iYKJZUf1KhtxyTnisL6ajzkV28H4=",
+        "sourceUrl": "https://github.com/ElieMFR/NotifySync/releases/download/6.1.1.0/NotifySync.zip",
+        "targetAbi": "12.0.0.0",
+        "timestamp": "2026-11-29T21:05:00Z",
+        "version": "6.1.1.0"
+      },
+      {
         "changelog": "<a style='color:white;text-decoration:none' href=\"https://github.com/ElieMFR/NotifySync/releases/tag/6.1.0.0\">📋 <span style='text-decoration:underline'>Release Notes v6.1.0.0</span></a>",
         "checksum": "73ADEB2A9E7F8B9C06A9045EE5119B49",
         "hash": "sha256-2fv4Il90iDpLIeeBLcA3KhCkZbarP+4UVkhcPgI0x+g=",
@@ -14757,15 +14793,6 @@
         "targetAbi": "10.11.0.0",
         "timestamp": "2026-08-22T23:00:00Z",
         "version": "5.8.0.0"
-      },
-      {
-        "changelog": "<a style='color:white;text-decoration:none' href=\"https://github.com/ElieMFR/NotifySync/releases/tag/v5.7.22.0\">📋 <span style='text-decoration:underline'>Release Notes v5.7.22.0</span></a>",
-        "checksum": "150BA644FD0D37F2FA932FF2828B9625",
-        "hash": "sha256-Xea5+ZAW9+96biSe4B5JN1pZc1nXwvX2IUVENHKp5j0=",
-        "sourceUrl": "https://github.com/ElieMFR/NotifySync/releases/download/v5.7.22.0/NotifySync.zip",
-        "targetAbi": "10.11.0.0",
-        "timestamp": "2026-08-22T00:00:00Z",
-        "version": "5.7.22.0"
       }
     ]
   },
@@ -15251,6 +15278,42 @@
     "owner": "cleverdevil",
     "versions": [
       {
+        "changelog": "- Built for Jellyfin 12 (.NET 10); Jellyfin 10.11 servers get 0.6.5, which has the same fix\n- Security: artwork downloads now send the Plex token as a header. Every earlier release put it in image URLs, so it was written to Jellyfin's log; consider generating a new Plex token after updating\n- The token is only ever sent to your Plex server, never to artwork hosted elsewhere",
+        "checksum": "65579ffa9f1b1b2e6d93cd8fd5768012",
+        "hash": "sha256-GIAN+qNOQc2Egm+msq9MJ0RPl4Ekno52uQnOE++PlHM=",
+        "sourceUrl": "https://github.com/cleverdevil/plexyfin/releases/download/v0.7.1.0/Plexyfin_0.7.1.0.zip",
+        "targetAbi": "12.0.0.0",
+        "timestamp": "2026-12-04T23:42:50Z",
+        "version": "0.7.1.0"
+      },
+      {
+        "changelog": "- Built for Jellyfin 12 (.NET 10); Jellyfin 10.11 servers stay on 0.6.4, which has the same fixes\n- Fix the default sync schedule: on Jellyfin 10.11+ the interval setting was ignored and syncs ran daily\n- Fix collections dropping one of two copies of a title that share IDs (e.g. an official cut and a fan edit)\n- Match items within the right library when a title is in two (HD and 4K): no more crosstalk (#45, #41)\n- Never guess: an item that still matches several Jellyfin items is skipped and logged\n- Movies only match movies and shows only shows; the title fallback also checks the year (#34)\n- Test Connection reports why it failed (bad token, wrong URL, unreachable from Docker) and only saves a working URL and token (#43, #40)\n- Page through large Plex responses, required by newer Plex servers (#28)\n- Retry when Plex answers busy (429/503) during artwork downloads (#30)\n- The Plex token is sent as a header instead of in request URLs\n- Settings page: hardened against proxies and plugins that inject into </body> (#46)\n- Thanks to cHILLa-1 for the first Jellyfin 12 port (#42)",
+        "checksum": "fc682827f7fa462d10aab40c69673498",
+        "hash": "sha256-nwU+hyrwwlPgTfzAK+rth5oDAgDQU3SChD5lFvS/t8A=",
+        "sourceUrl": "https://github.com/cleverdevil/plexyfin/releases/download/v0.7.0.0/Plexyfin_0.7.0.0.zip",
+        "targetAbi": "12.0.0.0",
+        "timestamp": "2026-12-03T19:11:00Z",
+        "version": "0.7.0.0"
+      },
+      {
+        "changelog": "- Built for Jellyfin 10.11 (.NET 9); Jellyfin 12 servers get 0.7.1, which has the same fix\n- Security: artwork downloads now send the Plex token as a header. Every earlier release put it in image URLs, so it was written to Jellyfin's log; consider generating a new Plex token after updating\n- The token is only ever sent to your Plex server, never to artwork hosted elsewhere",
+        "checksum": "bc68b85197d3a9d142b32f6e8b807d33",
+        "hash": "sha256-N3CxgEQ7is+0I/zH9+n9M1LThlVA+C5iGkUR/i129CU=",
+        "sourceUrl": "https://github.com/cleverdevil/plexyfin/releases/download/v0.6.5.0/Plexyfin_0.6.5.0.zip",
+        "targetAbi": "10.11.0.0",
+        "timestamp": "2026-12-04T23:41:15Z",
+        "version": "0.6.5.0"
+      },
+      {
+        "changelog": "- Built for Jellyfin 10.11 (.NET 9); also runs on Jellyfin 12, which gets its own 0.7.0 build\n- Fix the default sync schedule: on Jellyfin 10.11+ the interval setting was ignored and syncs ran daily\n- Fix collections dropping one of two copies of a title that share IDs (e.g. an official cut and a fan edit)\n- Match items within the right library when a title is in two (HD and 4K): no more crosstalk (#45, #41)\n- Never guess: an item that still matches several Jellyfin items is skipped and logged\n- Movies only match movies and shows only shows; the title fallback also checks the year (#34)\n- Test Connection reports why it failed (bad token, wrong URL, unreachable from Docker) and only saves a working URL and token (#43, #40)\n- Page through large Plex responses, required by newer Plex servers (#28)\n- Retry when Plex answers busy (429/503) during artwork downloads (#30)\n- The Plex token is sent as a header instead of in request URLs\n- Settings page: hardened against proxies and plugins that inject into </body> (#46)",
+        "checksum": "128d5d90cf8b470ece53e7548e83128c",
+        "hash": "sha256-XKtL8liHno6pKBSw1UUYZp+Tp6dFnOJp0joUT6IllZE=",
+        "sourceUrl": "https://github.com/cleverdevil/plexyfin/releases/download/v0.6.4.0/Plexyfin_0.6.4.0.zip",
+        "targetAbi": "10.11.0.0",
+        "timestamp": "2026-12-03T18:56:32Z",
+        "version": "0.6.4.0"
+      },
+      {
         "changelog": "- Skip re-downloading artwork that hasn't changed in Plex (compares Plex updatedAt against local file), with a Force Replace All Artwork override\n- Add configurable concurrency limit (MaxConcurrentApiRequests, default 3) to prevent flooding Plex and Jellyfin during artwork sync\n- Process artwork in real batches with a configurable pause between batches\n- Bound previously unlimited parallelism for season and episode artwork sync\n- Request external IDs (includeGuids) from Plex for more reliable item matching\n- Enable nullable reference types and clean up build warnings",
         "checksum": "8a6ccd6281ab94de5b0faa709c204c65",
         "hash": "sha256-al0un6HVXMlM/BE60f3HfSbVPB/FzGehVQ/i8AHS05o=",
@@ -15303,24 +15366,6 @@
         "targetAbi": "10.9.9.0",
         "timestamp": "2025-05-13T01:39:48Z",
         "version": "0.5.2.0"
-      },
-      {
-        "changelog": "Simplifies collection syncs and adds correct sync for sort titles",
-        "checksum": "4e75d04c89a9e3d7c37dd8e72ac8d6a8",
-        "hash": "sha256-jX7I/LPVlOj9Xr270f14cfzAPPFQ7GjFK1PG9W41wug=",
-        "sourceUrl": "https://github.com/cleverdevil/plexyfin/releases/download/v0.5.1.0/Plexyfin_0.5.1.0.zip",
-        "targetAbi": "10.9.9.0",
-        "timestamp": "2025-05-03T05:24:20Z",
-        "version": "0.5.1.0"
-      },
-      {
-        "changelog": "- Removed watch state synchronization for a more focused plugin\n- Improved collection sync with better progress tracking\n- Added dry run capability for testing synchronization\n- Improved UI progress display with more informative updates",
-        "checksum": "186b9b3a4291c375c7151d654b3c22fa",
-        "hash": "sha256-iTJKBlPtRy38e8gJZVAwrYiLyj3zMaY7kw9XUrXCyIA=",
-        "sourceUrl": "https://github.com/cleverdevil/plexyfin/releases/download/v0.5.0.0/plexyfin_0.5.0.0.zip",
-        "targetAbi": "10.9.9.0",
-        "timestamp": "2025-04-25T16:00:00Z",
-        "version": "0.5.0.0"
       }
     ]
   },
@@ -15433,11 +15478,20 @@
     "owner": "mihaif7",
     "versions": [
       {
+        "changelog": "## ✨ New Features\n\n- **Auto-updates tab**: lists plugins that Jellyfin's Update Plugins task skips because their auto-updates are off, with each plugin's status and `meta.json` path.\n- **How to turn it back on**: step-by-step instructions on the tab. The plugin only reports and never changes another plugin.\n\n## 🎨 Improvements\n\n- **One release for all of Jellyfin 12**: each version is now published once, for 12.0, so every 12.x server picks it up without a duplicate entry.\n- **Phone layout**: the tabs fit on narrow screens.\n\n",
+        "checksum": "ca90f1f2e3e499d11ad7da4a51b7f715",
+        "hash": "sha256-9oXt+hcMWdHfmNNuv0G/53OaHBlH12O5lRKp3A+CanQ=",
+        "sourceUrl": "https://github.com/mihaif7/jellyfin-plugin-update-notifier/releases/download/v1.4.0.0/updatenotifier_1.4.0.0_12.0.zip",
+        "targetAbi": "12.0.0.0",
+        "timestamp": "2026-12-04T10:11:40.0000000Z",
+        "version": "1.4.0.0"
+      },
+      {
         "changelog": "## ✨ New Features\r\n\r\n- **Notify chosen users**: tick non-admin users on the new **Settings** tab to show them the badge too.\r\n- **Counts only**: they see how many plugins changed, and can't dismiss or restart.\r\n\r\n## 🎨 Improvements\r\n\r\n- **Tabbed plugin page**: the page is split into **Updates** and **Settings** tabs.\r\n\r\n",
-        "checksum": "827e26f92b8e2f5e50daaa0f0d0150a4",
-        "hash": "sha256-r+SDqJ9CnN13J9ZRTvEi1qpEeRRX8iQ6waA7EI2IHFs=",
-        "sourceUrl": "https://github.com/mihaif7/jellyfin-plugin-update-notifier/releases/download/v1.3.0.0/updatenotifier_1.3.0.0_12.1.zip",
-        "targetAbi": "12.1.0.0",
+        "checksum": "d4e465fdb81fa762a265bba8d0b2b8ce",
+        "hash": "sha256-6cPAfL3akRFNGKAhj6D7ZoGJVNYM9pPm3CamfT2ZLrk=",
+        "sourceUrl": "https://github.com/mihaif7/jellyfin-plugin-update-notifier/releases/download/v1.3.0.0/updatenotifier_1.3.0.0_12.0.zip",
+        "targetAbi": "12.0.0.0",
         "timestamp": "2026-09-23T19:56:58.0000000Z",
         "version": "1.3.0.0"
       },
@@ -15688,6 +15742,46 @@
     "owner": "Posterizarr",
     "versions": [
       {
+        "changelog": "Official Release 4.0.8",
+        "checksum": "BA1D7E2435D4DDB8C1CCE8FE5D0569B0",
+        "hash": "sha256-2Wqq25EanBpTpd//RVgaWHv/CtS1hoWNsPCjkyV5XTA=",
+        "sourceUrl": "https://github.com/fscorrupt/posterizarr/releases/download/4.0.8/Posterizarr.Plugin_v4.0.8-jf12.zip",
+        "targetAbi": "12.0.0.0",
+        "version": "4.0.8.0"
+      },
+      {
+        "changelog": "Official Release 4.0.7",
+        "checksum": "D5D52C4BF48C1F416C01AD6EDAB5660E",
+        "hash": "sha256-rve8ruB0AilzvjNOvl4imP/Nw9pNrIU9QA76vmy+oVQ=",
+        "sourceUrl": "https://github.com/fscorrupt/posterizarr/releases/download/4.0.7/Posterizarr.Plugin_v4.0.7-jf12.zip",
+        "targetAbi": "12.0.0.0",
+        "version": "4.0.7.0"
+      },
+      {
+        "changelog": "Official Release 4.0.6",
+        "checksum": "E46FB93223C587DD46132E17908756F0",
+        "hash": "sha256-5E6UEpahTScAR/8TKZ+1zvkbHlyi44nN23puCXmbkI4=",
+        "sourceUrl": "https://github.com/fscorrupt/posterizarr/releases/download/4.0.6/Posterizarr.Plugin_v4.0.6-jf12.zip",
+        "targetAbi": "12.0.0.0",
+        "version": "4.0.6.0"
+      },
+      {
+        "changelog": "Official Release 4.0.5",
+        "checksum": "548DDE7301E164E50A327087347D39A5",
+        "hash": "sha256-mSO6oUaMpwezE8w7oOoHf8jq7SzfuqzGjvtxksA98cg=",
+        "sourceUrl": "https://github.com/fscorrupt/posterizarr/releases/download/4.0.5/Posterizarr.Plugin_v4.0.5-jf12.zip",
+        "targetAbi": "12.0.0.0",
+        "version": "4.0.5.0"
+      },
+      {
+        "changelog": "Official Release 4.0.4",
+        "checksum": "05FB244EDCBEAA4518C63C6DB38997C4",
+        "hash": "sha256-q3oxfT1a/A+9b+2U+YwIge2bnIpVTwChMQGQHXJ02o8=",
+        "sourceUrl": "https://github.com/fscorrupt/posterizarr/releases/download/4.0.4/Posterizarr.Plugin_v4.0.4-jf12.zip",
+        "targetAbi": "12.0.0.0",
+        "version": "4.0.4.0"
+      },
+      {
         "changelog": "Official Release 4.0.3",
         "checksum": "BFF17210826D38D422875D77903FC5B3",
         "hash": "sha256-MyU0TOwVhkEUImKQQWXSxKwNP1+B7XlleHa0ywN0nBU=",
@@ -15726,49 +15820,6 @@
         "sourceUrl": "https://github.com/fscorrupt/posterizarr/releases/download/3.3.7/Posterizarr.Plugin_v3.3.7-jf12.zip",
         "targetAbi": "12.0.0.0",
         "version": "3.3.7"
-      },
-      {
-        "changelog": "Official Release 3.3.6\n\n- **BoxSet & Collection Support**: Added Primary, Thumbnail, and Backdrop image resolution for collections across Jellyfin and Emby.\n- **Asset Path Resolution**: Resolves Collections directory at root or within subfolders, supporting both nested folders and flat file structures.\n- **Smart Name Normalization**: Handles '[boxset]' tag stripping, '&' vs 'and' variants, illegal character sanitization, and automatic 'Collection' suffix matching.\n- **Metadata Refresh Detection**: Implemented HasChanged check using file timestamps so library refreshes detect updated assets on disk.\n- **Real-Time WebSocket Sync**: Added collection asset handling to automatically invalidate cache and update artwork via WebSocket stream.\n- **Opt-In Setting**: Added UpdateCollection configuration toggle (default false) in plugin configuration page.",
-        "checksum": "D85C321F6F77AB11DE67D8CA5DDA3E0A",
-        "hash": "sha256-+iEJL1IAfzMUBgjx+Z3SmZilDjhjeYTpmRD3sPI/v4M=",
-        "sourceUrl": "https://github.com/fscorrupt/posterizarr/releases/download/3.3.6/Posterizarr.Plugin_v3.3.6-jf12.zip",
-        "targetAbi": "12.0.0.0",
-        "version": "3.3.6"
-      },
-      {
-        "changelog": "Official Release 3.3.5",
-        "checksum": "059F536F9B782CDEE6CB4FF0B996A0E9",
-        "hash": "sha256-iCzKhouZZ5gKuCSINwhai8EFmm7B1je8EaQp/PZz4bk=",
-        "sourceUrl": "https://github.com/fscorrupt/posterizarr/releases/download/3.3.5/Posterizarr.Plugin_v3.3.5-jf12.zip",
-        "targetAbi": "12.0.0.0",
-        "version": "3.3.5"
-      },
-      {
-        "changelog": "Official Release 3.3.4\n\n- **WebSocket Real-Time Sync**: Added background listener service connecting to `/ws/events` for instant image updates.\n- **Direct Image Application**: Streams and persists image updates directly using internal provider APIs upon receiving events.\n- **Enhanced Configuration Page**: Added Real-Time Sync toggle, Posterizarr URL input, and API key configuration with live connection test diagnostics.\n- **Volume Latency Tolerance**: Added 2-second retry loop for newly created image files.\n- **Catalog Image**: Configured `imageUrl` in repository manifests.",
-        "checksum": "1C68143ED8EBC073E6A22D3BD9349EFE",
-        "hash": "sha256-s1Om1e5mCP6L/+PyZZygqdi/VEW0KB05VF/XKN1VI6A=",
-        "sourceUrl": "https://github.com/fscorrupt/posterizarr/releases/download/3.3.4/Posterizarr.Plugin_v3.3.4-jf12.zip",
-        "targetAbi": "12.0.0.0",
-        "timestamp": null,
-        "version": "3.3.4"
-      },
-      {
-        "changelog": "Official Release 3.3.3\n\n- **Persistent State Caching**: Added `posterizarr_sync_cache.json` in the plugin data directory to track file sizes, timestamps, and image metadata. Unchanged assets are skipped instantly in memory with zero network I/O.\n- **Directory & File Caching**: Added `AssetPathResolver` to cache root library shares and folder file listings. Reduces tens of thousands of remote SMB/NFS round-trips to a single query per media folder.\n- **Parallel Async Sync Task**: Upgraded `PosterizarrSyncTask` to use `Parallel.ForEachAsync` with adaptive concurrency, replacing single-threaded sequential processing.\n- **Tiered Image Verification**: Added 4KB header and file-length pre-checks to eliminate continuous ~30 MB/s full-file MD5 hash calculations across the network.\n- **Debug Mode Toggle**: Debug messages (`[Posterizarr DEBUG]`) are now directly controlled by the plugin's `EnableDebugMode` setting and visible in the Jellyfin log viewer without changing server logging configurations.\n- **Emby Optimization**: Added same-path timestamp comparison to prevent double-hashing identical local files in Emby.\n- **Performance Benchmark**: Successfully verified on a 39,000-item library, reducing task runtime from **32m 51s to 13 seconds (~151x faster)** with near-zero network and disk utilization.",
-        "checksum": "5181C3CFCC80346CC06582A0726769BF",
-        "hash": "sha256-vA+ZE3sj5S3s/0wTZNB47YrJgwvNImJo9dyCC9i3Se4=",
-        "sourceUrl": "https://github.com/fscorrupt/posterizarr/releases/download/3.3.3/Posterizarr.Plugin_v3.3.3-jf12.zip",
-        "targetAbi": "12.0.0.0",
-        "timestamp": null,
-        "version": "3.3.3"
-      },
-      {
-        "changelog": "Official Release 3.3.2\n\n- **Jellyfin 12.0.x & 10.11.x Multi-Targeting**: Compiled for both `.NET 9` (Jellyfin 10.11.x) and `.NET 10` (Jellyfin 12.0.x) with target-specific ABI dependencies (`10.11.0.0` and `12.0.0.0`).\n- **Automated Dual Packaging**: Manifest and release pipelines now generate separate distribution archives (`Posterizarr.Plugin_v3.3.2.zip` and `Posterizarr.Plugin_v3.3.2-jf12.zip`).\n- **Emby API Token Authentication**: Updated media server logo upload headers to use `MediaBrowser Token=\"{token}\"` format, resolving upload failures on Emby servers.\n\n---",
-        "checksum": "AE309AAC10CBD4568634CFE4EA61A89E",
-        "hash": "sha256-yXZyHjLia8v6NtwsqmfOiSpds4D6sEVTbGLHNfPOVeM=",
-        "sourceUrl": "https://github.com/fscorrupt/posterizarr/releases/download/3.3.2/Posterizarr.Plugin_v3.3.2-jf12.zip",
-        "targetAbi": "12.0.0.0",
-        "timestamp": null,
-        "version": "3.3.2"
       }
     ]
   },
@@ -16017,6 +16068,15 @@
     "owner": "lennykean",
     "versions": [
       {
+        "changelog": "improve jellytag ui",
+        "checksum": "f610bac5686e45835f577de376749986",
+        "hash": "sha256-mbHIfrBdeviwri2PQzXmUTweAux+RO+4ufT3iCFFYjc=",
+        "sourceUrl": "https://github.com/lennykean/jellyfin-powertoys/releases/download/v1.4.3.0/JellyfinPowertoys.PrivacyMode.zip",
+        "targetAbi": "12.1.0.0",
+        "timestamp": "2026-12-04T07:21:49Z",
+        "version": "1.4.3.0"
+      },
+      {
         "changelog": "harden jellywrap against catastrophic errors from bad input and interruptions",
         "checksum": "95a56cc4871ef85c7041dae97ed8acfb",
         "hash": "sha256-U4aQMrc+nBcGHsz8bceM4v0tRIu2UilVXTYvDoQIix4=",
@@ -16096,15 +16156,6 @@
         "targetAbi": "10.11.0.0",
         "timestamp": "2026-03-19T19:01:46Z",
         "version": "1.2.6.1"
-      },
-      {
-        "changelog": "jellytag: skip action sheet injection if there is no item context.",
-        "checksum": "83b327dc0525eaefe4ea395ad692cf17",
-        "hash": "sha256-rMEsu6TS4SQHb6svThLgjgQic63Q/4tsh8wpUj5T4Kc=",
-        "sourceUrl": "https://github.com/lennykean/jellyfin-powertoys/releases/download/v1.2.6.0/JellyfinPowertoys.PrivacyMode.zip",
-        "targetAbi": "10.11.0.0",
-        "timestamp": "2026-03-19T18:55:27Z",
-        "version": "1.2.6.0"
       }
     ]
   },
@@ -16320,6 +16371,15 @@
     "versions": [
       {
         "changelog": "See https://github.com/GeiserX/quality-gate/releases",
+        "checksum": "05632d1add49ca1f92f452d04472235f",
+        "hash": "sha256-Uzj1CZDQ6uEcel1a5UuW137oQ9o8I33wTxPYai2XNZI=",
+        "sourceUrl": "https://github.com/GeiserX/quality-gate/releases/download/v3.9.2.0/quality-gate_3.9.2.0.zip",
+        "targetAbi": "12.0.0.0",
+        "timestamp": "2026-11-30T06:48:06Z",
+        "version": "3.9.2.0"
+      },
+      {
+        "changelog": "See https://github.com/GeiserX/quality-gate/releases",
         "checksum": "8bd84c2a3865d3c4069d495eb986a484",
         "hash": "sha256-Rd4dvypYg24457Q33KZqZEOx0e3Nvnm+Lx9/xDmwYaI=",
         "sourceUrl": "https://github.com/GeiserX/quality-gate/releases/download/v3.9.1.0/quality-gate_3.9.1.0.zip",
@@ -16398,15 +16458,6 @@
         "targetAbi": "12.0.0.0",
         "timestamp": "2026-08-28T16:31:15Z",
         "version": "3.5.0.0"
-      },
-      {
-        "changelog": "See https://github.com/GeiserX/quality-gate/releases",
-        "checksum": "ea1b0024861e433958e47a5af3dad6d5",
-        "hash": "sha256-slU+o7RIQ9VvZozZe8HqJZcV5VFKJ8qmDlq2xgutxSs=",
-        "sourceUrl": "https://github.com/GeiserX/quality-gate/releases/download/v3.4.0.0/quality-gate_3.4.0.0.zip",
-        "targetAbi": "12.0.0.0",
-        "timestamp": "2026-08-26T12:27:19Z",
-        "version": "3.4.0.0"
       }
     ]
   },
@@ -16418,6 +16469,33 @@
     "overview": "Automated online radio streaming via Liquidsoap to Icecast servers with weekly playlist scheduling. Assign Jellyfin playlists to specific day/time slots. Requires a Liquidsoap Docker container running alongside Jellyfin.",
     "owner": "PepeBarrascout",
     "versions": [
+      {
+        "changelog": "FIX: Configuration page UI was completely dead in Jellyfin 12.x web client (first screen rendered but nothing worked, Programacion/Estado buttons redirected to the Jellyfin home page)\nROOT CAUSE: Jellyfin web 12 no longer executes inline <script> blocks in plugin configuration pages (no global jQuery), and the legacy Dashboard global plus ApiClient.getPlugins were removed\nNEW: configuration page now uses the official data-controller pattern - config.html + radioonline.config.js ES module served from /web/ConfigurationPage\nNEW: local toast/busy indicators replace Dashboard.showLoadingMsg/alert; plugin ID resolved via GET /Plugins; defensive window.ApiClient access",
+        "checksum": "f4385a4f2dd629c0bfaa4634da1eb946",
+        "hash": "sha256-d2LfysDkRYzQROLQreDsQh7MnklSt2RsR9GlrwUQvfI=",
+        "sourceUrl": "https://github.com/pepebarrascout/jellyfin-plugin-radio-online/releases/download/v0.0.0.55/jellyfin-plugin-radio-online_0.0.0.55.zip",
+        "targetAbi": "12.1.0.0",
+        "timestamp": "2026-12-04T18:59:59Z",
+        "version": "0.0.0.55"
+      },
+      {
+        "changelog": "FIX: Configuration panel showed all settings blank and refused to save — config.html had the old boilerplate plugin GUID hardcoded in JavaScript, so every GET/POST went to a plugin ID that no longer exists (404) after the GUID change in v0.0.0.53\nFIX: The configuration page now resolves the plugin ID dynamically by plugin name (ApiClient.getPlugins) — survives any future GUID change\nNOTE: The radio kept playing all along because the service reads config directly, not through HTTP\nNOTE: If upgrading from v0.0.0.52: uninstall the plugin, restart, install from Catalog, restart again",
+        "checksum": "2a03270b0e46cc20b588b92b084afb03",
+        "hash": "sha256-d7YW+XAFdGYszgS7c854HpO1h7hkOzJ5ROErfz9tAW0=",
+        "sourceUrl": "https://github.com/pepebarrascout/jellyfin-plugin-radio-online/releases/download/v0.0.0.54/jellyfin-plugin-radio-online_0.0.0.54.zip",
+        "targetAbi": "12.1.0.0",
+        "timestamp": "2026-12-04T18:24:35Z",
+        "version": "0.0.0.54"
+      },
+      {
+        "changelog": "NEW: NowPlaying JSON now includes artistImageUrl (placed right below artworkUrl) — URL to the artist photo via new public endpoint /RadioOnline/NowPlaying/ArtistArtwork?maxWidth=720\nNEW: ArtistArtwork proxy endpoint serves the MusicArtist Primary image without authentication, resized via IImageProcessor, Cache-Control: public, max-age=300\nNEW: Artist lookup uses ILibraryManager.GetArtist(name) — the supported API in Jellyfin 12.x (Audio.ArtistItems was removed)\nFIX: Replaced boilerplate plugin GUID with cryptographically random UUID (fixes issue #1 — GUID overlap with other Jellyfin plugins)\nNOTE: artistImageUrl is null when the artist has no MusicArtist item in the library; the endpoint returns 404 when the artist has no Primary image",
+        "checksum": "0fac47908248d6c9bfccaa9f1c00cede",
+        "hash": "sha256-Ah1foFUaFICbYjoivJLQ708aJlmZq5wU+9sj0kmAH7M=",
+        "sourceUrl": "https://github.com/pepebarrascout/jellyfin-plugin-radio-online/releases/download/v0.0.0.53/jellyfin-plugin-radio-online_0.0.0.53.zip",
+        "targetAbi": "12.1.0.0",
+        "timestamp": "2026-12-04T17:35:05Z",
+        "version": "0.0.0.53"
+      },
       {
         "changelog": "COMPATIBILITY: Plugin now targets Jellyfin 12.1 (was 10.11.8)\nCHANGE: Target framework updated to .NET 10.0 (Jellyfin 12.x requirement)\nCHANGE: Jellyfin NuGet packages updated to 12.1.0\nCHANGE: targetAbi updated to 12.1.0.0\nNOTE: This version is NOT compatible with Jellyfin 10.x. Use v0.0.0.51 for Jellyfin 10.11.x",
         "checksum": "2d380566bfddaed0847dffab809f418d",
@@ -16480,33 +16558,6 @@
         "targetAbi": "10.11.8.0",
         "timestamp": "2026-05-16T10:00:00Z",
         "version": "0.0.0.46"
-      },
-      {
-        "changelog": "FIX: NowPlaying endpoint now returns isPlaying=false when radio stops — was stuck showing last track forever\nFIX: ResetState() now clears CurrentTrack so the endpoint correctly reflects when transmission has ended",
-        "checksum": "14bf0089d2a1557652172febe628a445",
-        "hash": "sha256-sXHT30WHW+t3UDBl1x0s0h+C1oDu81RzoVqly4T+bQ4=",
-        "sourceUrl": "https://github.com/pepebarrascout/jellyfin-plugin-radio-online/releases/download/v0.0.0.45/jellyfin-plugin-radio-online_0.0.0.45.zip",
-        "targetAbi": "10.11.8.0",
-        "timestamp": "2026-05-16T09:00:00Z",
-        "version": "0.0.0.45"
-      },
-      {
-        "changelog": "NEW: Public artwork proxy endpoint at /RadioOnline/NowPlaying/Artwork — serves album art without authentication\nNEW: No Content-Disposition header — displays inline in browser instead of downloading\nNEW: Cache-Control: public, max-age=300 — browsers cache artwork for 5 minutes reducing server load\nFIX: artworkUrl in NowPlaying JSON now points to the proxy endpoint instead of Jellyfin's internal image endpoint\nIMPROVE: Content-Type detected from file extension (jpeg, png, gif, webp)\nIMPROVE: Returns 404 gracefully if no track is playing or album has no image",
-        "checksum": "cb6248887ebf17d69b7b79c1d45ac4cc",
-        "hash": "sha256-G5zLm//e9A3+HvsmwaCg3GYQIPM9yb1ygGfRZbQmRRU=",
-        "sourceUrl": "https://github.com/pepebarrascout/jellyfin-plugin-radio-online/releases/download/v0.0.0.43/jellyfin-plugin-radio-online_0.0.0.43.zip",
-        "targetAbi": "10.11.8.0",
-        "timestamp": "2026-05-16T08:00:00Z",
-        "version": "0.0.0.43"
-      },
-      {
-        "changelog": "FIX: NowPlaying artwork URL now uses album ID instead of song ID — songs don't have Primary images, the artwork lives on the parent album (folder.jpg)\nFIX: Eliminates \"does not have an image of type Primary\" error\nIMPROVE: NowPlayingInfo now stores AlbumId (falls back to ItemId if no album parent found)",
-        "checksum": "3350ffd1e8c7e947074bfa6bda294e52",
-        "hash": "sha256-0AB9ww4725A/qaDEkECbKntTvSfUpqMHj7H7iGvy4uY=",
-        "sourceUrl": "https://github.com/pepebarrascout/jellyfin-plugin-radio-online/releases/download/v0.0.0.42/jellyfin-plugin-radio-online_0.0.0.42.zip",
-        "targetAbi": "10.11.8.0",
-        "timestamp": "2026-05-16T07:00:00Z",
-        "version": "0.0.0.42"
       }
     ]
   },
@@ -16518,6 +16569,15 @@
     "overview": "Comprehensive rating plugin with star-based UI, average ratings display, detailed user rating popups, and performance-optimized card overlays for large media libraries.",
     "owner": "K3ntas",
     "versions": [
+      {
+        "changelog": "Five-star display modes now rate in whole stars (or half stars), show every rating out of 5, and the Minimum/Maximum Rating settings are set in stars, so 5 stars can be given with a maximum of 5. The stars no longer slide sideways under the pointer while hovering. Latest Media and its badge no longer list media that has been on the server for weeks as new again after a library scan.",
+        "checksum": "a586cd101b926653f13ae271c5cc689f",
+        "hash": "sha256-AL3UBb0z+lwkNcsCa8p8Fc2obAsPFKPSDEysEwFnDHg=",
+        "sourceUrl": "https://github.com/K3ntas/jellyfin-plugin-ratings/releases/download/v1.0.401.0/Jellyfin.Plugin.Ratings_1.0.401.0.zip",
+        "targetAbi": "10.11.0.0",
+        "timestamp": "2026-12-05T20:50:00Z",
+        "version": "1.0.401.0"
+      },
       {
         "changelog": "Favorite film rows on profiles save again. Ratings can be changed on phones and tablets (a tap on the stars always opens the rating window). Error messages and confirmations show again on Jellyfin 12. Users see the status of their own deletion requests. Mobile and layout fixes: sort-by-rating buttons fit on phones, the plugin settings page no longer runs off the right edge, admin request tabs wrap on phones, Profile Settings buttons stay visible, no double asterisks on request form labels.",
         "checksum": "dc25f87e4706a810312e02a5b4545f26",
@@ -16598,15 +16658,6 @@
         "targetAbi": "10.11.0.0",
         "timestamp": "2026-09-23T22:05:00Z",
         "version": "1.0.392.0"
-      },
-      {
-        "changelog": "Fixes plugin updates not reaching the browser at all. After updating, the page kept running the previous version's code, so everything fixed in a release looked like it had never been released, and only a manual hard refresh brought it through. The plugin adds its script tag to the page as Jellyfin sends it, but when the browser asked whether its copy of the page was still current, Jellyfin answered \"unchanged\" without sending the page - so there was nothing to add the tag to, and the browser reused its stored copy, still pointing at the old version's script, which is cached for a year on purpose and so was never re-requested. The page is now always sent in full and is no longer stored by the browser, so a new version shows up on the next ordinary page load. The large script and stylesheet keep their long-term caching.\n\nFixes the dashboard's Plugins page showing \"An error occurred while loading plugins\" after updating. Cleaning up the previous version's leftover folder removed it while Jellyfin was still running and still had it listed, and every later look at the plugin catalogue tried to write into a folder that was no longer there, which failed the whole page until Jellyfin was restarted. Only Linux and Docker servers were affected - on Windows the old files stay locked, so the folder was never actually removed. The cleanup now hands the old folder to Jellyfin to remove, the same way its own uninstall does.\n\nRatings can now be given to one decimal place from the rating window, not just from the stars on the movie page. Moving across the big stars shows the decimal you are about to pick and clicking takes it - 5.4, not 5 - and swiping on a phone does the same, with the star you stop on filled part-way to match. Previously each big star was a separate button, so the rating window could only ever give whole numbers. A decimal picked on the movie page also arrives in the window drawn correctly instead of being rounded down.\n\n\"No reviews yet. Be the first to write one!\" is now a button. It looked like a caption, so people clicked it, nothing happened, and they scrolled back up to find the stars. It carries a pencil, highlights when you point at it, and opens the rating and review window.",
-        "checksum": "7477b4ce7a66e092a84ce5481417ecb8",
-        "hash": "sha256-ir32LiFJ20QdAZUTu3QGtMLwhlyqd+a42Xa2IA1p0h8=",
-        "sourceUrl": "https://github.com/K3ntas/jellyfin-plugin-ratings/releases/download/v1.0.391.0/Jellyfin.Plugin.Ratings_1.0.391.0.zip",
-        "targetAbi": "10.11.0.0",
-        "timestamp": "2026-09-16T03:20:46Z",
-        "version": "1.0.391.0"
       }
     ]
   },
@@ -16773,6 +16824,15 @@
     "owner": "lennykean",
     "versions": [
       {
+        "changelog": "improve jellytag ui",
+        "checksum": "d2679abdd0ff88bad74f0d381f5fe9e8",
+        "hash": "sha256-fm2UuimDpOgoVAotKzJQqsBTn5duykv3qVCUl3VRM3s=",
+        "sourceUrl": "https://github.com/lennykean/jellyfin-powertoys/releases/download/v1.4.3.0/JellyfinPowertoys.RemoteTrailers.zip",
+        "targetAbi": "12.1.0.0",
+        "timestamp": "2026-12-04T07:21:50Z",
+        "version": "1.4.3.0"
+      },
+      {
         "changelog": "harden jellywrap against catastrophic errors from bad input and interruptions",
         "checksum": "49007e6518baed60ff910f06e42891cf",
         "hash": "sha256-Y1JieJ0QjvVuN/lDdebspLdJjrF1oIURJnyHI/IwiPg=",
@@ -16852,15 +16912,6 @@
         "targetAbi": "10.11.0.0",
         "timestamp": "2026-03-19T19:01:46Z",
         "version": "1.2.6.1"
-      },
-      {
-        "changelog": "jellytag: skip action sheet injection if there is no item context.",
-        "checksum": "76e7b2713bde855ff37f928b8077a50e",
-        "hash": "sha256-gcvpGfBeL0jsJdy1GxGAOmcJOw200FzEr9NEDsQvj9U=",
-        "sourceUrl": "https://github.com/lennykean/jellyfin-powertoys/releases/download/v1.2.6.0/JellyfinPowertoys.RemoteTrailers.zip",
-        "targetAbi": "10.11.0.0",
-        "timestamp": "2026-03-19T18:55:27Z",
-        "version": "1.2.6.0"
       }
     ]
   },
@@ -18196,6 +18247,33 @@
     "owner": "ShokoAnime",
     "versions": [
       {
+        "changelog": "Only compatible with **12.y.z**.\n\nSee the [release notes](https://github.com/ShokoAnime/Shokofin/releases/tag/v6.1.1) for more info.",
+        "checksum": "ccf1c4f4c199c15fb410025b83bbaa1b",
+        "hash": "sha256-lJpRwQ15zORWw2ZFO3mLGG2rR6FeVoOtdGStSsFjTdA=",
+        "sourceUrl": "https://github.com/ShokoAnime/Shokofin/releases/download/v6.1.1/shoko_6.1.1.0_for_12.y.z.zip",
+        "targetAbi": "12.0.0.0",
+        "timestamp": "2026-12-05T08:26:54Z",
+        "version": "6.1.1.12"
+      },
+      {
+        "changelog": "Only compatible with **10.11.z**.\n\nSee the [release notes](https://github.com/ShokoAnime/Shokofin/releases/tag/v6.1.1) for more info.",
+        "checksum": "80f8591eb19d6fb17fe1694c5bc1d2ca",
+        "hash": "sha256-a7HucRMzkWzyRS4kJxpktuFuMiaZLhu2kcQIHP+l7l4=",
+        "sourceUrl": "https://github.com/ShokoAnime/Shokofin/releases/download/v6.1.1/shoko_6.1.1.0_for_10.11.z.zip",
+        "targetAbi": "10.11.11.0",
+        "timestamp": "2026-12-05T08:27:05Z",
+        "version": "6.1.1.11"
+      },
+      {
+        "changelog": "Only compatible with **10.10.z**.\n\nSee the [release notes](https://github.com/ShokoAnime/Shokofin/releases/tag/v6.1.1) for more info.",
+        "checksum": "c5736adff3c17a345e16c900c72bc89e",
+        "hash": "sha256-jlQQrlN7922rNDMWyQ0TqKIQ/7Mf3TumOKWIisUEKV8=",
+        "sourceUrl": "https://github.com/ShokoAnime/Shokofin/releases/download/v6.1.1/shoko_6.1.1.0_for_10.10.z.zip",
+        "targetAbi": "10.10.7.0",
+        "timestamp": "2026-12-05T08:27:15Z",
+        "version": "6.1.1.10"
+      },
+      {
         "changelog": "Only compatible with **12.y.z**.\n\nSee the [release notes](https://github.com/ShokoAnime/Shokofin/releases/tag/v6.1.0) for more info.",
         "checksum": "9f3e4fd76e4775bd2b6cd4a5f0f46ce2",
         "hash": "sha256-oP6lUXbdqOPVKyA5gCOhmq3neFjp15/i9YwhlA/OTzM=",
@@ -18257,33 +18335,6 @@
         "targetAbi": "10.10.0.0",
         "timestamp": "2026-02-14T00:39:35Z",
         "version": "6.0.4.10"
-      },
-      {
-        "changelog": "Only compatible with **10.11.z**.\n\nSee the [release notes](https://github.com/ShokoAnime/Shokofin/releases/tag/v6.0.3) for more info.",
-        "checksum": "0e4b58e09613f43854459a41f172c7ca",
-        "hash": "sha256-enEdBOgQS3vP8Odbe6IAuPtwxECXWc1qi0VfL35lY/k=",
-        "sourceUrl": "https://github.com/ShokoAnime/Shokofin/releases/download/v6.0.3/shoko_6.0.3.0_for_10.11.zip",
-        "targetAbi": "10.11.0.0",
-        "timestamp": "2026-01-31T19:12:40Z",
-        "version": "6.0.3.11"
-      },
-      {
-        "changelog": "Only compatible with **10.10.z**.\n\nSee the [release notes](https://github.com/ShokoAnime/Shokofin/releases/tag/v6.0.3) for more info.",
-        "checksum": "e192c9dce7740f702bdad9a64219ed3f",
-        "hash": "sha256-l/3PKDzRXoBAuIh59kOaCCsvq8wIrcPM5VizjgHn9EY=",
-        "sourceUrl": "https://github.com/ShokoAnime/Shokofin/releases/download/v6.0.3/shoko_6.0.3.0_for_10.10.zip",
-        "targetAbi": "10.10.0.0",
-        "timestamp": "2026-01-31T19:12:51Z",
-        "version": "6.0.3.10"
-      },
-      {
-        "changelog": "Only compatible with **10.11.z**.\n\nSee the [release notes](https://github.com/ShokoAnime/Shokofin/releases/tag/v6.0.2) for more info.",
-        "checksum": "2867c5a91361ab0641faf728e1e51678",
-        "hash": "sha256-Iyyl06mQjC9aeHSek5VJPy4F4BhmPfMGoEZAQelbfII=",
-        "sourceUrl": "https://github.com/ShokoAnime/Shokofin/releases/download/v6.0.2/shoko_6.0.2.0_for_10.11.0.zip",
-        "targetAbi": "10.11.0.0",
-        "timestamp": "2026-01-17T23:26:21Z",
-        "version": "6.0.2.0"
       }
     ]
   },
@@ -18697,6 +18748,15 @@
     "owner": "johnpc",
     "versions": [
       {
+        "changelog": "https://github.com/johnpc/jellyfin-plugin-smart-collections/releases/tag/0.0.0.31",
+        "checksum": "c56c6bc5ab1ca48cfb948deac09e519b",
+        "hash": "sha256-G5eKlGHssKsXx0ZJNEmDzur2WA8rJ+/i4icSpgSSwtE=",
+        "sourceUrl": "https://github.com/johnpc/jellyfin-plugin-smart-collections/releases/download/0.0.0.31/jellyfin-plugin-smart-collections-0.0.0.31.zip",
+        "targetAbi": "12.0.0.0",
+        "timestamp": "2026-12-01T22:13:20Z",
+        "version": "0.0.0.31"
+      },
+      {
         "changelog": "https://github.com/johnpc/jellyfin-plugin-smart-collections/releases/tag/0.0.0.30",
         "checksum": "5278781453c9388e9efb9fe050b7924e",
         "hash": "sha256-4gvweVbsXcnQ0MlurIwTM1MD9F7TZoBDD3panj+SbGU=",
@@ -18776,15 +18836,6 @@
         "targetAbi": "10.11.0.0",
         "timestamp": "2026-05-25T16:56:40Z",
         "version": "0.0.0.20"
-      },
-      {
-        "changelog": "https://github.com/johnpc/jellyfin-plugin-smart-collections/releases/tag/0.0.0.19",
-        "checksum": "b7f153a30f82db406cdfec6ab56c0a39",
-        "hash": "sha256-XSOgAJfUpj25TiyfoM3RjDLC/8P6BhyKfPpTUx2sSr4=",
-        "sourceUrl": "https://github.com/johnpc/jellyfin-plugin-smart-collections/releases/download/0.0.0.19/jellyfin-plugin-smart-collections-0.0.0.19.zip",
-        "targetAbi": "10.11.0.0",
-        "timestamp": "2026-05-25T16:29:55Z",
-        "version": "0.0.0.19"
       }
     ]
   },
@@ -18924,6 +18975,15 @@
     "owner": "jyourstone",
     "versions": [
       {
+        "changelog": "Features:\n- Least Recently Watched Round Robin can now be given a starting order: a sort added after it decides the order of the shows it leaves tied, most often shows nobody has watched yet.\n- Genres rules have a new option for music, \"Only check album genres\". It matches on the album's genres alone, so a track is no longer picked up because of its artist's genres.\n\nBug Fixes:\n- Round Robin Descending combined with another sort played the whole list backwards, last episodes first. It now plays the same order with or without additional sorts.\n- Max Items on a rule group, combined with a Similarity sort, kept the first matches found instead of the most similar ones.\n- Sorting Manage Lists by Sort Title now gives the same order as Jellyfin's own playlist and collection pages. Lists sharing a Sort Title, names starting with \"The\" and names with numbers were out of place.\n\nFull changelog: https://jellyfin-smartlists-plugin.dinsten.se/changelog/stable/",
+        "checksum": "13D00BBC674FEFCBB992AC694C1537C4",
+        "hash": "sha256-wnH22CBOKz658ruKQSQxW86pzdDXLd0wQpWo4+PJfS8=",
+        "sourceUrl": "https://github.com/jyourstone/jellyfin-smartlists-plugin/releases/download/v12.3.1.0/Jellyfin.Plugin.SmartLists_v12.3.1.0_12.0.0.0.zip",
+        "targetAbi": "12.0.0.0",
+        "timestamp": "2026-12-04",
+        "version": "12.3.1.0"
+      },
+      {
         "changelog": "Features:\n- New Season Number, Episode Number, Track Number and Disc Number rule fields, for example to pick specific episodes of a show or the first track of each album. Specials are season 0.\n- Manage lists can now sort by Sort Title (A-Z / Z-A). Lists without a Sort Title sort by their name.\n- Keeping the Jellyfin playlist or collection when you delete a smart list now removes the smart list badge from its covers.\n\nImprovements:\n- Covers made from two images now place them diagonally, so neither image sits directly above its own copy.\n\nBug Fixes:\n- MDBList lists made up of individual episodes no longer refresh as empty. Your episodes need TMDB IDs to match.\n- Deleting a list from the user page while keeping its Jellyfin playlist or collection could still delete it later, during cleanup. The kept list now stays.\n- A playlist kept after deleting its smart list could still carry the smart list name prefix or suffix.\n- Converting a list between playlist and collection no longer loses its uploaded cover images, and the converted list keeps refreshing automatically without a Jellyfin restart.\n- Collection covers no longer show a black square when one of the item images is missing from disk.\n\nFull changelog: https://jellyfin-smartlists-plugin.dinsten.se/changelog/stable/",
         "checksum": "E7A9FC4DC01136449A303C8B1B444C44",
         "hash": "sha256-BIW51lYcHLIiheXH8sfx18AWlDr3me2BX6vo5ZepZd0=",
@@ -19003,15 +19063,6 @@
         "targetAbi": "10.11.0",
         "timestamp": "2026-06-07",
         "version": "10.11.29.0"
-      },
-      {
-        "changelog": "<!-- Release notes generated using configuration in .github/release.yml at v10.11.28.0 -->\n\n## What's Changed\n### New Features\n* Added support for season playback status\n* Added \"only parent\" option for tags, studios, and genres rules\n* You can now reorder rule blocks with up/down arrows\n\n\n**Full Changelog**: https://github.com/jyourstone/jellyfin-smartlists-plugin/compare/v10.11.27.0...v10.11.28.0",
-        "checksum": "2CA9884EC036FD9FF7C6DD83881182CE",
-        "hash": "sha256-rQDWWoNI8x4YcHHtijDG9TBVVAzG14IlUV/EHeHYEqg=",
-        "sourceUrl": "https://github.com/jyourstone/jellyfin-smartlists-plugin/releases/download/v10.11.28.0/Jellyfin.Plugin.SmartLists_v10.11.28.0.zip",
-        "targetAbi": "10.11.0",
-        "timestamp": "2026-05-26",
-        "version": "10.11.28.0"
       }
     ]
   },
@@ -19259,6 +19310,15 @@
     "owner": "Viperinius",
     "versions": [
       {
+        "changelog": "# Changelog\n\n## [1.18.2.0] - 2026-11-30\n\n### Fixed\n\n- Fix creation of duplicate playlists if the Spotify name has any surrounding whitespace (see #76)",
+        "checksum": "7b761f771a86d1406211155a8cad74bc",
+        "hash": "sha256-aILHcBg+om85qnRPDpZ6zTCyadnGC75qqPdC/YqyuXM=",
+        "sourceUrl": "https://github.com/Viperinius/jellyfin-plugin-spotify-import/releases/download/1.18.2.0/spotify-import_1.18.2.0.zip",
+        "targetAbi": "12.4.0.0",
+        "timestamp": "2026-11-30T16:11:32Z",
+        "version": "1.18.2.0"
+      },
+      {
         "changelog": "# Changelog\n\n## [1.18.1.0] - 2026-11-14\n\n### Fixed\n\n- Fix artist search if name starts with or consists entirely of special characters (see #92)\n- Fix album artist comparison (was not actually checking Jellyfin album artists, but the artists field) (see #94)",
         "checksum": "39b325ce755ed4ad4b9389f1c4104a7e",
         "hash": "sha256-OjoLAwdfdJ0JkXFRoHlz9wVNoTN/DLTgT9Iy7VtPRnU=",
@@ -19338,15 +19398,6 @@
         "targetAbi": "10.10.3.0",
         "timestamp": "2025-10-01T19:58:02Z",
         "version": "1.15.0.0"
-      },
-      {
-        "changelog": "# Changelog\n\n## [1.14.1.0] - 2025-09-13\n\n### Fixed\n\n- Excessive memory use when updating the ISRC / MusicBrainz cache in some situations",
-        "checksum": "a44aa4a8a35d74cc2118d3a2d6f95830",
-        "hash": "sha256-A0ujY6dK1TcffZqeLiJxxKcS0hjz/zFPo3kBW7BTGlA=",
-        "sourceUrl": "https://github.com/Viperinius/jellyfin-plugin-spotify-import/releases/download/1.14.1.0/spotify-import_1.14.1.0.zip",
-        "targetAbi": "10.10.3.0",
-        "timestamp": "2025-09-13T13:27:20Z",
-        "version": "1.14.1.0"
       }
     ]
   },
@@ -19750,6 +19801,15 @@
     "owner": "lennykean",
     "versions": [
       {
+        "changelog": "improve jellytag ui",
+        "checksum": "e89b8b02d67244d85aa2109da82eb4cd",
+        "hash": "sha256-hM0bXVK12J1xuQjEqVuoVthWwvTl8xfmCbXCnw5Zm/w=",
+        "sourceUrl": "https://github.com/lennykean/jellyfin-powertoys/releases/download/v1.4.3.0/JellyfinPowertoys.StudioCurator.zip",
+        "targetAbi": "12.1.0.0",
+        "timestamp": "2026-12-04T07:21:49Z",
+        "version": "1.4.3.0"
+      },
+      {
         "changelog": "harden jellywrap against catastrophic errors from bad input and interruptions",
         "checksum": "83654124eebd226242be41898eb756c3",
         "hash": "sha256-CyKF3WnzJ+faSrf7b1hG1JL2v/dCihuS6Aje6nKTEZQ=",
@@ -19829,15 +19889,6 @@
         "targetAbi": "10.11.0.0",
         "timestamp": "2026-03-19T19:01:46Z",
         "version": "1.2.6.1"
-      },
-      {
-        "changelog": "jellytag: skip action sheet injection if there is no item context.",
-        "checksum": "da3738970362b4acd109860ddb646c6c",
-        "hash": "sha256-pFgHAuu0L6NRx7P52PLGg38o+YQcvWPyUS10aCTXc6g=",
-        "sourceUrl": "https://github.com/lennykean/jellyfin-powertoys/releases/download/v1.2.6.0/JellyfinPowertoys.StudioCurator.zip",
-        "targetAbi": "10.11.0.0",
-        "timestamp": "2026-03-19T18:55:27Z",
-        "version": "1.2.6.0"
       }
     ]
   },
@@ -20006,6 +20057,24 @@
     "owner": "williamkray",
     "versions": [
       {
+        "changelog": "f7741d9 release: bump to v10.11.6.2\nf80881a feat: share page player pins to the top as a mini player when scrolled (resolves #10)\n6912408 fix: getRandomSongs ignored genre/fromYear/toYear filters\n0811ce2 release: update manifest for v10.11.6.1 [skip ci]",
+        "checksum": "19b1c6f7e1e30a8bdb670d9390b9dd77",
+        "hash": "sha256-NPnLj2aGHeMQp9L99G17giQf2QPpVBpQ9pv//pe94GI=",
+        "sourceUrl": "https://github.com/williamkray/subfin-plugin/releases/download/v10.11.6.2/jellyfin-plugin-subfin_12.0.6.2.zip",
+        "targetAbi": "12.0.0.0",
+        "timestamp": "2026-12-05T17:57:58Z",
+        "version": "12.0.6.2"
+      },
+      {
+        "changelog": "96577be release: bump to v10.11.6.1\n44fa807 fix: m4a/mp4 songs reported a format list as their suffix (resolves #8) (#9)\ndde483b release: update manifest for v10.11.6.0 [skip ci]",
+        "checksum": "77e3a4174f9361450e3f9d6d8f57fee3",
+        "hash": "sha256-DQGIeWeJlndlQO9sQnC/hxeE+JjO169U2JqmGgEvjss=",
+        "sourceUrl": "https://github.com/williamkray/subfin-plugin/releases/download/v10.11.6.1/jellyfin-plugin-subfin_12.0.6.1.zip",
+        "targetAbi": "12.0.0.0",
+        "timestamp": "2026-11-30T18:25:36Z",
+        "version": "12.0.6.1"
+      },
+      {
         "changelog": "4acf122 release: bump to v10.11.6.0\n3568981 fix: harden stream proxy, release pipeline and integration checks\nd6130ee test: Docker-based integration tests for Jellyfin 10.11 and 12 in CI\n6a109e2 fix: multi-disc albums came back empty; cover art for loose songs (resolves #4)\n7ebcce3 feat: shuffle, previous and next controls in the share web player (resolves #7)\n30eac8a fix: getAlbumInfo2 element name; artistId matches getArtists ids (resolves #6)\nb526548 fix: seeking and maxBitRate ignored on transcoded streams (resolves #5)\n9ae3c55 fix: transcode via Jellyfin's local URL; honour Jellyfin BaseUrl\nc1f6b15 ci: build and test both Jellyfin lines on every push and PR\nf42711d feat: build for Jellyfin 10.11 and 12.x from one source (resolves #3)\n1aa0c38 fix(security): scope share logins, enforce library access and ownership\n0d876e2 release: update manifest for v10.11.5.7 [skip ci]",
         "checksum": "200139312a921e0464e2b96085d879cd",
         "hash": "sha256-NFaaKnfAAZZvgS+nRGchftFMzpjEN9FIoWxv0Qs+cGo=",
@@ -20013,6 +20082,24 @@
         "targetAbi": "12.0.0.0",
         "timestamp": "2026-11-27T19:41:10Z",
         "version": "12.0.6.0"
+      },
+      {
+        "changelog": "f7741d9 release: bump to v10.11.6.2\nf80881a feat: share page player pins to the top as a mini player when scrolled (resolves #10)\n6912408 fix: getRandomSongs ignored genre/fromYear/toYear filters\n0811ce2 release: update manifest for v10.11.6.1 [skip ci]",
+        "checksum": "278694c55a362818a733d9930ddbdeae",
+        "hash": "sha256-aT8DqGPSksUYwaNKAwRIwRnK9j1HOk0MXL0AKzB0hOc=",
+        "sourceUrl": "https://github.com/williamkray/subfin-plugin/releases/download/v10.11.6.2/jellyfin-plugin-subfin_10.11.6.2.zip",
+        "targetAbi": "10.11.0.0",
+        "timestamp": "2026-12-05T17:57:58Z",
+        "version": "10.11.6.2"
+      },
+      {
+        "changelog": "96577be release: bump to v10.11.6.1\n44fa807 fix: m4a/mp4 songs reported a format list as their suffix (resolves #8) (#9)\ndde483b release: update manifest for v10.11.6.0 [skip ci]",
+        "checksum": "654ca616bd3afbf7cddaa8edb162dd6d",
+        "hash": "sha256-lLOvhd/jJl1gncMdY+oPYSnwM5dl2g8mO8yyQq+ay3k=",
+        "sourceUrl": "https://github.com/williamkray/subfin-plugin/releases/download/v10.11.6.1/jellyfin-plugin-subfin_10.11.6.1.zip",
+        "targetAbi": "10.11.0.0",
+        "timestamp": "2026-11-30T18:25:36Z",
+        "version": "10.11.6.1"
       },
       {
         "changelog": "4acf122 release: bump to v10.11.6.0\n3568981 fix: harden stream proxy, release pipeline and integration checks\nd6130ee test: Docker-based integration tests for Jellyfin 10.11 and 12 in CI\n6a109e2 fix: multi-disc albums came back empty; cover art for loose songs (resolves #4)\n7ebcce3 feat: shuffle, previous and next controls in the share web player (resolves #7)\n30eac8a fix: getAlbumInfo2 element name; artistId matches getArtists ids (resolves #6)\nb526548 fix: seeking and maxBitRate ignored on transcoded streams (resolves #5)\n9ae3c55 fix: transcode via Jellyfin's local URL; honour Jellyfin BaseUrl\nc1f6b15 ci: build and test both Jellyfin lines on every push and PR\nf42711d feat: build for Jellyfin 10.11 and 12.x from one source (resolves #3)\n1aa0c38 fix(security): scope share logins, enforce library access and ownership\n0d876e2 release: update manifest for v10.11.5.7 [skip ci]",
@@ -21391,6 +21478,15 @@
     "owner": "lennykean",
     "versions": [
       {
+        "changelog": "improve jellytag ui",
+        "checksum": "f21aa19a8bf41512a4928e4f74722b08",
+        "hash": "sha256-cwjbEXnu7wzlkxJ5ru6qUVLZoRtt2S7HVQhF9W/7ngU=",
+        "sourceUrl": "https://github.com/lennykean/jellyfin-powertoys/releases/download/v1.4.3.0/JellyfinPowertoys.ThumbnailPreviews.zip",
+        "targetAbi": "12.1.0.0",
+        "timestamp": "2026-12-04T07:21:49Z",
+        "version": "1.4.3.0"
+      },
+      {
         "changelog": "harden jellywrap against catastrophic errors from bad input and interruptions",
         "checksum": "a97cc86336edbced863ccf04bd4be5af",
         "hash": "sha256-tPjtjIbWjIuqNSk4FoKhoLjH/Tlndr8vhSdmSUrCrkM=",
@@ -21470,15 +21566,6 @@
         "targetAbi": "10.11.0.0",
         "timestamp": "2026-03-19T19:01:46Z",
         "version": "1.2.6.1"
-      },
-      {
-        "changelog": "jellytag: skip action sheet injection if there is no item context.",
-        "checksum": "37727ef39fb56a6b2e4d1fb65496d36a",
-        "hash": "sha256-HXl8/iYVQUHxlGLxAYpvyohAlTJfAkLj1ee9puglljo=",
-        "sourceUrl": "https://github.com/lennykean/jellyfin-powertoys/releases/download/v1.2.6.0/JellyfinPowertoys.ThumbnailPreviews.zip",
-        "targetAbi": "10.11.0.0",
-        "timestamp": "2026-03-19T18:55:27Z",
-        "version": "1.2.6.0"
       }
     ]
   },
@@ -22672,6 +22759,15 @@
     "owner": "lennykean",
     "versions": [
       {
+        "changelog": "improve jellytag ui",
+        "checksum": "b37b04f020e761ec83fa04cb687c49b4",
+        "hash": "sha256-IuufR+X4ve8fQtpRO16RANiSK8ZCT+bQlYoLOYHOjCg=",
+        "sourceUrl": "https://github.com/lennykean/jellyfin-powertoys/releases/download/v1.4.3.0/JellyfinPowertoys.WatchHistoryJanitor.zip",
+        "targetAbi": "12.1.0.0",
+        "timestamp": "2026-12-04T07:21:49Z",
+        "version": "1.4.3.0"
+      },
+      {
         "changelog": "harden jellywrap against catastrophic errors from bad input and interruptions",
         "checksum": "f6e857e25c5f186b69059548faae3a29",
         "hash": "sha256-2C8lbpMV91bsMdq9EbbKDdaGbPqwP/38rnbALdH8Xn8=",
@@ -22751,15 +22847,6 @@
         "targetAbi": "10.11.0.0",
         "timestamp": "2026-03-19T19:01:46Z",
         "version": "1.2.6.1"
-      },
-      {
-        "changelog": "jellytag: skip action sheet injection if there is no item context.",
-        "checksum": "8803c53b07603c1b191d08cd39bc4ff3",
-        "hash": "sha256-4bFKOcxdZ0ZIYpHbScFk5OdP97mmcSgUFqj8kIF+ajc=",
-        "sourceUrl": "https://github.com/lennykean/jellyfin-powertoys/releases/download/v1.2.6.0/JellyfinPowertoys.WatchHistoryJanitor.zip",
-        "targetAbi": "10.11.0.0",
-        "timestamp": "2026-03-19T18:55:27Z",
-        "version": "1.2.6.0"
       }
     ]
   },
@@ -23309,6 +23396,15 @@
     "owner": "JPKribs",
     "versions": [
       {
+        "changelog": "\n## Added\n- A Dashboard with a card for the queue, the downloaded files, the music library, and the approved users\n\n## Changed\n- The pages are tools in a sidebar, Dashboard, Download, Import, Settings, and Troubleshooting, in place of tabs\n- Reset queue and Reset cache are in Troubleshooting\n- Every page takes Stolon's look, with an icon tile on each Settings section header\n- A selected file in Import is outlined in the accent color\n- Change link asks for the new link in a sidecar at the side of the page\n\n## Developer\n- Uses Siphonophore.Stolon 12.4.33 in place of JPKribs.Jellyfin.Base, restored from GitHub Packages through nuget.config\n- The Build, Test, and CodeQL workflows run their own jobs, which pass the token the Stolon restore needs",
+        "checksum": "201cb15bed154be11b80e78084906ab1",
+        "hash": "sha256-Rzw0mXnfY3JDFsXiFPJZjvPeAgjAkbuKsMc43UAGez4=",
+        "sourceUrl": "https://github.com/JPKribs/jellyfin-plugin-youtubeaudio/releases/download/v12.4.7.0/jellyfin-plugin-youtubeaudio-12.4.7.0.zip",
+        "targetAbi": "12.4.0.0",
+        "timestamp": "2026-12-02T03:36:16Z",
+        "version": "12.4.7.0"
+      },
+      {
         "changelog": "\n## Changed\n- The server log stays quieter, with each download, match, import, and cover written at Debug\n\n## Developer\n- skills/logging.md sets how activity entries and server log lines are written",
         "checksum": "b86693bc0967f93d6829697c58c7222b",
         "hash": "sha256-bMfHq7UJ7yrLYZmbc5nK5OD//SZ8JwOiYoU9XHjFuS0=",
@@ -23388,15 +23484,6 @@
         "targetAbi": "12.4.0.0",
         "timestamp": "2026-11-13T19:00:10Z",
         "version": "12.4.4.3"
-      },
-      {
-        "changelog": "\n## Changed\n- The code and documentation are cleaned up with no change to what the plugin does\n- Built for Jellyfin 12.4. Servers on an earlier Jellyfin keep the previous release.\n\n## Developer\n- Removed unused copies of the screenshots from the plugin's Assets folder",
-        "checksum": "40c2f92326082835a74d61928ae2031e",
-        "hash": "sha256-GzxIg+lyplArOgksiBzcsiaqi0TBai4z+2gySxVfXQw=",
-        "sourceUrl": "https://github.com/JPKribs/jellyfin-plugin-youtubeaudio/releases/download/v12.4.4.2/jellyfin-plugin-youtubeaudio-12.4.4.2.zip",
-        "targetAbi": "12.4.0.0",
-        "timestamp": "2026-11-13T08:37:13Z",
-        "version": "12.4.4.2"
       }
     ]
   },

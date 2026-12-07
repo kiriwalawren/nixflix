@@ -213,6 +213,61 @@
     in
     assertTest "sabnzbd-service-generation" hasAllServices;
 
+  sabnzbd-category-dirs =
+    let
+      config = evalConfig [
+        {
+          nixflix = {
+            enable = true;
+            usenetClients.sabnzbd = {
+              enable = true;
+              downloadsDir = "/downloads/usenet";
+              settings = {
+                misc = {
+                  api_key._secret = pkgs.writeText "sabnzbd-apikey" "testapikey123456789abcdef";
+                  nzb_key._secret = pkgs.writeText "sabnzbd-nzbkey" "testnzbkey123456789abcdef";
+                };
+                categories = [
+                  {
+                    name = "tv";
+                    dir = "tv";
+                  }
+                  {
+                    name = "books";
+                    dir = "/srv/books";
+                  }
+                  {
+                    name = "movies";
+                    dir = "movies*";
+                  }
+                  { name = "*"; }
+                ];
+              };
+            };
+          };
+        }
+      ];
+      sabnzbd = config.config.nixflix.usenetClients.sabnzbd;
+      tmpfiles = config.config.systemd.tmpfiles.settings."10-sabnzbd";
+      relativeDir = tmpfiles."${sabnzbd.settings.misc.complete_dir}/tv".d or null;
+    in
+    pkgs.runCommand "unit-test-sabnzbd-category-dirs" { } ''
+      ${check "relative category dir is created under complete_dir" (relativeDir != null)}
+      ${check "category dir is owned by sabnzbd" (
+        relativeDir.user == sabnzbd.user && relativeDir.group == sabnzbd.group
+      )}
+      ${check "absolute category dir is created as is" (tmpfiles ? "/srv/books")}
+      ${check "trailing * is stripped like SABnzbd does" (
+        tmpfiles ? "${sabnzbd.settings.misc.complete_dir}/movies"
+        && !(tmpfiles ? "${sabnzbd.settings.misc.complete_dir}/movies*")
+      )}
+      ${check "category without dir adds no entry" (
+        !(tmpfiles ? "${sabnzbd.settings.misc.complete_dir}/")
+      )}
+
+      echo 'PASS: sabnzbd-category-dirs' > $out
+    '';
+
   download-clients-no-reverse-proxy =
     let
       config = evalConfig [
