@@ -156,7 +156,14 @@ rec {
   seerrTypes =
     resolved: foldl' (acc: e: acc + (if resolved.${e.name} or false then e.bit else 0)) 0 seerrEvents;
 
-  baseService = svc: if svc == "sonarr-anime" then "sonarr" else if svc == "radarr-anime" then "radarr" else svc;
+  baseService =
+    svc:
+    if svc == "sonarr-anime" then
+      "sonarr"
+    else if svc == "radarr-anime" then
+      "radarr"
+    else
+      svc;
 
   withSonarrAnime =
     perService:

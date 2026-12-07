@@ -116,7 +116,9 @@ pkgsUnfree.testers.runNixOSTest {
         };
         sonarr = mkSonarr "sonarr" 8989 "/media/tv" "11111111111111111111111111111111";
         sonarr-anime = mkSonarr "sonarr-anime" 8990 "/media/anime" "22222222222222222222222222222222";
-        radarr-anime = mkSonarr "radarr-anime" 7879 "/media/movies-anime" "33333333333333333333333333333333";
+        radarr-anime =
+          mkSonarr "radarr-anime" 7879 "/media/movies-anime"
+            "33333333333333333333333333333333";
         radarr = {
           enable = true;
           mediaDirs = [ "/media/movies" ];
@@ -140,16 +142,18 @@ pkgsUnfree.testers.runNixOSTest {
       };
 
       # Arr apps validate OIDC discovery while applying their host configuration.
-      systemd.services = pkgs.lib.genAttrs [ "radarr-config" "radarr-anime-config" "sonarr-config" "sonarr-anime-config" ] (_: {
-        after = [
-          "dex.service"
-          "caddy.service"
-        ];
-        wants = [
-          "dex.service"
-          "caddy.service"
-        ];
-      });
+      systemd.services =
+        pkgs.lib.genAttrs [ "radarr-config" "radarr-anime-config" "sonarr-config" "sonarr-anime-config" ]
+          (_: {
+            after = [
+              "dex.service"
+              "caddy.service"
+            ];
+            wants = [
+              "dex.service"
+              "caddy.service"
+            ];
+          });
 
       services.caddy.virtualHosts."dex.test".extraConfig = ''
         tls ${testTls}/cert.pem ${testTls}/key.pem

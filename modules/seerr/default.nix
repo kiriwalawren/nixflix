@@ -93,7 +93,8 @@ in
             message = "Seerr is VPN-confined but Radarr is not. Services inside the VPN namespace cannot reach services outside it. Set `nixflix.radarr.vpn.enable = true` or disable VPN for Seerr.";
           }
           {
-            assertion = (cfg.vpn.enable && config.nixflix.radarr-anime.enable) -> config.nixflix.radarr-anime.vpn.enable;
+            assertion =
+              (cfg.vpn.enable && config.nixflix.radarr-anime.enable) -> config.nixflix.radarr-anime.vpn.enable;
             message = "Seerr is VPN-confined but Radarr Anime is not. Services inside the VPN namespace cannot reach services outside it. Set `nixflix.radarr-anime.vpn.enable = true` or disable VPN for Seerr.";
           }
           {

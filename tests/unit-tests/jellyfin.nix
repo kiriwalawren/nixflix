@@ -271,8 +271,12 @@
       ${check "Anime library has correct path" (builtins.elem "/media/anime" libraries.Anime.paths)}
 
       ${check "Anime Movies library exists" (libraries ? "Anime Movies")}
-      ${check "Anime Movies library has correct collectionType" (libraries."Anime Movies".collectionType == "movies")}
-      ${check "Anime Movies library has correct path" (builtins.elem "/media/movies-anime" libraries."Anime Movies".paths)}
+      ${check "Anime Movies library has correct collectionType" (
+        libraries."Anime Movies".collectionType == "movies"
+      )}
+      ${check "Anime Movies library has correct path" (
+        builtins.elem "/media/movies-anime" libraries."Anime Movies".paths
+      )}
 
       ${check "Music library exists" (libraries ? Music)}
       ${check "Music library has correct collectionType" (libraries.Music.collectionType == "music")}
