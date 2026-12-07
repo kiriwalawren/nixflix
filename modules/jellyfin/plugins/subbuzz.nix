@@ -76,8 +76,8 @@ lib.mkOption {
         default = 50;
         description = "Minimum score a subtitle must achieve to be downloaded.";
       };
-      OpenSubUserName = lib.mkOption {
-        type = lib.types.str;
+      OpenSubUserName = secrets.mkSecretOption {
+        nullable = false;
         default = "";
         description = "Username for authenticating with OpenSubtitles.";
       };

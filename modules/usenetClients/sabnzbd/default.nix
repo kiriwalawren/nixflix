@@ -171,15 +171,22 @@ in
           };
         }
         // lib.mergeAttrsList (
-          map mkDir [
-            cfg.downloadsDir
-            cfg.settings.misc.download_dir
-            cfg.settings.misc.complete_dir
-            cfg.settings.misc.dirscan_dir
-            cfg.settings.misc.nzb_backup_dir
-            cfg.settings.misc.admin_dir
-            cfg.settings.misc.log_dir
-          ]
+          map mkDir (
+            [
+              cfg.downloadsDir
+              cfg.settings.misc.download_dir
+              cfg.settings.misc.complete_dir
+              cfg.settings.misc.dirscan_dir
+              cfg.settings.misc.nzb_backup_dir
+              cfg.settings.misc.admin_dir
+              cfg.settings.misc.log_dir
+            ]
+            ++ map (dir: if lib.hasPrefix "/" dir then dir else "${cfg.settings.misc.complete_dir}/${dir}") (
+              lib.filter (dir: dir != "") (
+                map (category: lib.removeSuffix "*" category.dir) cfg.settings.categories
+              )
+            )
+          )
         );
 
       environment.etc."sabnzbd/sabnzbd.ini.template".text = templateIni;
