@@ -125,6 +125,7 @@ let
             "sonarr"
             "sonarr-anime"
             "radarr"
+            "radarr-anime"
             "lidarr"
           ];
         description = "Monitor the library folders for file changes in real-time";
@@ -568,6 +569,37 @@ in
           ];
           metadataFetcherOrder = [
             "AniDB"
+            "TheMovieDb"
+            "The Open Movie Database"
+          ];
+        }
+      ];
+    };
+
+    "Anime Movies" = mkIf (config.nixflix.radarr-anime.enable or false) {
+      collectionType = "movies";
+      paths = config.nixflix.radarr-anime.mediaDirs;
+
+      typeOptions = [
+        {
+          type = "Movie";
+          imageFetchers = [
+            "TheMovieDb"
+            "The Open Movie Database"
+            "Embedded Image Extractor"
+            "Screen Grabber"
+          ];
+          imageFetcherOrder = [
+            "TheMovieDb"
+            "The Open Movie Database"
+            "Embedded Image Extractor"
+            "Screen Grabber"
+          ];
+          metadataFetchers = [
+            "TheMovieDb"
+            "The Open Movie Database"
+          ];
+          metadataFetcherOrder = [
             "TheMovieDb"
             "The Open Movie Database"
           ];

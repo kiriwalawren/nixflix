@@ -10,6 +10,7 @@ let
   cfg = config.nixflix.${serviceName};
   supportsOidc = builtins.elem serviceName [
     "radarr"
+    "radarr-anime"
     "sonarr"
     "sonarr-anime"
   ];

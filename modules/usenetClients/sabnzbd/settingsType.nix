@@ -809,6 +809,13 @@ types.submodule {
           pp = 3;
           script = "None";
         }
+        ++ lib.optional (config.nixflix.radarr-anime.enable or false) {
+          name = "radarr-anime";
+          dir = "radarr-anime";
+          priority = 0;
+          pp = 3;
+          script = "None";
+        }
         ++ lib.optional (config.nixflix.sonarr.enable or false) {
           name = "sonarr";
           dir = "sonarr";
@@ -856,6 +863,9 @@ types.submodule {
         lib.optional (config.nixflix.radarr.enable or false) {
           name = "radarr"; dir = "radarr"; priority = 0; pp = 3; script = "None";
         }
+        ++ lib.optional (config.nixflix.radarr-anime.enable or false) {
+          name = "radarr-anime"; dir = "radarr-anime"; priority = 0; pp = 3; script = "None";
+        }
         ++ lib.optional (config.nixflix.sonarr.enable or false) {
           name = "sonarr"; dir = "sonarr"; priority = 0; pp = 3; script = "None";
         }
@@ -895,7 +905,7 @@ types.submodule {
       '';
       description = ''
         Download categories. By default, categories are automatically created based on enabled services,
-        using the service name as the category name (radarr, sonarr, sonarr-anime, lidarr, prowlarr, aurral).
+        using the service name as the category name (radarr, radarr-anime, sonarr, sonarr-anime, lidarr, prowlarr, aurral).
 
         A catch-all "*" category is always included.
       '';

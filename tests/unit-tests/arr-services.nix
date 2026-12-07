@@ -96,6 +96,37 @@
     in
     assertTest "radarr-service-generation" hasAllServices;
 
+  # Test that nixflix.radarr-anime options generate correct systemd units
+  radarr-anime-service-generation =
+    let
+      config = evalConfig [
+        {
+          nixflix = {
+            enable = true;
+            radarr-anime = {
+              enable = true;
+              user = "testuser";
+              config = {
+                hostConfig = {
+                  port = 7879;
+                  username = "admin";
+                  password._secret = "/run/secrets/radarr-pass";
+                };
+                apiKey._secret = "/run/secrets/radarr-api";
+                rootFolders = [ { path = "/media/movies-anime"; } ];
+              };
+            };
+          };
+        }
+      ];
+      systemdUnits = config.config.systemd.services;
+      hasAllServices =
+        systemdUnits ? radarr-anime
+        && systemdUnits ? radarr-anime-config
+        && systemdUnits ? radarr-anime-rootfolders;
+    in
+    assertTest "radarr-anime-service-generation" hasAllServices;
+
   # Test that prowlarr with indexers generates correct systemd units
   prowlarr-service-generation =
     let
@@ -404,6 +435,7 @@
             sonarr = mkArr 8989;
             sonarr-anime = mkArr 8990;
             radarr = mkArr 7878;
+            radarr-anime = mkArr 7879;
             torrentClients.qbittorrent = {
               enable = true;
               password = "test123";
@@ -423,6 +455,10 @@
         {
           clientCategory = "sonarr";
           categories = [ 5000 ];
+        }
+        {
+          clientCategory = "radarr-anime";
+          categories = [ 2070 ];
         }
         {
           clientCategory = "movies";

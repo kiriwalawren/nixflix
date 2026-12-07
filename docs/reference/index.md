@@ -29,6 +29,7 @@ Each option is documented with:
 - [Sonarr](sonarr/index.md) - TV show management
 - [Sonarr Anime](sonarr-anime/index.md) - Anime management
 - [Radarr](radarr/index.md) - Movie management
+- [Radarr Anime](radarr-anime/index.md) - Anime movie management
 - [Lidarr](lidarr/index.md) - Music management
 - [Prowlarr](prowlarr/index.md) - Indexer management
 - [Maintainerr](maintainerr/index.md) - Automated media cleanup ([rules example](../examples/maintainerr-rules.md))

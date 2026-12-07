@@ -87,6 +87,7 @@ in
       ]
       ++ optional config.nixflix.jellyfin.enable "jellyfin-api-key.service"
       ++ optional config.nixflix.radarr.enable "radarr-config.service"
+      ++ optional config.nixflix.radarr-anime.enable "radarr-anime-config.service"
       ++ optional config.nixflix.sonarr.enable "sonarr-config.service"
       ++ optional config.nixflix.sonarr-anime.enable "sonarr-anime-config.service"
       ++ optional config.nixflix.seerr.enable "seerr-setup.service";
@@ -95,6 +96,7 @@ in
       ]
       ++ optional config.nixflix.jellyfin.enable "jellyfin-api-key.service"
       ++ optional config.nixflix.radarr.enable "radarr-config.service"
+      ++ optional config.nixflix.radarr-anime.enable "radarr-anime-config.service"
       ++ optional config.nixflix.sonarr.enable "sonarr-config.service"
       ++ optional config.nixflix.sonarr-anime.enable "sonarr-anime-config.service"
       ++ optional config.nixflix.seerr.enable "seerr-setup.service";

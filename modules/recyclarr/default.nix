@@ -23,6 +23,7 @@ in
     ./cleanup-profiles.nix
     ./config-option.nix
     ./radarr.nix
+    ./radarr-anime.nix
     ./sonarr-anime.nix
     ./sonarr.nix
   ];
@@ -117,13 +118,15 @@ in
           ++ optional (cfg.radarrQuality == "1080p") "[SQP] SQP-1 (1080p)"
           ++ optional (cfg.sonarrQuality == "4K") "WEB-2160p (Alternative)"
           ++ optional (cfg.sonarrQuality == "1080p") "WEB-1080p (Alternative)"
-          ++ optional config.nixflix.sonarr-anime.enable "[Anime] Remux-1080p";
+          ++ optional config.nixflix.sonarr-anime.enable "[Anime] Remux-1080p"
+          ++ optional config.nixflix.radarr-anime.enable "[Anime] Remux-1080p";
         defaultText = literalExpression ''
           optional (cfg.radarrQuality == "4K") "[SQP] SQP-1 (2160p)"
           ++ optional (cfg.radarrQuality == "1080p") "[SQP] SQP-1 (1080p)"
           ++ optional (cfg.sonarrQuality == "4K") "WEB-2160p (Alternative)"
           ++ optional (cfg.sonarrQuality == "1080p") "WEB-1080p (Alternative)"
-          ++ optional config.nixflix.sonarr-anime.enable "[Anime] Remux-1080p";
+          ++ optional config.nixflix.sonarr-anime.enable "[Anime] Remux-1080p"
+          ++ optional config.nixflix.radarr-anime.enable "[Anime] Remux-1080p";
         '';
         example = [ "My Custom Profile" ];
         description = ''
@@ -212,6 +215,10 @@ in
           "radarr.service"
           "radarr-config.service"
         ]
+        ++ optionals config.nixflix.radarr-anime.enable [
+          "radarr-anime.service"
+          "radarr-anime-config.service"
+        ]
         ++ optionals config.nixflix.sonarr.enable [
           "sonarr.service"
           "sonarr-config.service"
@@ -224,6 +231,10 @@ in
           optionals config.nixflix.radarr.enable [
             "radarr.service"
             "radarr-config.service"
+          ]
+          ++ optionals config.nixflix.radarr-anime.enable [
+            "radarr-anime.service"
+            "radarr-anime-config.service"
           ]
           ++ optionals config.nixflix.sonarr.enable [
             "sonarr.service"

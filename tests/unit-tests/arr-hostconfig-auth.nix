@@ -191,6 +191,7 @@ in
       builtins.hasAttr "oidc" (optionsFor "radarr")
       && builtins.hasAttr "oidc" (optionsFor "sonarr")
       && builtins.hasAttr "oidc" (optionsFor "sonarr-anime")
+      && builtins.hasAttr "oidc" (optionsFor "radarr-anime")
       && !(builtins.hasAttr "oidc" (optionsFor "lidarr"))
       && !(builtins.hasAttr "oidc" (optionsFor "prowlarr"))
     );

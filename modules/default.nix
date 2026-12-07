@@ -26,6 +26,7 @@ in
     ./pinchflat
     ./postgres.nix
     ./prowlarr
+    ./radarr-anime.nix
     ./radarr.nix
     ./recyclarr
     ./seerr

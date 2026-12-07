@@ -703,6 +703,13 @@
               enable = true;
               config.apiKey._secret = "/run/secrets/radarr-api";
             };
+            radarr-anime = {
+              enable = true;
+              config = {
+                hostConfig.port = 7879;
+                apiKey._secret = "/run/secrets/radarr-anime-api";
+              };
+            };
             lidarr = {
               enable = true;
               config.apiKey._secret = "/run/secrets/lidarr-api";
@@ -721,6 +728,10 @@
                 enable = true;
                 onGrab = false;
                 onHealthIssue = true;
+              };
+              radarr-anime = {
+                enable = true;
+                onGrab = false;
               };
               lidarr = {
                 enable = true;
@@ -745,6 +756,11 @@
       ${check "radarr enables its per-service onHealthIssue and drops the shared onGrab" (
         lib.hasInfix ''["onDownload","onUpgrade","onMovieAdded","onMovieDelete","onMovieFileDelete","onMovieFileDeleteForUpgrade","onHealthIssue","onApplicationUpdate","onManualInteractionRequired"]'' (
           script "radarr"
+        )
+      )}
+      ${check "radarr-anime mirrors radarr triggers, dropping the shared onGrab" (
+        lib.hasInfix ''["onDownload","onUpgrade","onMovieAdded","onMovieDelete","onMovieFileDelete","onMovieFileDeleteForUpgrade","onApplicationUpdate","onManualInteractionRequired"]'' (
+          script "radarr-anime"
         )
       )}
       ${check "lidarr keeps the UI default onHealthIssue and drops the shared onGrab" (
@@ -859,6 +875,7 @@
         sonarr = arr 8989;
         sonarr-anime = arr 8990;
         radarr = arr 7878;
+        radarr-anime = arr 7879;
         lidarr = arr 8686;
       };
       eval =
@@ -910,12 +927,14 @@
         username defaults "sonarr" "Sonarr"
         && username defaults "sonarr-anime" "Sonarr Anime"
         && username defaults "radarr" "Radarr"
+        && username defaults "radarr-anime" "Radarr Anime"
         && username defaults "lidarr" "Lidarr"
       )}
       ${check "the connector-level discord username replaces the service names" (
         username overridden "sonarr" "Bot"
         && username overridden "sonarr-anime" "Bot"
         && username overridden "radarr" "Bot"
+        && username overridden "radarr-anime" "Bot"
       )}
       ${check "a per-service discord username beats the connector-level one" (
         username overridden "lidarr" "Music Bot"

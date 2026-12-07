@@ -14,7 +14,7 @@ let
       ''
         mkdir -p "$out"
         openssl req -x509 -newkey rsa:2048 -nodes -days 3650 \
-          -subj /CN=radarr.test -addext 'subjectAltName=DNS:radarr.test,DNS:sonarr.test,DNS:sonarr-anime.test,DNS:dex.test' \
+          -subj /CN=radarr.test -addext 'subjectAltName=DNS:radarr.test,DNS:radarr-anime.test,DNS:sonarr.test,DNS:sonarr-anime.test,DNS:dex.test' \
           -keyout "$out/key.pem" -out "$out/cert.pem"
       '';
   python = pkgsUnfree.python3.withPackages (ps: [
@@ -84,6 +84,7 @@ pkgsUnfree.testers.runNixOSTest {
               })
               [
                 "radarr"
+                "radarr-anime"
                 "sonarr"
                 "sonarr-anime"
               ];
@@ -115,6 +116,9 @@ pkgsUnfree.testers.runNixOSTest {
         };
         sonarr = mkSonarr "sonarr" 8989 "/media/tv" "11111111111111111111111111111111";
         sonarr-anime = mkSonarr "sonarr-anime" 8990 "/media/anime" "22222222222222222222222222222222";
+        radarr-anime =
+          mkSonarr "radarr-anime" 7879 "/media/movies-anime"
+            "33333333333333333333333333333333";
         radarr = {
           enable = true;
           mediaDirs = [ "/media/movies" ];
@@ -138,16 +142,18 @@ pkgsUnfree.testers.runNixOSTest {
       };
 
       # Arr apps validate OIDC discovery while applying their host configuration.
-      systemd.services = pkgs.lib.genAttrs [ "radarr-config" "sonarr-config" "sonarr-anime-config" ] (_: {
-        after = [
-          "dex.service"
-          "caddy.service"
-        ];
-        wants = [
-          "dex.service"
-          "caddy.service"
-        ];
-      });
+      systemd.services =
+        pkgs.lib.genAttrs [ "radarr-config" "radarr-anime-config" "sonarr-config" "sonarr-anime-config" ]
+          (_: {
+            after = [
+              "dex.service"
+              "caddy.service"
+            ];
+            wants = [
+              "dex.service"
+              "caddy.service"
+            ];
+          });
 
       services.caddy.virtualHosts."dex.test".extraConfig = ''
         tls ${testTls}/cert.pem ${testTls}/key.pem
@@ -162,6 +168,7 @@ pkgsUnfree.testers.runNixOSTest {
     machine.wait_until_succeeds("curl -fsS https://dex.test/dex/.well-known/openid-configuration", timeout=120)
     for name, port, api_key in [
         ("radarr", 7878, "0123456789abcdef0123456789abcdef"),
+        ("radarr-anime", 7879, "33333333333333333333333333333333"),
         ("sonarr", 8989, "11111111111111111111111111111111"),
         ("sonarr-anime", 8990, "22222222222222222222222222222222"),
     ]:

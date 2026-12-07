@@ -64,6 +64,12 @@ mkConnectorOption {
       importFields = selectList 15 "Fields passed in an on-import notification: 0 Overview, 1 Rating, 2 Genres, 3 Quality, 4 Codecs, 5 Group, 6 Size, 7 Languages, 8 Subtitles, 9 Links, 10 Release, 11 Poster, 12 Fanart, 13 Tags, 14 CustomFormats, 15 CustomFormatScore.";
       manualInteractionFields = selectList 10 "Fields passed in a manual-interaction notification: 0 Overview, 1 Rating, 2 Genres, 3 Quality, 4 Group, 5 Size, 6 Links, 7 DownloadTitle, 8 Poster, 9 Fanart, 10 Tags.";
     };
+    radarr-anime.fields = config: {
+      username = username "Radarr Anime" config;
+      grabFields = selectList 13 "Fields passed in an on-grab notification: 0 Overview, 1 Rating, 2 Genres, 3 Quality, 4 Group, 5 Size, 6 Links, 7 Release, 8 Poster, 9 Fanart, 10 Indexer, 11 CustomFormats, 12 CustomFormatScore, 13 Tags.";
+      importFields = selectList 15 "Fields passed in an on-import notification: 0 Overview, 1 Rating, 2 Genres, 3 Quality, 4 Codecs, 5 Group, 6 Size, 7 Languages, 8 Subtitles, 9 Links, 10 Release, 11 Poster, 12 Fanart, 13 Tags, 14 CustomFormats, 15 CustomFormatScore.";
+      manualInteractionFields = selectList 10 "Fields passed in a manual-interaction notification: 0 Overview, 1 Rating, 2 Genres, 3 Quality, 4 Group, 5 Size, 6 Links, 7 DownloadTitle, 8 Poster, 9 Fanart, 10 Tags.";
+    };
     lidarr.fields = config: {
       username = username "Lidarr" config;
       grabFields = selectList 12 "Fields passed in an on-grab notification: 0 Overview, 1 Rating, 2 Genres, 3 Quality, 4 Group, 5 Size, 6 Links, 7 Release, 8 Poster, 9 Fanart, 10 Indexer, 11 CustomFormats, 12 CustomFormatScore.";

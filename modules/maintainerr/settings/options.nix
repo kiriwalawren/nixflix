@@ -86,11 +86,17 @@ in
   };
 
   config.nixflix.maintainerr.settings = {
-    radarr = lib.optional (config.nixflix.radarr.enable == true) {
-      serverName = "Radarr";
-      url = "http://${config.nixflix.radarr.connectionAddress}:${builtins.toString config.nixflix.radarr.config.hostConfig.port}";
-      apiKey = config.nixflix.radarr.config.apiKey;
-    };
+    radarr =
+      lib.optional (config.nixflix.radarr.enable == true) {
+        serverName = "Radarr";
+        url = "http://${config.nixflix.radarr.connectionAddress}:${builtins.toString config.nixflix.radarr.config.hostConfig.port}";
+        apiKey = config.nixflix.radarr.config.apiKey;
+      }
+      ++ lib.optional (config.nixflix.radarr-anime.enable == true) {
+        serverName = "Radarr Anime";
+        url = "http://${config.nixflix.radarr-anime.connectionAddress}:${builtins.toString config.nixflix.radarr-anime.config.hostConfig.port}";
+        apiKey = config.nixflix.radarr-anime.config.apiKey;
+      };
     sonarr =
       lib.optional (config.nixflix.sonarr.enable == true) {
         serverName = "Sonarr";
