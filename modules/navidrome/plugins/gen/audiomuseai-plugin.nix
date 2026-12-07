@@ -8,13 +8,12 @@ in
   type = lib.types.submodule {
     options = {
       "alchemyTemperature" = lib.mkOption {
-        type = lib.types.attrsOf lib.types.anything;
+        type = lib.types.numbers.between 0 10;
         default = 1;
         description = ''
-          Freeform passthrough: this field's JSON-Schema shape was not recognized by
-          schemaToOptions.nix. Set keys directly; they pass through verbatim. Original
-          schema: {"default":1,"description":"Song Alchemy randomness: 0 returns the closest songs, higher values pick more varied songs. Default: 1","maximum":10,"minimum":0,"title":"Temperature","type":"number"}
-        '';
+          Temperature
+
+          Song Alchemy randomness: 0 returns the closest songs, higher values pick more varied songs. Default: 1'';
       };
       "apiToken" = secrets.mkSecretOption {
         default = "";
