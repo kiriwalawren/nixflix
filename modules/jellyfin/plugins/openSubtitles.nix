@@ -11,8 +11,8 @@ lib.mkOption {
         internal = true;
         readOnly = true;
       };
-      Username = lib.mkOption {
-        type = lib.types.str;
+      Username = secrets.mkSecretOption {
+        nullable = false;
         default = "";
         description = "Username from OpenSubtitles.com";
       };
