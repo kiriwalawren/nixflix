@@ -118,6 +118,7 @@ in
         {
           nixflix = {
             enable = true;
+            nginx.enable = true;
             sonarr = {
               enable = true;
               config = {
@@ -156,8 +157,30 @@ in
       ${check "reverse proxy is trusted explicitly" (
         pkgs.lib.hasInfix "\"trustedNetworks\":\"192.0.2.1\"" script
       )}
+      ${check "nginx buffers the large sign-in response headers" (
+        pkgs.lib.hasInfix "proxy_buffer_size 32k;"
+          config.config.services.nginx.virtualHosts."sonarr.nixflix".locations."/".extraConfig
+      )}
       echo 'PASS: hostconfig-oidc' > $out
     '';
+
+  hostconfig-forms-default-header-buffer =
+    let
+      config = evalConfig [
+        {
+          nixflix = {
+            enable = true;
+            nginx.enable = true;
+            sonarr.enable = true;
+          };
+        }
+      ];
+    in
+    assertTest "hostconfig-forms-default-header-buffer" (
+      !(pkgs.lib.hasInfix "proxy_buffer_size"
+        config.config.services.nginx.virtualHosts."sonarr.nixflix".locations."/".extraConfig
+      )
+    );
 
   hostconfig-oidc-only-supported-services =
     let

@@ -259,6 +259,7 @@ in
       upstreamHost = cfg.connectionAddress;
       themeParkService = serviceBase;
       websocketUpgrade = true;
+      largeResponseHeaders = cfg.config.hostConfig.authenticationMethod == "oidc";
     })
     {
       assertions = [
