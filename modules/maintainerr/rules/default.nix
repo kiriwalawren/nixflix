@@ -135,10 +135,10 @@ in
           set -euo pipefail
 
           echo "Fetching current Maintainerr state..."
-          CURRENT=$(${pkgs.curl}/bin/curl -s "${maintainerrUrl}/api/rules")
-          LIBRARIES=$(${pkgs.curl}/bin/curl -s "${maintainerrUrl}/api/media-server/libraries")
-          RADARR_SERVERS=$(${pkgs.curl}/bin/curl -s "${maintainerrUrl}/api/settings/radarr")
-          SONARR_SERVERS=$(${pkgs.curl}/bin/curl -s "${maintainerrUrl}/api/settings/sonarr")
+          CURRENT=$(${pkgs.curl}/bin/curl -sSf "${maintainerrUrl}/api/rules")
+          LIBRARIES=$(${pkgs.curl}/bin/curl -sSf "${maintainerrUrl}/api/media-server/libraries")
+          RADARR_SERVERS=$(${pkgs.curl}/bin/curl -sSf "${maintainerrUrl}/api/settings/radarr")
+          SONARR_SERVERS=$(${pkgs.curl}/bin/curl -sSf "${maintainerrUrl}/api/settings/sonarr")
 
           ${concatStringsSep "\n" (map mkRuleGroupScript cfg.rules)}
 
