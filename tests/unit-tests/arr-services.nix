@@ -603,4 +603,51 @@
       ${check "maintainerr dataDir 0700" (mode "maintainerr" cfg.nixflix.maintainerr.dataDir == "0700")}
       echo 'PASS: state-dirs-private' > $out
     '';
+
+  open-firewall-bind-address =
+    let
+      configWith =
+        extra:
+        (evalConfig [
+          {
+            nixflix = {
+              enable = true;
+              radarr = {
+                enable = true;
+                openFirewall = true;
+                config.apiKey._secret = "/run/secrets/radarr-api";
+              }
+              // extra;
+              usenetClients.sabnzbd = {
+                enable = true;
+                openFirewall = true;
+                settings.misc = {
+                  api_key._secret = pkgs.writeText "sabnzbd-apikey" "testapikey123456789abcdef";
+                  nzb_key._secret = pkgs.writeText "sabnzbd-nzbkey" "testnzbkey123456789abcdef";
+                };
+              };
+            };
+          }
+        ]).config;
+      cfg = configWith { };
+      explicit = configWith { config.hostConfig.bindAddress = "192.168.1.10"; };
+    in
+    pkgs.runCommand "unit-test-open-firewall-bind-address" { } ''
+      ${check "radarr openFirewall defaults bindAddress to 0.0.0.0" (
+        cfg.nixflix.radarr.config.hostConfig.bindAddress == "0.0.0.0"
+      )}
+      ${check "radarr openFirewall connects via 127.0.0.1" (
+        cfg.nixflix.radarr.connectionAddress == "127.0.0.1"
+      )}
+      ${check "explicit radarr bindAddress overrides openFirewall" (
+        explicit.nixflix.radarr.config.hostConfig.bindAddress == "192.168.1.10"
+      )}
+      ${check "sabnzbd openFirewall defaults host to 0.0.0.0" (
+        cfg.nixflix.usenetClients.sabnzbd.settings.misc.host == "0.0.0.0"
+      )}
+      ${check "sabnzbd openFirewall connects via 127.0.0.1" (
+        cfg.nixflix.usenetClients.sabnzbd.connectionAddress == "127.0.0.1"
+      )}
+      echo 'PASS: open-firewall-bind-address' > $out
+    '';
 }

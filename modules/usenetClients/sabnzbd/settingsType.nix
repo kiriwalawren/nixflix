@@ -257,11 +257,14 @@ let
         default =
           if config.nixflix.vpn.enable && config.nixflix.usenetClients.sabnzbd.vpn.enable then
             config.vpnNamespaces.${cfg.vpn.namespace}.namespaceAddress
+          else if cfg.openFirewall then
+            "0.0.0.0"
           else
             "127.0.0.1";
         defaultText = lib.literalExpression ''
           if config.nixflix.vpn.enable && config.nixflix.usenetClients.sabnzbd.vpn.enable
           then config.vpnNamespaces.$${config.nixflix.usenetClients.sabnzbd.vpn.namespace}.namespaceAddress
+          else if config.nixflix.usenetClients.sabnzbd.openFirewall then "0.0.0.0"
           else "127.0.0.1"
         '';
         example = "0.0.0.0";

@@ -53,7 +53,7 @@ in
     openFirewall = mkOption {
       type = types.bool;
       default = false;
-      description = "Open ports in the firewall for the SABnzbd web interface.";
+      description = "Open ports in the firewall for the SABnzbd web interface. Also makes SABnzbd listen on all interfaces unless `settings.misc.host` is set.";
     };
 
     subdomain = mkOption {

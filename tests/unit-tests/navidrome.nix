@@ -95,4 +95,30 @@ in
 
     echo 'PASS: navidrome-libraries' > $out
   '';
+
+  navidrome-open-firewall-bind-address =
+    let
+      firewall = configWith { navidrome.openFirewall = true; };
+      explicit = configWith {
+        navidrome = {
+          openFirewall = true;
+          settings.Address = "192.168.1.10";
+        };
+      };
+    in
+    pkgs.runCommand "unit-test-navidrome-open-firewall-bind-address" { } ''
+      ${check "default Address is 127.0.0.1" (
+        withLidarr.services.navidrome.settings.Address == "127.0.0.1"
+      )}
+      ${check "openFirewall defaults Address to 0.0.0.0" (
+        firewall.services.navidrome.settings.Address == "0.0.0.0"
+      )}
+      ${check "openFirewall opens the Navidrome port" (
+        builtins.elem 4533 firewall.networking.firewall.allowedTCPPorts
+      )}
+      ${check "explicit Address overrides openFirewall" (
+        explicit.services.navidrome.settings.Address == "192.168.1.10"
+      )}
+      echo 'PASS: navidrome-open-firewall-bind-address' > $out
+    '';
 }

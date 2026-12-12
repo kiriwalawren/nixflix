@@ -76,11 +76,14 @@ in
       default =
         if config.nixflix.vpn.enable && config.nixflix.seerr.vpn.enable then
           config.vpnNamespaces.${config.nixflix.seerr.vpn.namespace}.namespaceAddress
+        else if config.nixflix.seerr.openFirewall then
+          "0.0.0.0"
         else
           "127.0.0.1";
       defaultText = literalExpression ''
         if config.nixflix.vpn.enable && config.nixflix.seerr.vpn.enable
         then config.vpnNamespaces.$${config.nixflix.seerr.vpn.namespace}.namespaceAddress
+        else if config.nixflix.seerr.openFirewall then "0.0.0.0"
         else "127.0.0.1"
       '';
       example = "0.0.0.0";
@@ -90,7 +93,7 @@ in
     openFirewall = mkOption {
       type = types.bool;
       default = false;
-      description = "Open port in firewall for Seerr";
+      description = "Open port in firewall for Seerr. Also makes Seerr listen on all interfaces unless `bindAddress` is set.";
     };
 
     subdomain = mkOption {
