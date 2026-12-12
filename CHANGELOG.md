@@ -10,6 +10,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - `openFirewall = true` now defaults the service's bind address to `0.0.0.0` ([#453](https://github.com/kiriwalawren/nixflix/issues/453))
 
+### Fixed
+
+- Fix `maintainerr-rules.service` failing when Jellyfin is not ready ([#452](https://github.com/kiriwalawren/nixflix/issues/452))
+
 ## [6.1.0] - 2026-12-07
 
 ### Added

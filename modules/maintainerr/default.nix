@@ -156,10 +156,15 @@ in
         after = [
           "network-online.target"
           "nixflix-setup-dirs.service"
+          "jellyfin-libraries.service"
         ]
         ++ config.nixflix.serviceDependencies;
         wants = [ "network-online.target" ];
-        requires = [ "nixflix-setup-dirs.service" ] ++ config.nixflix.serviceDependencies;
+        requires = [
+          "nixflix-setup-dirs.service"
+          "jellyfin-libraries.service"
+        ]
+        ++ config.nixflix.serviceDependencies;
         wantedBy = [ "multi-user.target" ];
 
         environment = {
