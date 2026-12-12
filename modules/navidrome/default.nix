@@ -166,11 +166,14 @@ in
                 default =
                   if config.nixflix.vpn.enable && cfg.vpn.enable then
                     config.vpnNamespaces.${cfg.vpn.namespace}.namespaceAddress
+                  else if cfg.openFirewall or false then
+                    "0.0.0.0"
                   else
                     "127.0.0.1";
                 defaultText = lib.literalExpression ''
                   if config.nixflix.vpn.enable && config.nixflix.navidrome.vpn.enable
                   then config.vpnNamespaces.$${config.nixflix.navidrome.vpn.namespace}.namespaceAddress
+                  else if config.nixflix.navidrome.openFirewall or false then "0.0.0.0"
                   else "127.0.0.1"
                 '';
                 description = "Bind address for the WebUI";

@@ -12,6 +12,7 @@ in
       description = ''
         Open ports in the firewall for Jellyfin.
         TCP ports 8096 and 8920, UDP ports 1900 and 7359.
+        Also makes Jellyfin listen on all interfaces unless `network.localNetworkAddresses` is set.
       '';
     };
 
@@ -169,11 +170,14 @@ in
         default =
           if config.nixflix.vpn.enable && config.nixflix.jellyfin.vpn.enable then
             [ config.vpnNamespaces.${config.nixflix.jellyfin.vpn.namespace}.namespaceAddress ]
+          else if config.nixflix.jellyfin.openFirewall then
+            [ "0.0.0.0" ]
           else
             [ "127.0.0.1" ];
         defaultText = literalExpression ''
           if config.nixflix.vpn.enable && config.nixflix.jellyfin.vpn.enable
           then [ config.vpnNamespaces.$${config.nixflix.jellyfin.vpn.namespace}.namespaceAddress ]
+          else if config.nixflix.jellyfin.openFirewall then [ "0.0.0.0" ]
           else [ "127.0.0.1" ]
         '';
         description = "Override the local IP address for the HTTP server. If left empty, the server will bind to all available addresses.";

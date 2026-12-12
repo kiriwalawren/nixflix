@@ -120,7 +120,7 @@ in
     openFirewall = mkOption {
       type = types.bool;
       default = false;
-      description = "Open ports in the firewall for the Radarr web interface.";
+      description = "Open ports in the firewall for the ${capitalizedName} web interface. Also makes it listen on all interfaces unless `config.hostConfig.bindAddress` is set.";
     };
 
     subdomain = mkOption {

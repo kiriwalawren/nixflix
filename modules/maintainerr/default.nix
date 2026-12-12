@@ -53,11 +53,14 @@ in
       default =
         if config.nixflix.vpn.enable && cfg.vpn.enable then
           config.vpnNamespaces.${cfg.vpn.namespace}.namespaceAddress
+        else if cfg.openFirewall then
+          "0.0.0.0"
         else
           "127.0.0.1";
       defaultText = literalExpression ''
         if config.nixflix.vpn.enable && config.nixflix.maintainerr.vpn.enable
         then config.vpnNamespaces.$${config.nixflix.maintainerr.vpn.namespace}.namespaceAddress
+        else if config.nixflix.maintainerr.openFirewall then "0.0.0.0"
         else "127.0.0.1"
       '';
       example = "0.0.0.0";
@@ -67,7 +70,7 @@ in
     openFirewall = mkOption {
       type = types.bool;
       default = false;
-      description = "Open the Maintainerr port in the firewall.";
+      description = "Open the Maintainerr port in the firewall. Also makes Maintainerr listen on all interfaces unless `bindAddress` is set.";
     };
 
     subdomain = mkOption {

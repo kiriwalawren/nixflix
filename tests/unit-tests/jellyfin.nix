@@ -472,4 +472,37 @@
 
       echo 'PASS: jellyfin-subtitles' > $out
     '';
+
+  jellyfin-open-firewall-bind-address =
+    let
+      configWith =
+        extra:
+        (evalConfig [
+          {
+            nixflix = {
+              enable = true;
+              jellyfin = {
+                enable = true;
+                apiKey = "test-jellyfin-key";
+                openFirewall = true;
+              }
+              // extra;
+            };
+          }
+        ]).config;
+      firewall = configWith { };
+      explicit = configWith { network.localNetworkAddresses = [ "192.168.1.10" ]; };
+    in
+    pkgs.runCommand "unit-test-jellyfin-open-firewall-bind-address" { } ''
+      ${check "openFirewall defaults localNetworkAddresses to 0.0.0.0" (
+        firewall.nixflix.jellyfin.network.localNetworkAddresses == [ "0.0.0.0" ]
+      )}
+      ${check "openFirewall connects via 127.0.0.1" (
+        firewall.nixflix.jellyfin.connectionAddress == "127.0.0.1"
+      )}
+      ${check "explicit localNetworkAddresses overrides openFirewall" (
+        explicit.nixflix.jellyfin.network.localNetworkAddresses == [ "192.168.1.10" ]
+      )}
+      echo 'PASS: jellyfin-open-firewall-bind-address' > $out
+    '';
 }
