@@ -24,6 +24,7 @@ let
           ruleHandlerCronSchedule
           arrAction
           listExclusions
+          cleanupLeftoverFolders
           forceSeerr
           rules
           ;
