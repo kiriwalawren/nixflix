@@ -198,6 +198,17 @@ let
         description = "Add handled media to the Maintainerr exclusion list.";
       };
 
+      cleanupLeftoverFolders = lib.mkOption {
+        type = lib.types.bool;
+        default = false;
+        description = ''
+          Remove the folder a delete leaves behind when only sidecar files
+          (subtitles, artwork, NFOs) remain. Maintainerr ignores it unless the
+          action strands a folder: season `DELETE`, `DELETE_SHOW_IF_EMPTY` or
+          `UNMONITOR_DELETE_EXISTING`, and show/movie `UNMONITOR_DELETE_*`.
+        '';
+      };
+
       forceSeerr = lib.mkOption {
         type = lib.types.bool;
         default = false;

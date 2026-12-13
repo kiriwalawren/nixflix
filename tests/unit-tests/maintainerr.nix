@@ -48,4 +48,44 @@
       ${check "explicit bindAddress overrides openFirewall" (firewallLan.host == "192.168.1.10")}
       echo 'PASS: maintainerr-bind-address' > $out
     '';
+
+  maintainerr-rules-cleanup-leftover-folders =
+    let
+      cfg =
+        (evalConfig [
+          {
+            nixflix = {
+              enable = true;
+              maintainerr = {
+                enable = true;
+                rules = [
+                  {
+                    name = "Cleanup";
+                    library = "Shows";
+                    dataType = "season";
+                    arrAction = "DELETE";
+                    cleanupLeftoverFolders = true;
+                  }
+                  {
+                    name = "Default";
+                    library = "Shows";
+                    dataType = "season";
+                    arrAction = "DELETE";
+                  }
+                ];
+              };
+            };
+          }
+        ]).config;
+      script = cfg.systemd.services.maintainerr-rules.serviceConfig.ExecStart;
+    in
+    pkgs.runCommand "unit-test-maintainerr-rules-cleanup-leftover-folders"
+      { nativeBuildInputs = [ pkgs.jq ]; }
+      ''
+        payload() { grep -o "/nix/store/[a-z0-9]*-maintainerr-rule-$1-static.json" ${script} | head -1; }
+        jq -e '.cleanupLeftoverFolders == true' "$(payload Cleanup)"
+        jq -e '.cleanupLeftoverFolders == false' "$(payload Default)"
+        jq -e '.collection | has("cleanupLeftoverFolders") | not' "$(payload Cleanup)"
+        echo 'PASS: maintainerr-rules-cleanup-leftover-folders' > $out
+      '';
 }

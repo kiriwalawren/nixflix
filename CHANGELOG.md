@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- `cleanupLeftoverFolders` option for Maintainerr rules, to remove folders left behind by deletes
+
 ### Changed
 
 - `openFirewall = true` now defaults the service's bind address to `0.0.0.0` ([#453](https://github.com/kiriwalawren/nixflix/issues/453))
