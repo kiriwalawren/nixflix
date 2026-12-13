@@ -1,4 +1,9 @@
-{ evalConfig, assertTest, ... }:
+{
+  lib,
+  evalConfig,
+  assertTest,
+  ...
+}:
 let
   mkConfig =
     resolved:
@@ -27,24 +32,23 @@ let
       }
     ]).config;
 
-  resolvBind = "/etc/netns/wg/resolv.conf:/run/systemd/resolve/stub-resolv.conf";
+  resolvBinds = map (path: "/etc/netns/wg/resolv.conf:${path}:norbind") [
+    "/etc/resolv.conf"
+    "/run/systemd/resolve/stub-resolv.conf"
+    "/run/systemd/resolve/resolv.conf"
+  ];
+
+  isolated =
+    resolved:
+    let
+      sc = (mkConfig resolved).systemd.services.radarr.serviceConfig;
+    in
+    sc.TemporaryFileSystem == [ "/run/systemd/resolve:ro" ]
+    && lib.all (b: builtins.elem b sc.BindReadOnlyPaths) resolvBinds;
 in
 {
-  # See modules/vpn.nix and tests/vm-tests/vpn-resolved-dns.nix
-  vpn-resolved-stub-isolated =
-    let
-      sc = (mkConfig true).systemd.services.radarr.serviceConfig;
-    in
-    assertTest "vpn-resolved-stub-isolated" (
-      sc.TemporaryFileSystem == [ "/run/systemd/resolve" ]
-      && builtins.elem resolvBind sc.BindReadOnlyPaths
-    );
+  # Provided by VPN-Confinement. See tests/vm-tests/vpn-resolved-dns.nix
+  vpn-resolved-stub-isolated = assertTest "vpn-resolved-stub-isolated" (isolated true);
 
-  vpn-no-resolved-no-stub-isolation =
-    let
-      sc = (mkConfig false).systemd.services.radarr.serviceConfig;
-    in
-    assertTest "vpn-no-resolved-no-stub-isolation" (
-      !(sc ? TemporaryFileSystem) && !(builtins.elem resolvBind sc.BindReadOnlyPaths)
-    );
+  vpn-no-resolved-stub-isolated = assertTest "vpn-no-resolved-stub-isolated" (isolated false);
 }
