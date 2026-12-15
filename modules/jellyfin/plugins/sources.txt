@@ -255,6 +255,7 @@ https://raw.githubusercontent.com/zlx64/JellyPoll/main/manifest.json | https://g
 https://raw.githubusercontent.com/ztffn/Jellyfin-Roulette/main/manifest.json | https://github.com/ztffn/Jellyfin-Roulette
 https://repo.jellyfin.org/files/plugin/manifest.json | https://github.com/jellyfin/jellyfin-meta-plugins
 https://repo.xkrivo.net/jellyfin/manifest.json | https://github.com/lyarenei/jellyfin-plugin-applemusic
+https://skproch.github.io/JellyfinReplayGain/manifest.json | https://github.com/SKProCH/JellyfinReplayGain
 https://thelastfantasy.github.io/jellyfin-suite/manifest.json | https://github.com/thelastfantasy/jellyfin-suite
 https://titlovi.github.io/titlovi-jellyfin/repository.json | https://github.com/Titlovi/titlovi-jellyfin
 https://tuimdb.com/jellyfin/manifest.json | https://github.com/b-sullender/Jellyfin.Plugin.TUIMDB
