@@ -255,9 +255,12 @@
         }
       ];
 
-      inherit (config.config.nixflix.jellyfin) libraries;
+      inherit (config.config.nixflix.jellyfin) libraries plugins;
     in
     pkgs.runCommand "unit-test-jellyfin-integration" { } ''
+      ${check "AniDB plugin is enabled for the anime libraries" plugins.AniDB.enable}
+      ${check "AniDB plugin has a package" (plugins.AniDB.package != null)}
+
       ${check "Movies library exists" (libraries ? Movies)}
       ${check "Movies library has correct collectionType" (libraries.Movies.collectionType == "movies")}
       ${check "Movies library has correct path" (builtins.elem "/media/movies" libraries.Movies.paths)}

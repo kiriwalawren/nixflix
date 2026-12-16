@@ -20,6 +20,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Fix VPN port mappings capturing traffic the host forwards (e.g. as a Tailscale exit node) to those ports on other hosts
 - Fix catalog Jellyfin plugins without an `overview` (File Transformation, JellyBridge, SponsorBlock) failing to evaluate
 - Fix packaged Jellyfin plugins being installed without their `meta.json`, which left Jellyfin's auto-update enabled for them
+- Fix the AniDB plugin being configured but never installed when `sonarr-anime` or `radarr-anime` is enabled
 
 ## [6.1.0] - 2026-12-07
 
