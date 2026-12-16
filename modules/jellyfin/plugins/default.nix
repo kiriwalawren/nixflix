@@ -38,6 +38,7 @@ in
 
     nixflix.jellyfin = {
       plugins.AniDB = mkIf (config.nixflix.sonarr-anime.enable || config.nixflix.radarr-anime.enable) {
+        enable = mkDefault true;
         config = {
           TitlePreference = mkDefault "Localized";
           OriginalTitlePreference = mkDefault "JapaneseRomaji";
