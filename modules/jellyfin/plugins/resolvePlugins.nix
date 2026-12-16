@@ -173,6 +173,7 @@ let
                 inherit (resolution.match) targetAbi;
                 inherit (resolution.match) timestamp;
                 version = resolvedVersion;
+                autoUpdate = false;
               }
             );
       in
