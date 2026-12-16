@@ -5,9 +5,15 @@ pkgs.writeShellScript "${serviceName}-wait-for-api" (
     mkSecureCurl = import ../../lib/mk-secure-curl.nix { inherit lib pkgs; };
     capitalizedName =
       lib.toUpper (builtins.substring 0 1 serviceName) + builtins.substring 1 (-1) serviceName;
+    inherit (serviceConfig.hostConfig) bindAddress;
+    # Same mapping as the service's `connectionAddress` option, which callers
+    # don't pass (they pass `cfg.config`). With a wildcard bind the request
+    # would carry `Host: 0.0.0.0`, which Servarr's host filter rejects (400)
+    # as soon as Allowed Hosts is set.
+    connectionAddress = if bindAddress == "0.0.0.0" then "127.0.0.1" else bindAddress;
   in
   ''
-    BASE_URL="http://${serviceConfig.hostConfig.bindAddress}:${builtins.toString serviceConfig.hostConfig.port}${serviceConfig.hostConfig.urlBase}/api/${serviceConfig.apiVersion}"
+    BASE_URL="http://${connectionAddress}:${builtins.toString serviceConfig.hostConfig.port}${serviceConfig.hostConfig.urlBase}/api/${serviceConfig.apiVersion}"
 
     echo "Waiting for ${capitalizedName} API to be available..."
     for i in {1..90}; do

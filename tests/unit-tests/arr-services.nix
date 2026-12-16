@@ -650,4 +650,69 @@
       )}
       echo 'PASS: open-firewall-bind-address' > $out
     '';
+
+  wildcard-bind-api-address =
+    let
+      cfg =
+        (evalConfig [
+          {
+            nixflix = {
+              enable = true;
+              radarr = {
+                enable = true;
+                openFirewall = true;
+                mediaDirs = [ "/media/movies" ];
+                config.apiKey._secret = "/run/secrets/radarr-api";
+              };
+              lidarr = {
+                enable = true;
+                openFirewall = true;
+                mediaDirs = [ "/media/music" ];
+                config.apiKey._secret = "/run/secrets/lidarr-api";
+              };
+            };
+          }
+        ]).config;
+      units = lib.filterAttrs (
+        name: _: lib.hasPrefix "radarr" name || lib.hasPrefix "lidarr" name
+      ) cfg.systemd.services;
+      apiScripts = lib.filter (lib.hasInfix "BASE_URL") (
+        lib.mapAttrsToList (_: unit: unit.script or "") units
+      );
+      waitScripts = lib.unique (
+        lib.concatMap (
+          unit:
+          map toString (
+            lib.toList (unit.serviceConfig.ExecStartPre or [ ])
+            ++ lib.toList (unit.serviceConfig.ExecStartPost or [ ])
+          )
+        ) (lib.attrValues units)
+      );
+    in
+    pkgs.runCommand "unit-test-wildcard-bind-api-address" { } ''
+      ${check "radarr binds to 0.0.0.0" (cfg.nixflix.radarr.config.hostConfig.bindAddress == "0.0.0.0")}
+      ${check "radarr-config still writes the 0.0.0.0 bind address" (
+        lib.hasInfix "0.0.0.0" units.radarr-config.script
+      )}
+      ${check "API scripts are generated" (apiScripts != [ ])}
+      ${check "no API script calls the wildcard address" (
+        lib.all (script: !lib.hasInfix "http://0.0.0.0" script) apiScripts
+      )}
+      ${check "radarr-config calls 127.0.0.1" (
+        lib.hasInfix "http://127.0.0.1:7878" units.radarr-config.script
+      )}
+      ${check "lidarr-qualityprofiles calls 127.0.0.1" (
+        lib.hasInfix "http://127.0.0.1:8686" units.lidarr-qualityprofiles.script
+      )}
+      for script in ${lib.escapeShellArgs waitScripts}; do
+        if grep -q 'http://0\.0\.0\.0' "$script"; then
+          echo "FAIL: $script calls the wildcard address" && exit 1
+        fi
+        if ! grep -q 'http://127\.0\.0\.1' "$script"; then
+          echo "FAIL: $script does not call 127.0.0.1" && exit 1
+        fi
+      done
+      echo 'PASS: wait-for-api scripts call 127.0.0.1'
+      echo 'PASS: wildcard-bind-api-address' > $out
+    '';
 }

@@ -375,7 +375,7 @@ in
           script = ''
             set -eu
 
-            BASE_URL="http://${hc.bindAddress}:${builtins.toString hc.port}${hc.urlBase}/api/${cfg.config.apiVersion}"
+            BASE_URL="http://${cfg.connectionAddress}:${builtins.toString hc.port}${hc.urlBase}/api/${cfg.config.apiVersion}"
 
             echo "Fetching current host configuration..."
             HOST_CONFIG=$(${
