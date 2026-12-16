@@ -14,6 +14,8 @@ pkgs.stdenvNoCC.mkDerivation (
     dontFixup = true;
 
     installPhase = ''
+      runHook preInstall
+
       if [ -d "$src" ]; then
         source_root="$src"
       else
@@ -32,6 +34,9 @@ pkgs.stdenvNoCC.mkDerivation (
         mkdir -p "$out"
         cp -a "$source_root"/. "$out/"
       fi
+      chmod -R u+w "$out"
+
+      runHook postInstall
     '';
   }
   // removeAttrs args [

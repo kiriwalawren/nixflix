@@ -48,13 +48,11 @@ in
                 let
                   metaJson = pkgs.writeText "jellyfin-plugin-meta-${lib.strings.sanitizeDerivationName name}.json" (
                     builtins.toJSON {
-                      inherit (plugin)
-                        category
-                        description
-                        guid
-                        overview
-                        owner
-                        ;
+                      inherit (plugin) guid;
+                      category = plugin.category or "";
+                      description = plugin.description or "";
+                      overview = plugin.overview or "";
+                      owner = plugin.owner or "";
                       inherit (version)
                         changelog
                         targetAbi

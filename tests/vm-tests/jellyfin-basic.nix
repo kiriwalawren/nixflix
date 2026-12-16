@@ -965,6 +965,11 @@ pkgs.testers.runNixOSTest {
         print("Verifying packaged plugin sync...")
         machine.succeed("test -d '/var/lib/jellyfin/plugins/Intro Skipper'")
         machine.succeed("test -f '/var/lib/jellyfin/plugins/Intro Skipper/IntroSkipper.dll'")
+        introskipper_meta = json.loads(
+            machine.succeed("cat '/var/lib/jellyfin/plugins/Intro Skipper/meta.json'")
+        )
+        assert introskipper_meta.get('autoUpdate') is False, \
+            f"Packaged plugins must not auto-update, got meta.json: {introskipper_meta}"
 
         lapse_plugins = [p for p in plugins if p['Name'] == 'LAPSE']
         assert len(lapse_plugins) == 1, \
@@ -974,6 +979,11 @@ pkgs.testers.runNixOSTest {
         print("Verifying repo-resolved plugin sync...")
         machine.succeed("test -d '/var/lib/jellyfin/plugins/LAPSE_2.2.3.0'")
         machine.succeed("test -f '/var/lib/jellyfin/plugins/LAPSE_2.2.3.0/Jellyfin.Plugin.Lapse.dll'")
+        lapse_meta = json.loads(
+            machine.succeed("cat '/var/lib/jellyfin/plugins/LAPSE_2.2.3.0/meta.json'")
+        )
+        assert lapse_meta.get('autoUpdate') is False, \
+            f"Repo-resolved plugins must not auto-update, got meta.json: {lapse_meta}"
 
         print("All plugin management assertions passed!")
   '';
