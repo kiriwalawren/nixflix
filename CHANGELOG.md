@@ -17,6 +17,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Fixed
 
 - Fix `maintainerr-rules.service` failing when Jellyfin is not ready ([#452](https://github.com/kiriwalawren/nixflix/issues/452))
+- Fix VPN port mappings capturing traffic the host forwards (e.g. as a Tailscale exit node) to those ports on other hosts
 
 ## [6.1.0] - 2026-12-07
 

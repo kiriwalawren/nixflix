@@ -1,7 +1,23 @@
-{ config, lib, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 with lib;
 let
   cfg = config.nixflix.vpn;
+
+  dnatLocalOnly =
+    ns:
+    pkgs.writeShellScript "nixflix-${ns}-dnat-local-only" ''
+      for ipt in iptables ip6tables; do
+        # The ip6tables chain only exists when the namespace has IPv6
+        $ipt -w -t nat -S ${ns}-prerouting >/dev/null 2>&1 || continue
+        $ipt -w -t nat -C ${ns}-prerouting -m addrtype ! --dst-type LOCAL -j RETURN 2>/dev/null \
+          || $ipt -w -t nat -I ${ns}-prerouting 1 -m addrtype ! --dst-type LOCAL -j RETURN
+      done
+    '';
 in
 {
   imports = [
@@ -124,12 +140,42 @@ in
     };
   };
 
-  config = mkIf cfg.enable {
-    vpnNamespaces.${cfg.namespace} = {
-      enable = true;
-      wireguardConfigFile = cfg.wgConfFile;
-      inherit (cfg) allowedIngress allowedEgress;
-      vpn = { inherit (cfg) allowedTCPPorts allowedUDPPorts; };
-    };
-  };
+  config = mkMerge [
+    (mkIf cfg.enable {
+      vpnNamespaces.${cfg.namespace} = {
+        enable = true;
+        wireguardConfigFile = cfg.wgConfFile;
+        inherit (cfg) allowedIngress allowedEgress;
+        vpn = { inherit (cfg) allowedTCPPorts allowedUDPPorts; };
+      };
+    })
+
+    # VPN-Confinement DNATs port mappings by port alone, so traffic the host forwards
+    # (exit node, router) to those ports anywhere lands in the namespace. Only DNAT
+    # traffic addressed to the host; reapplied on reload, which refills the chain.
+    # See tests/vm-tests/vpn-forwarded-dnat.nix
+    (mkIf config.nixflix.enable {
+      systemd.services = mapAttrs' (
+        ns: _:
+        nameValuePair "nixflix-${ns}-dnat-local-only" {
+          description = "Limit ${ns} port mappings to traffic addressed to this host";
+          after = [ "${ns}.service" ];
+          partOf = [ "${ns}.service" ];
+          # multi-user.target too: switch-to-configuration only starts new units via active targets
+          wantedBy = [
+            "${ns}.service"
+            "multi-user.target"
+          ];
+          unitConfig.ReloadPropagatedFrom = [ "${ns}.service" ];
+          path = [ pkgs.iptables ];
+          serviceConfig = {
+            Type = "oneshot";
+            RemainAfterExit = true;
+            ExecStart = dnatLocalOnly ns;
+            ExecReload = dnatLocalOnly ns;
+          };
+        }
+      ) (filterAttrs (_: ns: ns.enable) config.vpnNamespaces);
+    })
+  ];
 }
