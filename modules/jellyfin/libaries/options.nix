@@ -397,7 +397,8 @@ in
 {
   options.nixflix.jellyfin.libraries = mkOption {
     description = ''
-      Jellyfin media libraries to manage declaratively.
+      Jellyfin media libraries to manage declaratively. Libraries that are not declared here are
+      deleted, also when this is empty. Media files and box set libraries are kept.
 
       By default, libraries are automatically created for enabled Arr services:
 

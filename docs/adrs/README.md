@@ -22,7 +22,7 @@ The format is based on [Michael Nygard's](https://www.cognitect.com/blog/2011/11
 
 ## How they are enforced
 
-`tests/unit-tests/adrs.nix` and `tests/unit-tests/networking.nix` check every app, and a pull request cannot be merged while they fail. Add a test there for each rule of a new ADR that can be tested. Rules that need judgement are left to the author and reviewer.
+`adrs.nix`, `networking.nix` and `undeclared-items.nix` in `tests/unit-tests` check the apps, and a pull request cannot be merged while they fail. Add a test there for each rule of a new ADR that can be tested. Rules that need judgement are left to the author and reviewer.
 
 ## Decisions
 
@@ -31,3 +31,4 @@ The format is based on [Michael Nygard's](https://www.cognitect.com/blog/2011/11
 - [0003: Secrets never appear in command arguments](0003-command-line-security.md)
 - [0004: How apps listen, connect and are reached](0004-app-networking.md)
 - [0005: How an app and its services are structured](0005-app-structure.md)
+- [0006: What happens to items that are not declared](0006-undeclared-items.md)

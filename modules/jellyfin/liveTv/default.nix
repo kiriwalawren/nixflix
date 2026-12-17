@@ -20,13 +20,10 @@ let
     else
       "http://${cfg.connectionAddress}:${toString cfg.network.internalHttpPort}/${cfg.network.baseUrl}";
 
-  stateFile = "${cfg.dataDir}/nixflix-managed-livetv.json";
-  declared = liveTv.tuners != { } || liveTv.listingProviders != { };
-
   # A jq invocation printing one tuner's resolved declaration. The url is
   # passed with the mkJqSecretArgs convention: a plain value becomes --arg,
   # a `{ _secret = path; }` becomes --rawfile of that file, which only this
-  # jq process reads - so a secret URL never reaches the store or the state.
+  # jq process reads - so a secret URL never reaches the store.
   jqTuner =
     name: t:
     let
@@ -98,9 +95,6 @@ in
         jq
       ];
 
-      # With nothing declared, run only to remove what was declared before.
-      unitConfig.ConditionPathExists = mkIf (!declared) stateFile;
-
       serviceConfig = {
         Type = "oneshot";
         RemainAfterExit = true;
@@ -111,25 +105,18 @@ in
         set -euo pipefail
 
         # Reconcile Jellyfin's Live TV tuners and XMLTV listing providers with
-        # the declaration (see jqTuner/jqProvider above), keeping a state file
-        # of what this unit manages. Jellyfin 10.11 semantics: POST with an
-        # existing Id updates in place, without one creates.
+        # the declaration (see jqTuner/jqProvider above). Jellyfin 10.11
+        # semantics: POST with an existing Id updates in place, without one creates.
         #
         # - A declared tuner/provider is matched by its Url/Path, and only
         #   POSTed when what Jellyfin holds differs (the declared fields merged
         #   over the stored object, so undeclared fields keep their value).
-        # - One that was declared before (state file) and is no longer is
-        #   deleted.
-        # - Anything else (added by hand in the dashboard) is never touched; it
-        #   is listed in the log.
+        # - Undeclared M3U tuners and XMLTV guides are deleted. Other types
+        #   cannot be declared, so they are left alone.
         # - The guide is refreshed only when something changed.
-        #
-        # The state file stores only sha256 hashes of resolved Urls/Paths, so
-        # secret values never land in it.
 
         BASE_URL="${baseUrl}"
         TOKEN_FILE="${authUtil.token._secret}"
-        STATE=${escapeShellArg stateFile}
 
         api() { # METHOD PATH [JSON-BODY] -> response body; fails on HTTP >= 400
           local body=''${3:-} bf rc=0
@@ -146,10 +133,6 @@ in
           return "$rc"
         }
 
-        sha() { printf '%s' "$1" | sha256sum | cut -d' ' -f1; }
-
-        if [ -s "$STATE" ]; then prev=$(cat "$STATE"); else prev='{"tuners":[],"providers":[]}'; fi
-
         cfg=$(api GET System/Configuration/livetv)
         jq -e '(.TunerHosts | type == "array") and (.ListingProviders | type == "array")' >/dev/null <<<"$cfg" \
           || { echo "liveTv: unexpected Live TV configuration from Jellyfin" >&2; exit 1; }
@@ -163,7 +146,7 @@ in
           return "$rc"
         }
 
-        want_t='[]' # resolved tuner Urls, for the removal pass and the state file
+        want_t='[]' # resolved tuner Urls, for the removal pass
         want_p='[]' # resolved provider Paths
         declare -A tunerIds=()
 
@@ -225,51 +208,18 @@ in
 
         ${providerCalls}
 
-        # Remove what this unit created before and is no longer declared. The
-        # state holds hashes, so a secret URL never lands in it.
-        for row in $(jq -r '.TunerHosts[] | [.Id, .Url] | @base64' <<<"$cfg"); do
-          id=$(base64 -d <<<"$row" | jq -r '.[0]')
-          url=$(base64 -d <<<"$row" | jq -r '.[1]')
-          jq -e --rawfile u <(printf '%s' "$url") 'index($u)' >/dev/null <<<"$want_t" && continue
-          if jq -e --arg h "$(sha "$url")" '.tuners | index($h)' >/dev/null <<<"$prev"; then
-            api DELETE "LiveTv/TunerHosts?id=$id" >/dev/null
-            changed=1
-            echo "tuner $id: removed (no longer declared)"
-          else
-            echo "tuner $id: not managed by Nixflix, left alone"
-          fi
+        for id in $(jq -r --slurpfile want <(printf '%s' "$want_t") \
+          '.TunerHosts[] | select(.Type == "m3u") | select(.Url as $u | $want[0] | index($u) | not) | .Id' <<<"$cfg"); do
+          api DELETE "LiveTv/TunerHosts?id=$id" >/dev/null
+          changed=1
+          echo "tuner $id: removed (not declared)"
         done
-        for row in $(jq -r '.ListingProviders[] | [.Id, .Type, (.Path // "")] | @base64' <<<"$cfg"); do
-          id=$(base64 -d <<<"$row" | jq -r '.[0]')
-          type=$(base64 -d <<<"$row" | jq -r '.[1]')
-          path=$(base64 -d <<<"$row" | jq -r '.[2]')
-          [ "$type" = xmltv ] && jq -e --rawfile p <(printf '%s' "$path") 'index($p)' >/dev/null <<<"$want_p" && continue
-          if [ "$type" = xmltv ] && jq -e --arg h "$(sha "$path")" '.providers | index($h)' >/dev/null <<<"$prev"; then
-            api DELETE "LiveTv/ListingProviders?id=$id" >/dev/null
-            changed=1
-            echo "guide $id: removed (no longer declared)"
-          else
-            echo "guide $id ($type): not managed by Nixflix, left alone"
-          fi
+        for id in $(jq -r --slurpfile want <(printf '%s' "$want_p") \
+          '.ListingProviders[] | select(.Type == "xmltv") | select(.Path as $p | $want[0] | index($p) | not) | .Id' <<<"$cfg"); do
+          api DELETE "LiveTv/ListingProviders?id=$id" >/dev/null
+          changed=1
+          echo "guide $id: removed (not declared)"
         done
-
-        hashes() { # JSON-ARRAY-OF-STRINGS -> JSON array of their sha256
-          local out='[]' k n
-          n=$(jq length <<<"$1")
-          for ((k = 0; k < n; k++)); do
-            out=$(jq -c --arg h "$(sha "$(jq -r --argjson k "$k" '.[$k]' <<<"$1")")" '. + [$h]' <<<"$out")
-          done
-          printf '%s' "$out"
-        }
-        if [ "$want_t" = '[]' ] && [ "$want_p" = '[]' ]; then
-          # Nothing left to manage: without the state file the unit stops
-          # running (ConditionPathExists in the unit definition).
-          rm -f "$STATE"
-        else
-          tmp=$(mktemp "$STATE.XXXXXX")
-          jq -cn --argjson t "$(hashes "$want_t")" --argjson p "$(hashes "$want_p")" '{tuners: $t, providers: $p}' >"$tmp"
-          mv "$tmp" "$STATE"
-        fi
 
         if [ "$changed" = 1 ]; then
           task=$(api GET ScheduledTasks | jq -er '[.[] | select(.Key == "RefreshGuide")][0].Id')

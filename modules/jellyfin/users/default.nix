@@ -35,7 +35,6 @@ let
     else
       "http://${cfg.connectionAddress}:${toString cfg.network.internalHttpPort}/${cfg.network.baseUrl}";
 
-  libraries = filterAttrs (_: v: v != null) cfg.libraries;
   anyRestricted = any (userCfg: userCfg.policy.enabledFolders != [ ]) (attrValues cfg.users);
 in
 {
@@ -45,7 +44,7 @@ in
     systemd.services.jellyfin-users = ready.mkSettingsService {
       description = "Configure Jellyfin Users via API";
       aliases = [ "jellyfin-users-config.service" ];
-      after = optional (anyRestricted && libraries != { }) "jellyfin-libraries.service";
+      after = optional anyRestricted "jellyfin-libraries.service";
       wantedBy = [ "multi-user.target" ];
 
       serviceConfig = {

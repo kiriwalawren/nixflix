@@ -208,7 +208,7 @@ in
 {
   imports = [ ./options.nix ];
 
-  config = mkIf (nixflix.enable && cfg.enable && cfg.sonarr != { }) {
+  config = mkIf (nixflix.enable && cfg.enable) {
     systemd.services.seerr-sonarr = ready.mkSettingsService {
       description = "Configure Seerr Sonarr integration";
       after = [
@@ -255,7 +255,7 @@ in
 
         SERVERS_TO_DELETE=$(echo "$EXISTING_SERVERS" | ${pkgs.jq}/bin/jq -r \
           --slurpfile configured "$CONFIGURED_NAMES" \
-          '.[] | select([.name] | inside($configured[0]) | not) | .id')
+          '.[] | select(.name as $name | $configured[0] | index($name) | not) | .id')
 
         for server_id in $SERVERS_TO_DELETE; do
           echo "Deleting Sonarr server (ID: $server_id)..."

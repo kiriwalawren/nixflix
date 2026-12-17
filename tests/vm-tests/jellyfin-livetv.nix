@@ -146,7 +146,6 @@ pkgs.testers.runNixOSTest {
         machine.wait_for_unit("jellyfin-livetv.service", timeout=300)
 
     F = "${fixtures}"
-    STATE = "/var/lib/jellyfin/nixflix-managed-livetv.json"
 
     start_all()
     machine.wait_for_unit("jellyfin.service", timeout=300)
@@ -163,13 +162,12 @@ pkgs.testers.runNixOSTest {
         assert g["Type"] == "xmltv" and g["EnableAllTuners"] is False and g["EnabledTuners"] == [a["Id"]], g
         a_id, g_id = a["Id"], g["Id"]
 
-    with subtest("the secret tuner URL stays out of the store and the state file"):
+    with subtest("the secret tuner URL stays out of the store"):
         # The unit's script is what holds the declarations: plain URLs as --arg,
         # secret files only by path (mkJqSecretArgs --rawfile).
         script = machine.succeed("grep '^ExecStart=' /etc/systemd/system/jellyfin-livetv.service").strip().removeprefix("ExecStart=")
         machine.succeed(f"grep -q '{F}/a.m3u' {script}")
         machine.fail(f"grep -q '{F}/b.m3u' {script}")
-        assert f"{F}/b.m3u" not in machine.succeed(f"cat {STATE}"), "secret URL written to the state file"
 
     with subtest("channels and programmes appear"):
         machine.wait_until_succeeds(
@@ -187,13 +185,15 @@ pkgs.testers.runNixOSTest {
         assert "Live TV configuration unchanged" in journal, journal
         assert machine.succeed("stat -c %Y /var/lib/jellyfin/config/livetv.xml") == before, "livetv.xml rewritten"
 
-    with subtest("a tuner and a guide added by hand"):
-        manual = api("LiveTv/TunerHosts", "POST", {"Type": "m3u", "Url": f"{F}/manual.m3u", "FriendlyName": "Manual"})
-        mp = api("LiveTv/ListingProviders?validateListings=false&validateLogin=false", "POST",
-                 {"Type": "xmltv", "Path": f"{F}/manual.xml", "EnableAllTuners": True})
-        manual_id, mp_id = manual["Id"], mp["Id"]
+    def add_by_hand():
+        api("LiveTv/TunerHosts", "POST", {"Type": "m3u", "Url": f"{F}/manual.m3u", "FriendlyName": "Manual"})
+        api("LiveTv/ListingProviders?validateListings=false&validateLogin=false", "POST",
+            {"Type": "xmltv", "Path": f"{F}/manual.xml", "EnableAllTuners": True})
+        cfg = livetv()
+        assert tuner(cfg, f"{F}/manual.m3u") and provider(cfg, f"{F}/manual.xml"), cfg
 
-    with subtest("a changed declaration updates in place, an undeclared tuner is removed"):
+    with subtest("a changed declaration updates in place, undeclared tuners and guides are removed"):
+        add_by_hand()
         switch("changed")
         print(machine.succeed("journalctl -u jellyfin-livetv --no-pager -o cat -n 20"))
         cfg = livetv()
@@ -202,16 +202,13 @@ pkgs.testers.runNixOSTest {
         assert a["FriendlyName"] == "Renamed A" and a["TunerCount"] == 3, a
         assert tuner(cfg, f"{F}/b.m3u") is None, "tuner b should be removed"
         assert g["Id"] == g_id and g["EnabledTuners"] == [a_id], g
-        assert tuner(cfg, f"{F}/manual.m3u")["Id"] == manual_id, "hand-added tuner was touched"
-        assert provider(cfg, f"{F}/manual.xml")["Id"] == mp_id, "hand-added guide was touched"
+        assert len(cfg["TunerHosts"]) == 1 and len(cfg["ListingProviders"]) == 1, cfg
 
-    with subtest("declaring nothing removes what was managed and nothing else"):
+    with subtest("declaring nothing removes every tuner and guide"):
+        add_by_hand()
         switch("empty")
         print(machine.succeed("journalctl -u jellyfin-livetv --no-pager -o cat -n 20"))
         cfg = livetv()
-        assert tuner(cfg, f"{F}/a.m3u") is None and provider(cfg, f"{F}/guide.xml") is None, cfg
-        assert tuner(cfg, f"{F}/manual.m3u")["Id"] == manual_id, "hand-added tuner was removed"
-        assert provider(cfg, f"{F}/manual.xml")["Id"] == mp_id, "hand-added guide was removed"
-        machine.fail(f"test -e {STATE}")
+        assert cfg["TunerHosts"] == [] and cfg["ListingProviders"] == [], cfg
   '';
 }
