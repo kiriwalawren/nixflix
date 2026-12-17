@@ -59,7 +59,7 @@ in
         default = null;
         example = "/run/agenix/intranet-cert";
         description = ''
-          Path to an existing (e.g. self-signed) certificate used by all nixflix virtual hosts.
+          Path to an existing (e.g. self-signed) certificate used by all Nixflix virtual hosts.
           Requires `nixflix.caddy.tls.enable` and `nixflix.caddy.tls.keyFile`. Mutually exclusive with
           `nixflix.caddy.tls.internal`. The file must be readable by the Caddy user.
         '';

@@ -1,6 +1,6 @@
 # Architecture Decision Records
 
-An architecture decision record (ADR) explains one decision about how nixflix is built: why it was needed, what we chose, and what we turned down. ADRs are for contributors and are not part of the published documentation.
+An architecture decision record (ADR) explains one decision about how Nixflix is built: why it was needed, what we chose, and what we turned down. ADRs are for contributors and are not part of the published documentation.
 
 ## When to write one
 
@@ -23,3 +23,5 @@ The format is based on [Michael Nygard's](https://www.cognitect.com/blog/2011/11
 ## Decisions
 
 - [0001: Two ready targets per app](0001-two-ready-targets-per-app.md)
+- [0002: Secret options accept a value or a file](0002-secret-options.md)
+- [0003: Secrets never appear in command arguments](0003-command-line-security.md)

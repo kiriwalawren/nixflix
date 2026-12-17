@@ -181,7 +181,7 @@ in
               type = types.str;
               default = "aurral";
               description = ''
-                SABnzbd category Aurral downloads into. nixflix adds an `aurral` category to
+                SABnzbd category Aurral downloads into. Nixflix adds an `aurral` category to
                 SABnzbd by default.
               '';
             };
@@ -293,7 +293,7 @@ in
         {
           assertion =
             !(options ? services.aurral) || versionAtLeast config.services.aurral.package.version "3.1.0";
-          message = "nixflix.aurral requires Aurral 3.1.0 or newer, but the Aurral package in use is ${config.services.aurral.package.version}. `nixflix.aurral.package` defaults to `pkgs.aurral` from your own nixpkgs rather than the nixpkgs nixflix pins. Update your nixpkgs, or set `nixflix.aurral.package` to a 3.1.0+ build.";
+          message = "nixflix.aurral requires Aurral 3.1.0 or newer, but the Aurral package in use is ${config.services.aurral.package.version}. `nixflix.aurral.package` defaults to `pkgs.aurral` from your own nixpkgs rather than the nixpkgs Nixflix pins. Update your nixpkgs, or set `nixflix.aurral.package` to a 3.1.0+ build.";
         }
       ];
 
@@ -333,6 +333,8 @@ in
 
         script = ''
           set -euo pipefail
+          rm -f /run/aurral/api-key.env
+          umask 077
           cat > /run/aurral/api-key.env <<EOF
           AURRAL_API_KEY=${secrets.toShellValue cfg.apiKey}
           EOF

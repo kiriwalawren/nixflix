@@ -68,7 +68,7 @@ in
                 '${configFilter}')
 
               PUT_BODY=$(${pkgs.jq}/bin/jq -n \
-                --arg config "$CONFIG_OBJECT" \
+                --rawfile config <(printf '%s' "$CONFIG_OBJECT") \
                 --arg libraries ${lib.escapeShellArg data.librariesJson} \
                 --arg users ${lib.escapeShellArg data.usersJson} \
                 '{

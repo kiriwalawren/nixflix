@@ -141,6 +141,8 @@ in
 
         script = ''
           set -euo pipefail
+          rm -f /run/aurral/env
+          umask 077
           cat > /run/aurral/env <<EOF
           OIDC_CLIENT_ID=${secrets.toShellValue cfg.oidc.clientId}
           OIDC_CLIENT_SECRET=${secrets.toShellValue cfg.oidc.clientSecret}

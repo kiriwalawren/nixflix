@@ -49,13 +49,13 @@ in
       You can run the following command to get the field names for a particular indexer:
 
       ```sh
-      curl -s -H "X-Api-Key: $(sudo cat </path/to/prowlarr/apiKey>)" "http://127.0.0.1:9696/prowlarr/api/v1/indexerProxy/schema" | jq '.[] | select(.name=="<indexerName>") | .fields'
+      sudo curl -s --variable key@</path/to/prowlarr/apiKey> --expand-header "X-Api-Key: {{key:trim}}" "http://127.0.0.1:9696/prowlarr/api/v1/indexerProxy/schema" | jq '.[] | select(.name=="<indexerName>") | .fields'
       ```
 
       Or if you have nginx disabled or `config.nixflix.prowlarr.config.hostConfig.urlBase` is not configured
 
       ```sh
-      curl -s -H "X-Api-Key: $(sudo cat </path/to/prowlarr/apiKey>)" "http://127.0.0.1:9696/api/v1/indexerProxy/schema" | jq '.[] | select(.name=="<indexerName>") | .fields'
+      sudo curl -s --variable key@</path/to/prowlarr/apiKey> --expand-header "X-Api-Key: {{key:trim}}" "http://127.0.0.1:9696/api/v1/indexerProxy/schema" | jq '.[] | select(.name=="<indexerName>") | .fields'
       ```
     '';
   };

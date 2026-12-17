@@ -93,12 +93,15 @@ in
           }')
 
         echo "Connecting to Jellyfin..."
-        SETUP_RESPONSE=$(${pkgs.curl}/bin/curl -s -X POST \
-          -c "${cookieFile}" \
-          -H "Content-Type: application/json" \
-          -d "$SETUP_PAYLOAD" \
-          -w "\n%{http_code}" \
-          "$BASE_URL/api/v1/auth/jellyfin")
+        SETUP_RESPONSE=$(umask 077; printf '%s' "$SETUP_PAYLOAD" | ${
+          mkSecureCurl null {
+            url = "$BASE_URL/api/v1/auth/jellyfin";
+            method = "POST";
+            headers."Content-Type" = "application/json";
+            data = "@-";
+            extraArgs = ''-c "${cookieFile}" -w "\n%{http_code}"'';
+          }
+        })
 
         SETUP_HTTP_CODE=$(echo "$SETUP_RESPONSE" | tail -n1)
         SETUP_BODY=$(echo "$SETUP_RESPONSE" | head -n-1)
@@ -112,12 +115,15 @@ in
             RETRIED_LOGIN=1
             RETRY_PAYLOAD=$(echo "$SETUP_PAYLOAD" | ${pkgs.jq}/bin/jq 'del(.hostname)')
 
-            SETUP_RESPONSE=$(${pkgs.curl}/bin/curl -s -X POST \
-              -c "${cookieFile}" \
-              -H "Content-Type: application/json" \
-              -d "$RETRY_PAYLOAD" \
-              -w "\n%{http_code}" \
-              "$BASE_URL/api/v1/auth/jellyfin")
+            SETUP_RESPONSE=$(umask 077; printf '%s' "$RETRY_PAYLOAD" | ${
+              mkSecureCurl null {
+                url = "$BASE_URL/api/v1/auth/jellyfin";
+                method = "POST";
+                headers."Content-Type" = "application/json";
+                data = "@-";
+                extraArgs = ''-c "${cookieFile}" -w "\n%{http_code}"'';
+              }
+            })
 
             SETUP_HTTP_CODE=$(echo "$SETUP_RESPONSE" | tail -n1)
             SETUP_BODY=$(echo "$SETUP_RESPONSE" | head -n-1)
@@ -130,7 +136,6 @@ in
           exit 1
         fi
 
-        chmod 600 "${cookieFile}"
         echo "Successfully connected to Jellyfin"
 
         # A login that creates the admin user resets Seerr's Jellyfin hostname to the (omitted) one.

@@ -108,7 +108,7 @@ in
     description = ''
       Network settings for Seerr. Seerr is restarted when these differ from its current settings.
 
-      Seerr's CSRF protection is not available here, because it blocks the API writes nixflix configures Seerr with.
+      Seerr's CSRF protection is not available here, because it blocks the API writes Nixflix configures Seerr with.
     '';
   };
 }

@@ -42,7 +42,7 @@ in {
 }
 ```
 ### With [npins](https://github.com/andir/npins)
-First, add nixflix to your pins:
+First, add Nixflix to your pins:
 ```bash
 npins add github kiriwalawren nixflix --branch main
 ```

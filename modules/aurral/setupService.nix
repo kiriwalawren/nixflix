@@ -7,6 +7,7 @@
 with lib;
 let
   secrets = import ../../lib/secrets { inherit lib; };
+  mkSecureCurl = import ../../lib/mk-secure-curl.nix { inherit lib pkgs; };
   getFirstAdmin = import ../../lib/getFirstAdmin.nix { inherit lib; };
   inherit (config) nixflix;
   cfg = nixflix.aurral;
@@ -85,11 +86,15 @@ in
               security: { localNetworkBypass: { enabled: ${boolToString cfg.settings.security.localNetworkBypass.enabled} } }
             }')
 
-          RESPONSE=$(${pkgs.curl}/bin/curl -s -X POST \
-            -H "Content-Type: application/json" \
-            -d "$ONBOARDING_PAYLOAD" \
-            -w "\n%{http_code}" \
-            "$BASE_URL/api/onboarding/complete")
+          RESPONSE=$(printf '%s' "$ONBOARDING_PAYLOAD" | ${
+            mkSecureCurl null {
+              url = "$BASE_URL/api/onboarding/complete";
+              method = "POST";
+              headers."Content-Type" = "application/json";
+              data = "@-";
+              extraArgs = ''-w "\n%{http_code}"'';
+            }
+          })
 
           HTTP_CODE=$(echo "$RESPONSE" | tail -n1)
           BODY=$(echo "$RESPONSE" | sed '$d')

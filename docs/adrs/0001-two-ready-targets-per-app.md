@@ -27,8 +27,8 @@ app.service → setup services → <app>-api-ready.target → settings services 
 
 | Target | Means | Used by |
 |---|---|---|
-| `<app>-api-ready` | The API accepts our requests, and nixflix is done restarting the app | The app's own settings services |
-| `<app>-ready` | Everything nixflix configures in the app has succeeded | Other apps |
+| `<app>-api-ready` | The API accepts our requests, and Nixflix is done restarting the app | The app's own settings services |
+| `<app>-ready` | Everything Nixflix configures in the app has succeeded | Other apps |
 
 1. Setup services create the admin user, set the API key, or restart the app. They are `before` and `requiredBy` `<app>-api-ready`.
 2. Settings services are everything else. They `require` and run `after` `<app>-api-ready`, and are `before` and `requiredBy` `<app>-ready`. They name each other only when one needs another's result.
@@ -52,7 +52,7 @@ When adding a service, ask: can it restart the app, or must it run before the AP
 Better:
 
 - An app's services can be added, removed or reordered without touching other apps.
-- Settings services cannot run while nixflix restarts the app.
+- Settings services cannot run while Nixflix restarts the app.
 - There is one place per app that waits for the API.
 
 Worse:

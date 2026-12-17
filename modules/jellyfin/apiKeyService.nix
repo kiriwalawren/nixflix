@@ -61,7 +61,9 @@ in
         # Must stop Jellyfin before writing to the database
         systemctl stop jellyfin.service
 
-        sqlite3 "$DB" "BEGIN TRANSACTION; DELETE FROM ApiKeys WHERE Name='nixflix'; INSERT INTO ApiKeys (AccessToken, Name, DateCreated, DateLastActivity) VALUES ('$API_KEY', 'nixflix', datetime('now'), datetime('now')); COMMIT;"
+        sqlite3 -bail "$DB" <<SQL
+        BEGIN TRANSACTION; DELETE FROM ApiKeys WHERE Name='nixflix'; INSERT INTO ApiKeys (AccessToken, Name, DateCreated, DateLastActivity) VALUES ('$API_KEY', 'nixflix', datetime('now'), datetime('now')); COMMIT;
+        SQL
 
         echo "API key injected successfully"
 

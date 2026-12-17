@@ -72,7 +72,7 @@ in
           }
           {
             assertion = versionAtLeast cfg.package.version "3.5.0";
-            message = "nixflix.seerr requires Seerr 3.5.0 or newer, but the Seerr package in use is ${cfg.package.version}. `nixflix.seerr.package` defaults to `pkgs.seerr` from your own nixpkgs rather than the nixpkgs nixflix pins. Update your nixpkgs, or set `nixflix.seerr.package` to a 3.5.0+ build.";
+            message = "nixflix.seerr requires Seerr 3.5.0 or newer, but the Seerr package in use is ${cfg.package.version}. `nixflix.seerr.package` defaults to `pkgs.seerr` from your own nixpkgs rather than the nixpkgs Nixflix pins. Update your nixpkgs, or set `nixflix.seerr.package` to a 3.5.0+ build.";
           }
           {
             assertion = cfg.jellyfin.adminUsername != null && cfg.jellyfin.adminPassword != null;
@@ -175,6 +175,8 @@ in
 
           script = ''
             mkdir -p /run/seerr
+            rm -f /run/seerr/env
+            umask 077
             : > /run/seerr/env
             ${optionalString (cfg.apiKey != null) ''
               echo "API_KEY=${secrets.toShellValue cfg.apiKey}" >> /run/seerr/env

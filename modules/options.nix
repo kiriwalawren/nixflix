@@ -34,7 +34,7 @@ in
         "tailscale.service"
       ];
       description = ''
-        List of systemd services that nixflix services should wait for before starting.
+        List of systemd services that Nixflix services should wait for before starting.
         Useful for mounting encrypted drives, starting VPNs, or other prerequisites.
       '';
     };

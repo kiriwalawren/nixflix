@@ -9,7 +9,7 @@ reachable from the application, and the login page must be reachable from users'
 browsers.
 
 Supply the secret-file path from your own secret manager. For example, with
-sops-nix (not required by nixflix):
+sops-nix (not required by Nixflix):
 
 ```nix
 { config, ... }: {
@@ -49,4 +49,4 @@ login route. To recover from a broken configuration, stop the app, change
 
 OIDC is only exposed for Radarr and Sonarr. Other Arr applications retain
 their existing authentication options. The issuer/provider itself is not
-managed by nixflix.
+managed by Nixflix.

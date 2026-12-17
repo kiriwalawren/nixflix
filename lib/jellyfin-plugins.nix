@@ -100,7 +100,7 @@ let
 
               Can be found when running the following while the plugin is installed:
               ```bash
-              curl -s -H "Authorization: MediaBrowser Token=$(sudo cat /run/jellyfin/auth-token)" \
+              sudo curl -s --variable token@/run/jellyfin/auth-token --expand-header "Authorization: {{token:trim}}" \
                                    http://127.0.0.1:8096/Plugins | jq '.[].Name'
               ```
             '';
@@ -112,7 +112,7 @@ let
             default = enableDefault;
             description = ''
               Whether this plugin should be installed. When false, the plugin is
-              treated as absent: if it was previously installed by nixflix it will
+              treated as absent: if it was previously installed by Nixflix it will
               be uninstalled on the next nixos-rebuild. This is equivalent to
               removing the attribute entirely from nixflix.jellyfin.plugins.
             '';

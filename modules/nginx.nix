@@ -51,7 +51,7 @@ in
       default = null;
       example = "/run/agenix/intranet-cert";
       description = ''
-        Path to an existing (e.g. self-signed) SSL certificate used by all nixflix virtual hosts.
+        Path to an existing (e.g. self-signed) SSL certificate used by all Nixflix virtual hosts.
         Mutually exclusive with `nixflix.nginx.enableACME`. Requires `nixflix.nginx.sslCertificateKey`.
       '';
     };

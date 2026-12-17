@@ -24,6 +24,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Fix catalog Jellyfin plugins without an `overview` (File Transformation, JellyBridge, SponsorBlock) failing to evaluate
 - Fix packaged Jellyfin plugins being installed without their `meta.json`, which left Jellyfin's auto-update enabled for them
 - Fix the AniDB plugin being configured but never installed when `sonarr-anime` or `radarr-anime` is enabled
+- Fix secrets being visible to other local users in the process list during setup
 
 ## [6.1.0] - 2026-12-07
 
@@ -73,7 +74,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Breaking
 
-- `nixflix.notif.<connector>.enable` is removed, and notif service blocks are opt-in: a connector is only configured on a service (`sonarr`, `sonarr-anime`, `radarr`, `lidarr` or `seerr`) once that block sets `enable = true` (e.g. `nixflix.notif.ntfy.sonarr.enable = true`), so services nixflix adds later stay off until you turn them on. Setting the connector-level `enable` is an evaluation error that points to the service blocks. An `ntfy` connector that relied on its default services now does nothing until you enable its blocks. `jellyfin` and `subsonic` blocks still default to on when Jellyfin or Navidrome is enabled. ([#415](https://github.com/kiriwalawren/nixflix/pull/415))
+- `nixflix.notif.<connector>.enable` is removed, and notif service blocks are opt-in: a connector is only configured on a service (`sonarr`, `sonarr-anime`, `radarr`, `lidarr` or `seerr`) once that block sets `enable = true` (e.g. `nixflix.notif.ntfy.sonarr.enable = true`), so services Nixflix adds later stay off until you turn them on. Setting the connector-level `enable` is an evaluation error that points to the service blocks. An `ntfy` connector that relied on its default services now does nothing until you enable its blocks. `jellyfin` and `subsonic` blocks still default to on when Jellyfin or Navidrome is enabled. ([#415](https://github.com/kiriwalawren/nixflix/pull/415))
 - `nixflix.notif.ntfy.tags` (ntfy tags and emojis) is renamed to `nixflix.notif.ntfy.ntfyTags`. `tags` on every notif connector now sets Starr tags instead, so an unchanged `ntfy.tags = [ "warning" ]` creates a Starr tag named `warning` and restricts the connection to it ([#415](https://github.com/kiriwalawren/nixflix/pull/415))
 - Starr tags on notif connectors, including `nixflix.notif.extraNotifications`, are now given as tag labels rather than tag IDs ([#415](https://github.com/kiriwalawren/nixflix/pull/415))
 - `nixflix.notif.ntfy.username` is renamed to `nixflix.notif.ntfy.userName`, the name of the Starr field. The old option was never applied, and setting it is now an evaluation error that points to `userName` ([#415](https://github.com/kiriwalawren/nixflix/pull/415))
@@ -87,7 +88,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - `nixflix.vpn.allowedEgress` to let VPN-confined services reach addresses outside the tunnel, such as an external PostgreSQL server
 - Lidarr metadata provider service that configures audio tag writing (`writeAudioTags`, `scrubAudioTags`, `embedCoverArt`) and the metadata source via `nixflix.lidarr.config.metadataProvider` ([#335](https://github.com/kiriwalawren/nixflix/issues/335))
-- `nixflix.nginx.sslCertificate`/`sslCertificateKey` and `nixflix.caddy.tls.certFile`/`keyFile` path options for using an existing (e.g. self-signed) certificate on all nixflix virtual hosts ([#332](https://github.com/kiriwalawren/nixflix/issues/332))
+- `nixflix.nginx.sslCertificate`/`sslCertificateKey` and `nixflix.caddy.tls.certFile`/`keyFile` path options for using an existing (e.g. self-signed) certificate on all Nixflix virtual hosts ([#332](https://github.com/kiriwalawren/nixflix/issues/332))
 - Notif connectors for every Starr notification type except Trakt: `apprise`, `customScript`, `discord`, `email`, `gotify`, `join`, `kodi`, `mailgun`, `notifiarr`, `plex`, `prowl`, `pushbullet`, `pushcut`, `pushover`, `pushsafer`, `sendgrid`, `signal`, `simplepush`, `slack`, `synologyIndexer`, `telegram`, `twitter` and `webhook` (including typed `webhook.headers`, whose values can be `_secret` files; Apprise's own tags field is `apprise.appriseTags`) ([#415](https://github.com/kiriwalawren/nixflix/pull/415))
 - Notif connector options are strongly typed per Starr service. Triggers are booleans set in a `sonarr`/`sonarr-anime`/`radarr`/`lidarr` block (e.g. `nixflix.notif.gotify.sonarr.onGrab`). Fields every service supports are set on the connector itself, and the ones only some services support are set in the service block (e.g. `nixflix.notif.gotify.sonarr.includeSeriesPoster`). Each service block can also override any connector-level field for that service only (e.g. `nixflix.notif.discord.sonarr-anime.webHookUrl`) and is turned on for that service with `enable = true`, and Discord posts as each service's name (Sonarr, Sonarr Anime, Radarr, Lidarr) by default. Triggers default to what the Starr UI pre-selects when adding a connection ([#415](https://github.com/kiriwalawren/nixflix/pull/415))
 - Seerr notifications through Notif: `discord`, `email`, `gotify`, `ntfy`, `pushbullet`, `pushover`, `slack`, `telegram` and `webhook` gain a `seerr` block (e.g. `nixflix.notif.discord.seerr`, turned on with `seerr.enable = true`) that reuses the connector's option names, plus Seerr-only options and one boolean per Seerr notification type (all on by default), and a new Seerr-only `webpush` connector. Missing fields that Seerr requires are evaluation errors, and Seerr agents that no enabled connector targets are disabled ([#417](https://github.com/kiriwalawren/nixflix/issues/417))
@@ -101,7 +102,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
-- With `nixflix.theme.enable` and `nixflix.caddy.enable`, the Caddy version is now pinned by nixflix (currently 2.11.9) rather than following your nixpkgs. Without theming, `pkgs.caddy` is still used
+- With `nixflix.theme.enable` and `nixflix.caddy.enable`, the Caddy version is now pinned by Nixflix (currently 2.11.9) rather than following your nixpkgs. Without theming, `pkgs.caddy` is still used
 
 ## [4.0.1] - 2026-11-5
 
@@ -127,7 +128,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `nixflix.jellyfin.liveTv` to declare Live TV M3U tuners (IPTV playlists) and XMLTV guides ([#391](https://github.com/kiriwalawren/nixflix/issues/391))
 - `nixflix.usenetClients.sabnzbd.settings.rss` to declare SABnzbd RSS feeds and their filters. Feed URLs can be `_secret` files. ([#389](https://github.com/kiriwalawren/nixflix/pull/389))
 - Added Navidrome plugin support ([#372](https://github.com/kiriwalawren/nixflix/pull/372))
-- `nixflix.seerr` now asserts that the Seerr package in use is 3.5.0 or newer, failing evaluation with an actionable message instead of a bare `seerr-setup.service` `status=22` during activation. `nixflix.seerr.package` defaults to `pkgs.seerr` from your own nixpkgs rather than the nixpkgs nixflix pins, so this applies whether or not you set the option — update your nixpkgs, or set `nixflix.seerr.package` to a 3.5.0+ build. Seerr library calls also report their HTTP status on failure rather than exiting on a bare `curl -f` code
+- `nixflix.seerr` now asserts that the Seerr package in use is 3.5.0 or newer, failing evaluation with an actionable message instead of a bare `seerr-setup.service` `status=22` during activation. `nixflix.seerr.package` defaults to `pkgs.seerr` from your own nixpkgs rather than the nixpkgs Nixflix pins, so this applies whether or not you set the option — update your nixpkgs, or set `nixflix.seerr.package` to a 3.5.0+ build. Seerr library calls also report their HTTP status on failure rather than exiting on a bare `curl -f` code
 - `nixflix.<sonarr|sonarr-anime|radarr|lidarr>.config.metadata` to configure metadata consumers (Settings → Metadata), e.g. Plex series match files and episode mappings ([#373](https://github.com/kiriwalawren/nixflix/pull/373))
 
 ### Deprecated

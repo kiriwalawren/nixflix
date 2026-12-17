@@ -5,6 +5,7 @@
 }:
 let
   secrets = import ../../lib/secrets { inherit lib; };
+  mkSecureCurl = import ../../lib/mk-secure-curl.nix { inherit lib pkgs; };
   getFirstAdmin = import ../../lib/getFirstAdmin.nix { inherit lib; };
 
   firstAdminUser =
@@ -36,15 +37,15 @@ in
         -D "$HEADERS_FILE"
         -X "$method"
         -H "Content-Type: application/json"
-        -H "x-nd-authorization: Bearer $TOKEN"
         -w "\n%{http_code}"
       )
       if [ -n "$data" ]; then
-        curl_args+=(-d "$data")
+        curl_args+=(-d @-)
       fi
 
       local response
-      response=$(${pkgs.curl}/bin/curl "''${curl_args[@]}" "$BASE_URL$path")
+      response=$(printf '%s' "$data" | ${pkgs.curl}/bin/curl "''${curl_args[@]}" \
+        -H @<(printf 'x-nd-authorization: Bearer %s\n' "$TOKEN") "$BASE_URL$path")
       ND_HTTP_CODE=$(echo "$response" | tail -n1)
       ND_BODY=$(echo "$response" | sed '$d')
 
@@ -62,11 +63,15 @@ in
         --arg username ${lib.escapeShellArg firstAdminUser.userName} \
         '{username: $username, password: ${jqLoginSecrets.refs.password}}')
 
-      LOGIN_RESPONSE=$(${pkgs.curl}/bin/curl -s -X POST \
-        -H "Content-Type: application/json" \
-        -d "$LOGIN_PAYLOAD" \
-        -w "\n%{http_code}" \
-        "$BASE_URL/auth/login")
+      LOGIN_RESPONSE=$(printf '%s' "$LOGIN_PAYLOAD" | ${
+        mkSecureCurl null {
+          url = "$BASE_URL/auth/login";
+          method = "POST";
+          headers."Content-Type" = "application/json";
+          data = "@-";
+          extraArgs = ''-w "\n%{http_code}"'';
+        }
+      })
 
       LOGIN_HTTP_CODE=$(echo "$LOGIN_RESPONSE" | tail -n1)
       LOGIN_BODY=$(echo "$LOGIN_RESPONSE" | sed '$d')

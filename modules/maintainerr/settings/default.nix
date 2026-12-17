@@ -12,37 +12,44 @@ let
   maintainerrUrl = "http://${cfg.connectionAddress}:${toString cfg.port}";
   jobsJson = builtins.toJSON cfg.settings.jobs;
 
+  # Sends the JSON on stdin
+  postJson =
+    method: path:
+    ''${pkgs.curl}/bin/curl -s -X ${method} -H "Content-Type: application/json" --data-binary @- "${maintainerrUrl}${path}"'';
+
+  jellyfinJq = secrets.mkJqSecretArgs {
+    url = cfg.settings.jellyfin.jellyfin_url;
+    apiKey = cfg.settings.jellyfin.jellyfin_api_key;
+  };
+  seerrJq = secrets.mkJqSecretArgs {
+    inherit (cfg.settings.seerr) url;
+    apiKey = cfg.settings.seerr.api_key;
+  };
+
   mkArrServerScript =
     type: server:
     let
-      apiKeyVal = secrets.toShellValue server.apiKey;
+      jqSecrets = secrets.mkJqSecretArgs { inherit (server) apiKey; };
+      payload = ''
+        ${pkgs.jq}/bin/jq -n \
+          '{url: $url, serverName: $serverName, apiKey: ${jqSecrets.refs.apiKey}}' \
+          ${jqSecrets.flagsString} \
+          --arg url "${server.url}" \
+          --arg serverName "${server.serverName}"'';
     in
     ''
       echo "  Configuring ${server.serverName}..."
-      ARR_API_KEY=${apiKeyVal}
       EXISTING_ID=$(echo "$ARR_CURRENT" \
         | ${pkgs.jq}/bin/jq -r --arg name "${server.serverName}" \
             '[ .[] | select(.serverName == $name) | .id ] | .[0] // empty')
       if [ -n "$EXISTING_ID" ]; then
-        ${pkgs.curl}/bin/curl -s -X PUT \
-          -H "Content-Type: application/json" \
-          --data-binary "$(${pkgs.jq}/bin/jq -n \
-            --arg url "${server.url}" \
-            --arg serverName "${server.serverName}" \
-            --arg apiKey "$ARR_API_KEY" \
-            --argjson id "$EXISTING_ID" \
-            '{url: $url, serverName: $serverName, apiKey: $apiKey, id: $id}')" \
-          "${maintainerrUrl}/api/settings/${type}/$EXISTING_ID" \
+        ${payload} \
+          | ${pkgs.jq}/bin/jq --argjson id "$EXISTING_ID" '. + {id: $id}' \
+          | ${postJson "PUT" "/api/settings/${type}/$EXISTING_ID"} \
           | ${pkgs.jq}/bin/jq -e '.status == "OK"' > /dev/null
       else
-        ${pkgs.curl}/bin/curl -s -X POST \
-          -H "Content-Type: application/json" \
-          --data-binary "$(${pkgs.jq}/bin/jq -n \
-            --arg url "${server.url}" \
-            --arg serverName "${server.serverName}" \
-            --arg apiKey "$ARR_API_KEY" \
-            '{url: $url, serverName: $serverName, apiKey: $apiKey}')" \
-          "${maintainerrUrl}/api/settings/${type}" \
+        ${payload} \
+          | ${postJson "POST" "/api/settings/${type}"} \
           | ${pkgs.jq}/bin/jq -e '.status == "OK"' > /dev/null
       fi
     '';
@@ -132,53 +139,31 @@ in
                 | ${pkgs.jq}/bin/jq -e '.status == "OK"' > /dev/null
             fi
 
-            JELLYFIN_URL=${secrets.toShellValue cfg.settings.jellyfin.jellyfin_url}
-            JELLYFIN_API_KEY=${secrets.toShellValue cfg.settings.jellyfin.jellyfin_api_key}
-
             echo "Testing Jellyfin connection..."
-            JELLYFIN_USER_ID=$(${pkgs.curl}/bin/curl -s -X POST \
-              -H "Content-Type: application/json" \
-              --data-binary "$(${pkgs.jq}/bin/jq -n \
-                --arg url "$JELLYFIN_URL" \
-                --arg apiKey "$JELLYFIN_API_KEY" \
-                '{jellyfin_url: $url, jellyfin_api_key: $apiKey}')" \
-              "${maintainerrUrl}/api/settings/jellyfin/test" \
+            JELLYFIN_USER_ID=$(${pkgs.jq}/bin/jq -n ${jellyfinJq.flagsString} \
+                '{jellyfin_url: ${jellyfinJq.refs.url}, jellyfin_api_key: ${jellyfinJq.refs.apiKey}}' \
+              | ${postJson "POST" "/api/settings/jellyfin/test"} \
               | ${pkgs.jq}/bin/jq -e -r '.users[0].id')
 
             echo "Applying Jellyfin settings..."
-            ${pkgs.curl}/bin/curl -s -X POST \
-              -H "Content-Type: application/json" \
-              --data-binary "$(${pkgs.jq}/bin/jq -n \
-                --arg url "$JELLYFIN_URL" \
-                --arg apiKey "$JELLYFIN_API_KEY" \
+            ${pkgs.jq}/bin/jq -n ${jellyfinJq.flagsString} \
                 --arg userId "$JELLYFIN_USER_ID" \
-                '{jellyfin_url: $url, jellyfin_api_key: $apiKey, jellyfin_user_id: $userId}')" \
-              "${maintainerrUrl}/api/settings/jellyfin" \
+                '{jellyfin_url: ${jellyfinJq.refs.url}, jellyfin_api_key: ${jellyfinJq.refs.apiKey}, jellyfin_user_id: $userId}' \
+              | ${postJson "POST" "/api/settings/jellyfin"} \
               | ${pkgs.jq}/bin/jq -e '.status == "OK"' > /dev/null
 
           ''
           + optionalString config.nixflix.seerr.enable ''
-            SEERR_URL=${secrets.toShellValue cfg.settings.seerr.url}
-            SEERR_API_KEY=${secrets.toShellValue cfg.settings.seerr.api_key}
-
             echo "Testing Seerr connection..."
-            ${pkgs.curl}/bin/curl -s -X POST \
-              -H "Content-Type: application/json" \
-              --data-binary "$(${pkgs.jq}/bin/jq -n \
-                --arg url "$SEERR_URL" \
-                --arg apiKey "$SEERR_API_KEY" \
-                '{url: $url, api_key: $apiKey}')" \
-              "${maintainerrUrl}/api/settings/test/seerr" \
+            ${pkgs.jq}/bin/jq -n ${seerrJq.flagsString} \
+                '{url: ${seerrJq.refs.url}, api_key: ${seerrJq.refs.apiKey}}' \
+              | ${postJson "POST" "/api/settings/test/seerr"} \
               | ${pkgs.jq}/bin/jq -e '.status == "OK"' > /dev/null
 
             echo "Applying Seerr settings..."
-            ${pkgs.curl}/bin/curl -s -X POST \
-              -H "Content-Type: application/json" \
-              --data-binary "$(${pkgs.jq}/bin/jq -n \
-                --arg url "$SEERR_URL" \
-                --arg apiKey "$SEERR_API_KEY" \
-                '{url: $url, api_key: $apiKey}')" \
-              "${maintainerrUrl}/api/settings/seerr" \
+            ${pkgs.jq}/bin/jq -n ${seerrJq.flagsString} \
+                '{url: ${seerrJq.refs.url}, api_key: ${seerrJq.refs.apiKey}}' \
+              | ${postJson "POST" "/api/settings/seerr"} \
               | ${pkgs.jq}/bin/jq -e '.status == "OK"' > /dev/null
 
           ''

@@ -20,12 +20,12 @@ in
   config = mkIf (nixflix.enable && cfg.enable) {
     systemd.targets = {
       seerr-api-ready = {
-        description = "Seerr's API is ready and nixflix is done restarting Seerr";
+        description = "Seerr's API is ready and Nixflix is done restarting Seerr";
         wantedBy = [ "multi-user.target" ];
       };
 
       seerr-ready = {
-        description = "Seerr is fully configured by nixflix";
+        description = "Seerr is fully configured by Nixflix";
         after = [ "seerr-api-ready.target" ];
         requires = [ "seerr-api-ready.target" ];
         wantedBy = [ "multi-user.target" ];

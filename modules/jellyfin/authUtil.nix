@@ -18,7 +18,8 @@ in
     set -eu
 
     API_KEY=${secrets.toShellValue cfg.apiKey}
-    printf 'MediaBrowser Client="nixflix", Device="NixOS", DeviceId="nixflix-auth", Version="1.0.0", Token="%s"' "$API_KEY" > "${tokenFile}"
-    chmod 600 "${tokenFile}"
+    TOKEN_TMP=$(mktemp "${tokenFile}.XXXXXX")
+    printf 'MediaBrowser Client="nixflix", Device="NixOS", DeviceId="nixflix-auth", Version="1.0.0", Token="%s"' "$API_KEY" > "$TOKEN_TMP"
+    mv "$TOKEN_TMP" "${tokenFile}"
   '';
 }
