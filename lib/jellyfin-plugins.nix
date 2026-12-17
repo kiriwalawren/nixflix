@@ -112,7 +112,7 @@ let
             default = enableDefault;
             description = ''
               Whether this plugin should be installed. When false, the plugin is
-              treated as absent: if it was previously installed by nixflix it will
+              treated as absent: if it was previously installed by Nixflix it will
               be uninstalled on the next nixos-rebuild. This is equivalent to
               removing the attribute entirely from nixflix.jellyfin.plugins.
             '';

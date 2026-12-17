@@ -2,7 +2,7 @@
 {
   options.nixflix.globals = mkOption {
     type = types.attrs;
-    description = "Global values to be used by nixflix services";
+    description = "Global values to be used by Nixflix services";
     default = { };
   };
 

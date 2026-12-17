@@ -62,7 +62,7 @@ in
             For more notification types, or if you have more than one instance of a specific type.
             Each entry follows the same schema as the typed connectors, but is not type checked:
 
-            - `name` (required): name of the connection in Starr. It must be unique, because it is how nixflix
+            - `name` (required): name of the connection in Starr. It must be unique, because it is how Nixflix
               finds the connection to update, and connections whose name is not configured are deleted.
             - `implementationName` (required): the Starr notification type, for example `Discord`.
             - `sonarr`, `sonarr-anime`, `radarr`, `radarr-anime` and `lidarr`: one block per Starr service. An entry is only
@@ -129,7 +129,7 @@ in
 
       Each service block has an `enable` option, and there is no connector-level `enable`: a connector is used
       only by the services whose block is enabled (for example `nixflix.notif.discord.radarr.enable = true`).
-      Service blocks are opt-in and default to `false`, so services added to nixflix later stay off until you turn
+      Service blocks are opt-in and default to `false`, so services added to Nixflix later stay off until you turn
       them on. The exceptions are `jellyfin` and `subsonic`, whose blocks default to whether Jellyfin or Navidrome
       is enabled so their libraries keep refreshing automatically (`jellyfin.lidarr` only when Lidarr is enabled and a
       Jellyfin `Music` library exists).

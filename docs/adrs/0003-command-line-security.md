@@ -28,7 +28,7 @@ PAYLOAD=$(jq -n --rawfile password /run/secrets/password '{password: ($password 
 printf '%s' "$PAYLOAD" | curl -d @- "$URL"
 ```
 
-In nixflix, use the helpers instead of writing this by hand:
+In Nixflix, use the helpers instead of writing this by hand:
 
 | Need | Use |
 |---|---|
@@ -57,7 +57,7 @@ Plain-string secrets are not covered. They are in the store, where every user ca
 Better:
 
 - Reviewers have one rule to check.
-- `tests/vm-tests/command-line-security.nix` records every command that runs while nixflix configures itself, and fails if one of them contains a secret.
+- `tests/vm-tests/command-line-security.nix` records every command that runs while Nixflix configures itself, and fails if one of them contains a secret.
 
 Worse:
 

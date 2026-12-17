@@ -137,7 +137,7 @@ in
         for agent in ${concatStringsSep " " untargetedAgents}; do
           CURRENT=$(get_agent "$agent")
           if [ "$(echo "$CURRENT" | ${jq} -r '.enabled')" = "true" ]; then
-            echo "Disabling Seerr $agent notifications, which nixflix does not manage..."
+            echo "Disabling Seerr $agent notifications, which Nixflix does not manage..."
             post_agent "$agent" "$(echo "$CURRENT" | ${jq} -c '.enabled = false')"
           fi
         done

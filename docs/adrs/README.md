@@ -1,6 +1,6 @@
 # Architecture Decision Records
 
-An architecture decision record (ADR) explains one decision about how nixflix is built: why it was needed, what we chose, and what we turned down. ADRs are for contributors and are not part of the published documentation.
+An architecture decision record (ADR) explains one decision about how Nixflix is built: why it was needed, what we chose, and what we turned down. ADRs are for contributors and are not part of the published documentation.
 
 ## When to write one
 

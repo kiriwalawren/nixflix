@@ -243,7 +243,7 @@ def get_service_title(service: str) -> str:
 def get_page_title(service: str, page_key: str) -> tuple[str, str]:
     # Service descriptions for index pages
     service_descriptions = {
-        "core": "Top-level nixflix configuration options that apply to the entire system.",
+        "core": "Top-level Nixflix configuration options that apply to the entire system.",
         "sonarr": "[Sonarr](https://github.com/Sonarr/Sonarr) is a PVR for Usenet and BitTorrent users for TV shows.",
         "sonarr-anime": "[Sonarr](https://github.com/Sonarr/Sonarr) is a PVR for Usenet and BitTorrent users for anime TV shows.",
         "radarr": "[Radarr](https://github.com/Radarr/Radarr) is a PVR for Usenet and BitTorrent users for movies.",

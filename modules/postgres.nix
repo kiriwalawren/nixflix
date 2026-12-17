@@ -21,10 +21,10 @@ in
       example = "192.168.1.10";
       description = ''
         Hostname or IP address of an existing PostgreSQL server to use instead
-        of a local one. When `null`, nixflix enables and manages a local
+        of a local one. When `null`, Nixflix enables and manages a local
         `services.postgresql` and connects over its Unix socket.
 
-        When set, nixflix does not start PostgreSQL, and every enabled service
+        When set, Nixflix does not start PostgreSQL, and every enabled service
         that uses PostgreSQL must have its `postgres.password` set:
 
         ```nix
@@ -41,7 +41,7 @@ in
 
         !!! warning "Create the roles and databases first"
 
-            nixflix cannot create roles or databases on a server it doesn't
+            Nixflix cannot create roles or databases on a server it doesn't
             manage, and the *arr applications
             [won't create their databases either](https://wiki.servarr.com/sonarr/postgres-setup#creation-of-database).
 

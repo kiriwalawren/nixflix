@@ -21,7 +21,7 @@ in
 
   options.nixflix.navidrome.plugins = lib.mkOption {
     description = ''
-      Navidrome plugins to manage declaratively. Each key is a plugin's nixflix-facing
+      Navidrome plugins to manage declaratively. Each key is a plugin's Nixflix-facing
       name (usually, but not required to be, the same as its `pkgs.pkgsCross.wasi32.navidromePlugins`
       attribute name, e.g. "apple-music", "audiomuseai"). A default package and
       strongly-typed `config` sub-options are provided for some popular plugins.

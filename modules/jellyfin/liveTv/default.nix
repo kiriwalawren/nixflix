@@ -241,7 +241,7 @@ in
             changed=1
             echo "tuner $id: removed (no longer declared)"
           else
-            echo "tuner $id: not managed by nixflix, left alone"
+            echo "tuner $id: not managed by Nixflix, left alone"
           fi
         done
         for row in $(jq -r '.ListingProviders[] | [.Id, .Type, (.Path // "")] | @base64' <<<"$cfg"); do
@@ -254,7 +254,7 @@ in
             changed=1
             echo "guide $id: removed (no longer declared)"
           else
-            echo "guide $id ($type): not managed by nixflix, left alone"
+            echo "guide $id ($type): not managed by Nixflix, left alone"
           fi
         done
 

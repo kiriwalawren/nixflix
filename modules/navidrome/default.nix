@@ -141,7 +141,7 @@ in
             Navidrome libraries in addition to `settings.MusicFolder`, which is always library 1.
             Keyed by library name. When a library is first created, every existing non-admin
             user is given access to it; admins always have access to every library.
-            Libraries nixflix created are deleted from Navidrome when removed from this option
+            Libraries Nixflix created are deleted from Navidrome when removed from this option
             (the music files are left alone).
 
             By default, every Lidarr root folder and `nixflix.aurral.libraryDir` that isn't

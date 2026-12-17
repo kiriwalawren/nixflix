@@ -10,7 +10,7 @@ In use since [#56](https://github.com/kiriwalawren/nixflix/pull/56). This record
 
 Nixflix needs many secrets: API keys, passwords, and addresses that contain a key. Nix copies option values into its store, and [every user on the system can read the store](https://nix.dev/manual/nix/latest/store/secrets). A secret written directly in the configuration is therefore not secret on that machine.
 
-The usual answer is to keep the secret in a file outside the store and only put its path in the configuration. Users create those files in different ways, such as sops-nix, agenix, or by hand. Some only want to try nixflix out and do not need this protection yet.
+The usual answer is to keep the secret in a file outside the store and only put its path in the configuration. Users create those files in different ways, such as sops-nix, agenix, or by hand. Some only want to try Nixflix out and do not need this protection yet.
 
 ## Decision
 
@@ -32,7 +32,7 @@ apiKey._secret = "/run/secrets/sonarr-api-key";
 ## Considered Options
 
 - Accept only plain strings. Every secret would be readable by every user.
-- Add a second option for the file, such as `apiKeyFile`. Each secret needs two options and a check that only one is set. It also does not work for free-form settings, where nixflix does not know the option names.
+- Add a second option for the file, such as `apiKeyFile`. Each secret needs two options and a check that only one is set. It also does not work for free-form settings, where Nixflix does not know the option names.
 - Accept only files. This is the safest, but makes a first try harder and gets in the way of tests.
 - Build on one secret manager. Users of any other one would be left out.
 

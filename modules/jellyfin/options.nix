@@ -19,7 +19,7 @@ in
 
     apiKey = secrets.mkSecretOption {
       description = ''
-        API key to inject into Jellyfin's database. Used by nixflix management services to authenticate to Jellyfin.
+        API key to inject into Jellyfin's database. Used by Nixflix management services to authenticate to Jellyfin.
 
         Can be created with the following:
 
