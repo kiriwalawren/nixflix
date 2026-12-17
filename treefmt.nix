@@ -1,16 +1,10 @@
 _: {
   projectRootFile = "flake.nix";
   settings.excludes = [
-    "docs/examples/*.md"
+    "docs/**/*.md"
     "**/index.md"
   ];
-  programs.mdformat = {
-    enable = true;
-    plugins = ps: [ ps.mdformat-gfm ];
-    settings.wrap = 100;
-    # Its text is copied to GitHub releases, which show every line break
-    excludes = [ "CHANGELOG.md" ];
-  };
+  programs.mdformat.enable = true;
   programs.black.enable = true;
   programs.nixfmt = {
     enable = true;

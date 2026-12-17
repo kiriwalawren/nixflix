@@ -11,12 +11,9 @@
   <a href="https://builtwithnix.org"><img src="https://builtwithnix.org/badge.svg"/></a>
 </h1>
 
-Nixflix is a declarative media server configuration manager for NixOS. The aim of the project is to
-automate all of the connective tissue required to get Starr and Jellyfin services
-([Sonarr](https://github.com/Sonarr/Sonarr), [Radarr](https://github.com/Radarr/Radarr),
-[Lidarr](https://github.com/Lidarr/Lidarr), [Prowlarr](https://github.com/Prowlarr/Prowlarr),
-[Jellyfin](https://github.com/jellyfin/jellyfin), [Seerr](https://github.com/seerr-team/seerr))
-working together. I want users to be able to configure this module and it just works.
+Nixflix is a declarative media server configuration manager for NixOS. The aim of the project is to automate
+all of the connective tissue required to get Starr and Jellyfin services ([Sonarr](https://github.com/Sonarr/Sonarr), [Radarr](https://github.com/Radarr/Radarr), [Lidarr](https://github.com/Lidarr/Lidarr), [Prowlarr](https://github.com/Prowlarr/Prowlarr), [Jellyfin](https://github.com/jellyfin/jellyfin), [Seerr](https://github.com/seerr-team/seerr)) working
+together. I want users to be able to configure this module and it just works.
 
 ## Why Nixflix?
 
@@ -43,16 +40,13 @@ Nixflix is:
 
 - **Media Server Stack**: Pre-configured modules for Sonarr, Radarr, Lidarr, and Prowlarr
 - **Media Discovery and Requests**: Requests for TV/Movies using Seerr and for Music using Aurral
-- **Declarative API Configuration**: Configure services declaratively via NixOS options,
-  automatically applied through their REST APIs
+- **Declarative API Configuration**: Configure services declaratively via NixOS options, automatically applied through their REST APIs
 - **PostgreSQL Integration**: Optional PostgreSQL backend for all Arr services
 - **WireGuard VPN Integration**: Built-in support for Wireguard VPN with kill switch and custom DNS
 - **Flexible Directory Management**: Configurable media and state directories with automatic setup
 - **Service Dependencies**: Configure custom systemd service dependencies
-- **Reverse Proxy Support**: Configurable nginx or Caddy integration for all services, with
-  per-service opt-out
-- **Unified Theming**: All supported services can be themed to look the same, powered by
-  [theme.park](https://docs.theme-park.dev/)
+- **Reverse Proxy Support**: Configurable nginx or Caddy integration for all services, with per-service opt-out
+- **Unified Theming**: All supported services can be themed to look the same, powered by [theme.park](https://docs.theme-park.dev/)
 - [**TRaSH Guides**](https://trash-guides.info): Default configuration follows TRaSH guidelines
 
 ## Documentation
@@ -83,8 +77,7 @@ All Arr services (Sonarr, Radarr, Lidarr, Prowlarr) support:
 
 - Media request management
 - Automatic integration with Starr services
-- Automatic integration with Jellyfin libraries (the Pinchflat "YouTube" library is left out, see
-  `nixflix.seerr.jellyfin.excludeLibraries`)
+- Automatic integration with Jellyfin libraries (the Pinchflat "YouTube" library is left out, see `nixflix.seerr.jellyfin.excludeLibraries`)
 
 ### Navidrome
 
