@@ -7,6 +7,11 @@
 }:
 with lib;
 let
+  network = import ../../lib/network.nix {
+    inherit lib config;
+    app = serviceName;
+    name = capitalizedName;
+  };
   cfg = config.nixflix.${serviceName};
   supportsOidc = builtins.elem serviceName [
     "radarr"
@@ -26,23 +31,7 @@ in
   options.nixflix.${serviceName}.config.hostConfig = mkOption {
     type = types.submodule {
       options = {
-        bindAddress = mkOption {
-          type = types.str;
-          default =
-            if config.nixflix.vpn.enable && cfg.vpn.enable then
-              config.vpnNamespaces.${cfg.vpn.namespace}.namespaceAddress
-            else if cfg.openFirewall then
-              "0.0.0.0"
-            else
-              "127.0.0.1";
-          defaultText = literalExpression ''
-            if config.nixflix.vpn.enable && config.nixflix.${serviceName}.vpn.enable
-            then config.vpnNamespaces.$${config.nixflix.${serviceName}.vpn.namespace}.namespaceAddress
-            else if config.nixflix.${serviceName}.openFirewall then "0.0.0.0"
-            else "127.0.0.1"
-          '';
-          description = "Address to bind to";
-        };
+        bindAddress = network.mkBindAddressOption "Address to bind to";
 
         port = mkOption {
           type = types.port;
@@ -368,14 +357,14 @@ in
           serviceConfig = {
             Type = "oneshot";
             RemainAfterExit = true;
-            ExecStartPre = mkWaitForApiScript serviceName cfg.config;
-            ExecStartPost = mkWaitForApiScript serviceName cfg.config;
+            ExecStartPre = mkWaitForApiScript serviceName cfg;
+            ExecStartPost = mkWaitForApiScript serviceName cfg;
           };
 
           script = ''
             set -eu
 
-            BASE_URL="http://${hc.bindAddress}:${builtins.toString hc.port}${hc.urlBase}/api/${cfg.config.apiVersion}"
+            BASE_URL="http://${cfg.connectionAddress}:${builtins.toString hc.port}${hc.urlBase}/api/${cfg.config.apiVersion}"
 
             echo "Fetching current host configuration..."
             HOST_CONFIG=$(${

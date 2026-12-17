@@ -10,6 +10,11 @@ let
   secrets = import ../../lib/secrets { inherit lib; };
   inherit (config.nixflix) lidarr prowlarr slskd;
   sabnzbd = config.nixflix.usenetClients.sabnzbd;
+  network = import ../../lib/network.nix {
+    inherit lib config;
+    app = "aurral";
+    name = "Aurral";
+  };
   cfg = config.nixflix.aurral;
 
   hostname = "${cfg.subdomain}.${config.nixflix.reverseProxy.domain}";
@@ -98,25 +103,7 @@ in
           description = "Subdomain prefix for reverse proxy routing.";
         };
 
-        vpn = {
-          enable = mkOption {
-            type = types.bool;
-            default = false;
-            description = ''
-              Whether to route Aurral traffic through the VPN.
-
-              When `true`, Aurral is confined to the WireGuard network namespace
-              (requires `nixflix.vpn.enable = true`).
-            '';
-          };
-
-          namespace = mkOption {
-            type = types.str;
-            default = config.nixflix.vpn.namespace;
-            defaultText = literalExpression "config.nixflix.vpn.namespace";
-            description = "Name of the VPN network namespace to confine Aurral to when `vpn.enable = true`.";
-          };
-        };
+        vpn = network.mkVpnOptions { };
 
         reverseProxy = {
           expose = mkOption {
@@ -217,16 +204,7 @@ in
           };
         };
 
-        connectionAddress = mkOption {
-          type = types.str;
-          readOnly = true;
-          default =
-            if config.nixflix.vpn.enable && cfg.vpn.enable then
-              config.vpnNamespaces.${cfg.vpn.namespace}.namespaceAddress
-            else
-              "127.0.0.1";
-          description = "Address at which this service is reachable (derived).";
-        };
+        connectionAddress = network.mkConnectionAddressOption network.defaultBindAddress;
 
         publicUrl = mkOption {
           type = types.str;
@@ -349,5 +327,13 @@ in
         serviceConfig.EnvironmentFile = [ "/run/aurral/api-key.env" ];
       };
     }
+    (network.mkVpnConfinement {
+      unit = "aurral";
+      ports = [ cfg.port ];
+      reaches =
+        optional cfg.settings.prowlarr.enable "prowlarr"
+        ++ optional cfg.settings.sabnzbd.enable "usenetClients.sabnzbd"
+        ++ optional cfg.settings.slskd.enable "slskd";
+    })
   ]);
 }

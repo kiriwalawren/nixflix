@@ -124,13 +124,13 @@ lib.optionalAttrs (serviceName != "prowlarr") {
       serviceConfig = {
         Type = "oneshot";
         RemainAfterExit = true;
-        ExecStartPre = mkWaitForApiScript serviceName cfg.config;
+        ExecStartPre = mkWaitForApiScript serviceName cfg;
       };
 
       script = ''
         set -eu
 
-        BASE_URL="http://${cfg.config.hostConfig.bindAddress}:${builtins.toString cfg.config.hostConfig.port}${cfg.config.hostConfig.urlBase}/api/${cfg.config.apiVersion}"
+        BASE_URL="http://${cfg.connectionAddress}:${builtins.toString cfg.config.hostConfig.port}${cfg.config.hostConfig.urlBase}/api/${cfg.config.apiVersion}"
 
         echo "Fetching current metadata consumers..."
         METADATA=$(${

@@ -6,6 +6,11 @@
 }:
 let
   inherit (import ../../lib/mkVirtualHosts.nix { inherit lib config; }) mkVirtualHost;
+  network = import ../../lib/network.nix {
+    inherit lib config;
+    app = "navidrome";
+    name = "Navidrome";
+  };
   cfg = config.nixflix.navidrome;
 
   secrets = import ../../lib/secrets { inherit lib; };
@@ -161,23 +166,7 @@ in
                 description = "Port number to listen to.";
               };
 
-              Address = lib.mkOption {
-                type = lib.types.str;
-                default =
-                  if config.nixflix.vpn.enable && cfg.vpn.enable then
-                    config.vpnNamespaces.${cfg.vpn.namespace}.namespaceAddress
-                  else if cfg.openFirewall or false then
-                    "0.0.0.0"
-                  else
-                    "127.0.0.1";
-                defaultText = lib.literalExpression ''
-                  if config.nixflix.vpn.enable && config.nixflix.navidrome.vpn.enable
-                  then config.vpnNamespaces.$${config.nixflix.navidrome.vpn.namespace}.namespaceAddress
-                  else if config.nixflix.navidrome.openFirewall or false then "0.0.0.0"
-                  else "127.0.0.1"
-                '';
-                description = "Bind address for the WebUI";
-              };
+              Address = network.mkBindAddressOption "Bind address for the WebUI";
 
               MusicFolder = lib.mkOption {
                 type = lib.types.str;
@@ -243,39 +232,9 @@ in
           description = "Configuration for Navidrome, see [Navidrome configuration](https://www.navidrome.org/docs/usage/configuration-options/) for supported values.";
         };
 
-        connectionAddress = lib.mkOption {
-          type = lib.types.str;
-          readOnly = true;
-          default =
-            if config.nixflix.vpn.enable && cfg.vpn.enable then
-              config.vpnNamespaces.${cfg.vpn.namespace}.namespaceAddress
-            else if cfg.settings.Address == "*" || cfg.settings.Address == "0.0.0.0" then
-              "127.0.0.1"
-            else
-              cfg.settings.Address;
-          description = "Address at which this service is reachable (derived).";
-        };
+        connectionAddress = network.mkConnectionAddressOption cfg.settings.Address;
 
-        vpn = {
-          enable = lib.mkOption {
-            type = lib.types.bool;
-            default = false;
-            defaultText = lib.literalExpression "config.nixflix.vpn.enable";
-            description = ''
-              Whether to route Navidrome traffic through the VPN.
-
-              When `false`, Navidrome bypasses the VPN.
-              When `true`, Navidrome is confined to the WireGuard network namespace (requires nixflix.vpn.enable = true).
-            '';
-          };
-
-          namespace = lib.mkOption {
-            type = lib.types.str;
-            default = config.nixflix.vpn.namespace;
-            defaultText = lib.literalExpression "config.nixflix.vpn.namespace";
-            description = "Name of the VPN network namespace to confine Navidrome to when `vpn.enable = true`.";
-          };
-        };
+        vpn = network.mkVpnOptions { };
 
         subdomain = lib.mkOption {
           type = lib.types.str;
@@ -382,18 +341,9 @@ in
             };
         };
       }
-      (lib.mkIf (config.nixflix.vpn.enable && cfg.vpn.enable) {
-        systemd.services.navidrome.vpnConfinement = {
-          enable = true;
-          vpnNamespace = cfg.vpn.namespace;
-        };
-        vpnNamespaces.${cfg.vpn.namespace}.portMappings = [
-          {
-            from = cfg.settings.Port;
-            to = cfg.settings.Port;
-            protocol = "tcp";
-          }
-        ];
+      (network.mkVpnConfinement {
+        unit = "navidrome";
+        ports = [ cfg.settings.Port ];
       })
     ]
   );

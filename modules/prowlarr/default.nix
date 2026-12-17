@@ -2,6 +2,11 @@
 with lib;
 let
   inherit (config) nixflix;
+  network = import ../../lib/network.nix {
+    inherit lib config;
+    app = "prowlarr";
+    name = "Prowlarr";
+  };
 
   arrServices =
     optional nixflix.lidarr.enable "lidarr"
@@ -49,10 +54,7 @@ in
 
   config = mkMerge [
     (mkIf (config.nixflix.enable && nixflix.prowlarr.enable) {
-      assertions = map (serviceName: {
-        assertion = nixflix.prowlarr.vpn.enable -> nixflix.${serviceName}.vpn.enable;
-        message = "Prowlarr is VPN-confined but ${serviceName} is not. Services inside the VPN namespace cannot reach services outside it. Set `nixflix.${serviceName}.vpn.enable = true` or disable VPN for Prowlarr.";
-      }) arrServices;
+      assertions = network.mkReachAssertions arrServices;
     })
     {
       nixflix.prowlarr.config = {

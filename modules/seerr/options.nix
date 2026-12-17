@@ -7,6 +7,11 @@
 with lib;
 let
   secrets = import ../../lib/secrets { inherit lib; };
+  network = import ../../lib/network.nix {
+    inherit lib config;
+    app = "seerr";
+    name = "Seerr";
+  };
 in
 {
   options.nixflix.seerr = {
@@ -71,24 +76,7 @@ in
       description = "Port on which Seerr listens";
     };
 
-    bindAddress = mkOption {
-      type = types.str;
-      default =
-        if config.nixflix.vpn.enable && config.nixflix.seerr.vpn.enable then
-          config.vpnNamespaces.${config.nixflix.seerr.vpn.namespace}.namespaceAddress
-        else if config.nixflix.seerr.openFirewall then
-          "0.0.0.0"
-        else
-          "127.0.0.1";
-      defaultText = literalExpression ''
-        if config.nixflix.vpn.enable && config.nixflix.seerr.vpn.enable
-        then config.vpnNamespaces.$${config.nixflix.seerr.vpn.namespace}.namespaceAddress
-        else if config.nixflix.seerr.openFirewall then "0.0.0.0"
-        else "127.0.0.1"
-      '';
-      example = "0.0.0.0";
-      description = "Address Seerr listens on.";
-    };
+    bindAddress = network.mkBindAddressOption "Address Seerr listens on.";
 
     openFirewall = mkOption {
       type = types.bool;
@@ -110,47 +98,12 @@ in
       };
     };
 
-    vpn = {
-      enable = mkOption {
-        type = types.bool;
-        default = false;
-        defaultText = literalExpression "config.nixflix.vpn.enable";
-        description = ''
-          Whether to route Seerr traffic through the VPN.
+    vpn = network.mkVpnOptions { };
 
-          When `false`, Seerr bypasses the VPN.
-          When `true`, Seerr is confined to the WireGuard network namespace (requires nixflix.vpn.enable = true).
-        '';
-      };
-
-      namespace = mkOption {
-        type = types.str;
-        default = config.nixflix.vpn.namespace;
-        defaultText = literalExpression "config.nixflix.vpn.namespace";
-        description = "Name of the VPN network namespace to confine Seerr to when `vpn.enable = true`.";
-      };
-    };
-
-    connectionAddress = mkOption {
-      type = types.str;
-      readOnly = true;
-      default =
-        if config.nixflix.seerr.bindAddress == "0.0.0.0" then
-          "127.0.0.1"
-        else
-          config.nixflix.seerr.bindAddress;
-      description = "Address for connecting to this service.";
-    };
+    connectionAddress = network.mkConnectionAddressOption config.nixflix.seerr.bindAddress;
   };
 
   config = {
-    assertions = [
-      {
-        assertion = config.nixflix.seerr.vpn.enable -> config.nixflix.vpn.enable;
-        message = "Cannot enable VPN routing for Seerr (nixflix.seerr.vpn.enable = true) when VPN is not enabled. Please set nixflix.vpn.enable = true.";
-      }
-    ];
-
     warnings =
       lib.optional (config.nixflix.seerr.externalUrlScheme != null)
         "nixflix.seerr.externalUrlScheme is deprecated; it does not need to be set; It will be removed in a future version.";

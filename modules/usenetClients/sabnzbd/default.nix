@@ -7,10 +7,15 @@
 with lib;
 let
   inherit (import ../../../lib/mkVirtualHosts.nix { inherit lib config; }) mkVirtualHost;
+  network = import ../../../lib/network.nix {
+    inherit lib config;
+    app = "usenetClients.sabnzbd";
+    name = "SABnzbd";
+  };
   cfg = config.nixflix.usenetClients.sabnzbd;
   hostname = "${cfg.subdomain}.${config.nixflix.reverseProxy.domain}";
 
-  settingsType = import ./settingsType.nix { inherit lib config; };
+  settingsType = import ./settingsType.nix { inherit lib config network; };
   iniGenerator = import ./iniGenerator.nix { inherit lib; };
 
   stateDir = "/var/lib/sabnzbd";
@@ -46,7 +51,7 @@ in
     downloadsDir = mkOption {
       type = types.str;
       default = "${config.nixflix.downloadsDir}/usenet";
-      defaultText = literalExpression ''"$${config.nixflix.downloadsDir}/usenet"'';
+      defaultText = literalExpression ''"''${config.nixflix.downloadsDir}/usenet"'';
       description = "Base directory for SABnzbd downloads";
     };
 
@@ -84,37 +89,9 @@ in
       internal = true;
     };
 
-    vpn = {
-      enable = mkOption {
-        type = types.bool;
-        default = config.nixflix.vpn.enable;
-        defaultText = literalExpression "config.nixflix.vpn.enable";
-        description = ''
-          Whether to route SABnzbd traffic through the VPN.
+    vpn = network.mkVpnOptions { follows = "vpn"; };
 
-          When `false`, SABnzbd bypasses the VPN.
-          When `true`, SABnzbd is confined to the WireGuard network namespace (requires nixflix.vpn.enable = true).
-        '';
-      };
-
-      namespace = mkOption {
-        type = types.str;
-        default = config.nixflix.vpn.namespace;
-        defaultText = literalExpression "config.nixflix.vpn.namespace";
-        description = "Name of the VPN network namespace to confine SABnzbd to when `vpn.enable = true`.";
-      };
-    };
-
-    connectionAddress = mkOption {
-      type = types.str;
-      readOnly = true;
-      default =
-        if config.nixflix.vpn.enable && cfg.vpn.enable then
-          config.vpnNamespaces.${cfg.vpn.namespace}.namespaceAddress
-        else
-          "127.0.0.1";
-      description = "Address for connecting to this service.";
-    };
+    connectionAddress = network.mkConnectionAddressOption cfg.settings.misc.host;
   };
 
   config = mkIf (config.nixflix.enable && cfg.enable) (mkMerge [
@@ -128,10 +105,6 @@ in
     })
     {
       assertions = [
-        {
-          assertion = cfg.vpn.enable -> config.nixflix.vpn.enable;
-          message = "Cannot enable VPN routing for SABnzbd (nixflix.usenetClients.sabnzbd.vpn.enable = true) when VPN is not enabled. Please set nixflix.vpn.enable = true.";
-        }
         {
           assertion = cfg.settings.misc ? api_key && cfg.settings.misc.api_key ? _secret;
           message = "nixflix.usenetClients.sabnzbd.settings.misc.api_key must be set with { _secret = /path; } for *arr integration";
@@ -249,18 +222,9 @@ in
       networking.firewall = mkIf cfg.openFirewall { allowedTCPPorts = [ cfg.settings.misc.port ]; };
 
     }
-    (mkIf (config.nixflix.vpn.enable && cfg.vpn.enable) {
-      systemd.services.sabnzbd.vpnConfinement = {
-        enable = true;
-        vpnNamespace = cfg.vpn.namespace;
-      };
-      vpnNamespaces.${cfg.vpn.namespace}.portMappings = [
-        {
-          from = cfg.settings.misc.port;
-          to = cfg.settings.misc.port;
-          protocol = "tcp";
-        }
-      ];
+    (network.mkVpnConfinement {
+      unit = "sabnzbd";
+      ports = [ cfg.settings.misc.port ];
     })
   ]);
 }

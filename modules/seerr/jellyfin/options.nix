@@ -81,7 +81,7 @@ in
             "";
         defaultText = literalExpression ''
           if config.nixflix.reverseProxy.enable != ""
-          then "$${config.nixflix.reverseProxy.httpScheme}://$${config.nixflix.jellyfin.subdomain}.$${config.nixflix.reverseProxy.domain}"
+          then "''${config.nixflix.reverseProxy.httpScheme}://''${config.nixflix.jellyfin.subdomain}.''${config.nixflix.reverseProxy.domain}"
           else "";
         '';
       };
