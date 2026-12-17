@@ -333,6 +333,8 @@ in
 
         script = ''
           set -euo pipefail
+          rm -f /run/aurral/api-key.env
+          umask 077
           cat > /run/aurral/api-key.env <<EOF
           AURRAL_API_KEY=${secrets.toShellValue cfg.apiKey}
           EOF

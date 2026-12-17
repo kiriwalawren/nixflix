@@ -7,6 +7,7 @@
 with lib;
 let
   secrets = import ../../lib/secrets { inherit lib; };
+  mkSecureCurl = import ../../lib/mk-secure-curl.nix { inherit lib pkgs; };
   getFirstAdmin = import ../../lib/getFirstAdmin.nix { inherit lib; };
   inherit (config) nixflix;
   cfg = config.nixflix.jellyfin;
@@ -100,11 +101,15 @@ in
             --arg name "${firstAdminName}" \
             '{Name: $name, Password: ${jqUserSecrets.refs.password}}')
 
-          RESPONSE=$(${pkgs.curl}/bin/curl -s -X POST \
-            -H "Content-Type: application/json" \
-            -d "$USER_PAYLOAD" \
-            -w "\n%{http_code}" \
-            "$BASE_URL/Startup/User")
+          RESPONSE=$(printf '%s' "$USER_PAYLOAD" | ${
+            mkSecureCurl null {
+              url = "$BASE_URL/Startup/User";
+              method = "POST";
+              headers."Content-Type" = "application/json";
+              data = "@-";
+              extraArgs = ''-w "\n%{http_code}"'';
+            }
+          })
 
           HTTP_CODE=$(echo "$RESPONSE" | tail -n1)
           BODY=$(echo "$RESPONSE" | sed '$d')

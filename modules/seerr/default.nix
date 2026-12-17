@@ -175,6 +175,8 @@ in
 
           script = ''
             mkdir -p /run/seerr
+            rm -f /run/seerr/env
+            umask 077
             : > /run/seerr/env
             ${optionalString (cfg.apiKey != null) ''
               echo "API_KEY=${secrets.toShellValue cfg.apiKey}" >> /run/seerr/env

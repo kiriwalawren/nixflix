@@ -197,7 +197,7 @@ in
                 if [ "$CURL_EXIT" -ne 0 ]; then
                   echo "Error: Updating application ${applicationName} failed (curl exit code: $CURL_EXIT)"
                   echo "Request body (secrets redacted):"
-                  echo "$UPDATED_APPLICATION" | ${pkgs.jq}/bin/jq '(.fields[]? | select(.name == "apiKey") | .value) = "***"' 2>/dev/null || echo "$UPDATED_APPLICATION"
+                  echo "$UPDATED_APPLICATION" | ${pkgs.jq}/bin/jq '(.fields[]? | select(.name == "apiKey") | .value) = "***"'
                   echo "Response:"
                   cat "$RESPONSE_FILE"
                   rm -f "$RESPONSE_FILE"
@@ -236,7 +236,7 @@ in
                 if [ "$CURL_EXIT" -ne 0 ]; then
                   echo "Error: Creating application ${applicationName} failed (curl exit code: $CURL_EXIT)"
                   echo "Request body (secrets redacted):"
-                  echo "$NEW_APPLICATION" | ${pkgs.jq}/bin/jq '(.fields[]? | select(.name == "apiKey") | .value) = "***"' 2>/dev/null || echo "$NEW_APPLICATION"
+                  echo "$NEW_APPLICATION" | ${pkgs.jq}/bin/jq '(.fields[]? | select(.name == "apiKey") | .value) = "***"'
                   echo "Response:"
                   cat "$RESPONSE_FILE"
                   rm -f "$RESPONSE_FILE"

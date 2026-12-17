@@ -7,6 +7,7 @@
 with lib;
 let
   secrets = import ../../lib/secrets { inherit lib; };
+  mkSecureCurl = import ../../lib/mk-secure-curl.nix { inherit lib pkgs; };
   getFirstAdmin = import ../../lib/getFirstAdmin.nix { inherit lib; };
   inherit (config) nixflix;
   cfg = nixflix.navidrome;
@@ -59,11 +60,15 @@ in
           --arg username ${escapeShellArg firstAdminUser.userName} \
           '{username: $username, password: ${jqAdminSecrets.refs.password}}')
 
-        RESPONSE=$(${pkgs.curl}/bin/curl -s -X POST \
-          -H "Content-Type: application/json" \
-          -d "$ADMIN_PAYLOAD" \
-          -w "\n%{http_code}" \
-          "$BASE_URL/auth/createAdmin")
+        RESPONSE=$(printf '%s' "$ADMIN_PAYLOAD" | ${
+          mkSecureCurl null {
+            url = "$BASE_URL/auth/createAdmin";
+            method = "POST";
+            headers."Content-Type" = "application/json";
+            data = "@-";
+            extraArgs = ''-w "\n%{http_code}"'';
+          }
+        })
 
         HTTP_CODE=$(echo "$RESPONSE" | tail -n1)
         BODY=$(echo "$RESPONSE" | sed '$d')

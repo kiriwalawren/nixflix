@@ -100,7 +100,7 @@ let
 
               Can be found when running the following while the plugin is installed:
               ```bash
-              curl -s -H "Authorization: MediaBrowser Token=$(sudo cat /run/jellyfin/auth-token)" \
+              sudo curl -s --variable token@/run/jellyfin/auth-token --expand-header "Authorization: {{token:trim}}" \
                                    http://127.0.0.1:8096/Plugins | jq '.[].Name'
               ```
             '';

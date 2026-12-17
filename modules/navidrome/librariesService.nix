@@ -56,8 +56,8 @@ in
         subsonic() {
           ${pkgs.curl}/bin/curl -s -G \
             --data-urlencode ${escapeShellArg "u=${ndAuth.firstAdminUser.userName}"} \
-            --data-urlencode "t=$(echo "$LOGIN_BODY" | ${jq} -r '.subsonicToken')" \
-            --data-urlencode "s=$(echo "$LOGIN_BODY" | ${jq} -r '.subsonicSalt')" \
+            --data-urlencode t@<(echo "$LOGIN_BODY" | ${jq} -j '.subsonicToken') \
+            --data-urlencode s@<(echo "$LOGIN_BODY" | ${jq} -j '.subsonicSalt') \
             --data-urlencode "v=1.16.1" \
             --data-urlencode "c=nixflix" \
             --data-urlencode "f=json" \

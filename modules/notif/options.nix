@@ -81,13 +81,13 @@ in
             A list of implementation names can be acquired with:
 
             ```sh
-            curl -s -H "X-Api-Key: $(sudo cat </path/to/sonarr/api_key>)" "http://127.0.0.1:8989/api/v3/notification/schema" | jq '.[].implementationName'
+            sudo curl -s --variable key@</path/to/sonarr/api_key> --expand-header "X-Api-Key: {{key:trim}}" "http://127.0.0.1:8989/api/v3/notification/schema" | jq '.[].implementationName'
             ```
 
             You can run the following command to get the field names for a particular `implementationName`:
 
             ```sh
-            curl -s -H "X-Api-Key: $(sudo cat </path/to/sonarr/api_key>)" "http://127.0.0.1:8989/api/v3/notification/schema" | jq '.[] | select(.implementationName=="<implementationName>") | .fields'
+            sudo curl -s --variable key@</path/to/sonarr/api_key> --expand-header "X-Api-Key: {{key:trim}}" "http://127.0.0.1:8989/api/v3/notification/schema" | jq '.[] | select(.implementationName=="<implementationName>") | .fields'
             ```
           '';
         };
