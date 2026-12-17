@@ -6,17 +6,13 @@
 }:
 with lib;
 let
+  ready = import ../readyTargets.nix;
   inherit (config) nixflix;
   cfg = config.nixflix.jellyfin;
 
   mkSecureCurl = import ../../../lib/mk-secure-curl.nix { inherit lib pkgs; };
   authUtil = import ../authUtil.nix { inherit lib pkgs cfg; };
   secrets = import ../../../lib/secrets/default.nix { inherit lib; };
-
-  waitForApiScript = import ../waitForApiScript.nix {
-    inherit pkgs;
-    jellyfinCfg = cfg;
-  };
 
   pluginResolution = import ./resolvePlugins.nix {
     inherit lib pkgs;
@@ -69,10 +65,10 @@ in
       inherit (cfg) group;
     };
 
-    systemd.services.jellyfin-plugins = {
+    systemd.services.jellyfin-plugins = ready.mkSetupService {
       description = "Manage Jellyfin plugins";
-      after = [ "jellyfin-system-config.service" ] ++ config.nixflix.serviceDependencies;
-      requires = [ "jellyfin-system-config.service" ] ++ config.nixflix.serviceDependencies;
+      after = [ "jellyfin-system.service" ] ++ config.nixflix.serviceDependencies;
+      requires = [ "jellyfin-system.service" ] ++ config.nixflix.serviceDependencies;
       wantedBy = [ "multi-user.target" ];
 
       serviceConfig = {
@@ -111,15 +107,11 @@ in
         start_jellyfin() {
           echo "Starting Jellyfin after syncing plugins..."
           systemctl start jellyfin
-          echo "Waiting for Jellyfin to be ready after plugin sync..."
-          ${waitForApiScript}
           echo "Jellyfin is ready after plugin sync"
         }
 
         ensure_jellyfin_ready() {
-          if systemctl is-active --quiet jellyfin; then
-            ${waitForApiScript}
-          else
+          if ! systemctl is-active --quiet jellyfin; then
             start_jellyfin
           fi
         }

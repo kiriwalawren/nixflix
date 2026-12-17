@@ -6,6 +6,7 @@
 }:
 with lib;
 let
+  ready = import ../../../lib/readyTargets.nix { app = "seerr"; };
   secrets = import ../../../lib/secrets { inherit lib; };
   inherit (config) nixflix;
   cfg = nixflix.seerr;
@@ -208,31 +209,21 @@ in
   imports = [ ./options.nix ];
 
   config = mkIf (nixflix.enable && cfg.enable && cfg.sonarr != { }) {
-    systemd.services.seerr-sonarr = {
+    systemd.services.seerr-sonarr = ready.mkSettingsService {
       description = "Configure Seerr Sonarr integration";
       after = [
         "seerr-libraries.service"
       ]
-      ++ optional nixflix.sonarr.enable "sonarr-config.service"
-      ++ optional nixflix.sonarr-anime.enable "sonarr-anime-config.service"
-      ++ optional nixflix.recyclarr.enable "recyclarr.service"
-      ++ optional (
-        nixflix.recyclarr.enable && nixflix.recyclarr.cleanupUnmanagedProfiles.enable
-      ) "recyclarr-cleanup-profiles.service";
-
-      wants = optional nixflix.recyclarr.enable "recyclarr.service";
-
+      ++ optional nixflix.sonarr.enable "sonarr-ready.target"
+      ++ optional nixflix.sonarr-anime.enable "sonarr-anime-ready.target"
+      ++ optional nixflix.recyclarr.enable "recyclarr-ready.target";
       requires = [
         "seerr-libraries.service"
       ]
-      ++ optional nixflix.sonarr.enable "sonarr-config.service"
-      ++ optional nixflix.sonarr-anime.enable "sonarr-anime-config.service"
-      ++ optional (
-        nixflix.recyclarr.enable && nixflix.recyclarr.cleanupUnmanagedProfiles.enable
-      ) "recyclarr-cleanup-profiles.service";
+      ++ optional nixflix.sonarr.enable "sonarr-ready.target"
+      ++ optional nixflix.sonarr-anime.enable "sonarr-anime-ready.target"
+      ++ optional nixflix.recyclarr.enable "recyclarr-ready.target";
 
-      before = [ "seerr-ready.target" ];
-      requiredBy = [ "seerr-ready.target" ];
       wantedBy = [ "multi-user.target" ];
 
       serviceConfig = {

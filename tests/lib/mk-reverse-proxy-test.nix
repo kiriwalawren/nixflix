@@ -148,10 +148,10 @@ pkgsUnfree.testers.runNixOSTest {
     machine.wait_for_open_port(8686, timeout=120)
 
     # Wait for configuration services
-    machine.wait_for_unit("prowlarr-config.service", timeout=60)
-    machine.wait_for_unit("sonarr-config.service", timeout=60)
-    machine.wait_for_unit("radarr-config.service", timeout=60)
-    machine.wait_for_unit("lidarr-config.service", timeout=60)
+    machine.wait_for_unit("prowlarr-setup.service", timeout=60)
+    machine.wait_for_unit("sonarr-setup.service", timeout=60)
+    machine.wait_for_unit("radarr-setup.service", timeout=60)
+    machine.wait_for_unit("lidarr-setup.service", timeout=60)
 
     # Wait for services to come back up after restart
     machine.wait_for_unit("prowlarr.service", timeout=60)

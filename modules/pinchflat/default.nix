@@ -5,6 +5,7 @@
   ...
 }:
 let
+  ready = import ../../lib/readyTargets.nix { app = "pinchflat"; };
   inherit (import ../../lib/mkVirtualHosts.nix { inherit lib config; }) mkVirtualHost;
   inherit (config.nixflix) globals;
   network = import ../../lib/network.nix {
@@ -173,10 +174,17 @@ in
         );
 
         systemd = {
+          targets = ready.mkTargets "Pinchflat";
+
           services.pinchflat = {
             after = config.nixflix.serviceDependencies;
             requires = config.nixflix.serviceDependencies;
             serviceConfig = {
+              ExecStartPost = import ../../lib/mkWaitForApi.nix { inherit pkgs; } {
+                app = "pinchflat";
+                name = "Pinchflat";
+                url = "http://${cfg.connectionAddress}:${toString cfg.port}/healthcheck";
+              };
               SupplementaryGroups = [ globals.libraryOwner.group ];
               # yt-dlp output must stay group-writable so other media-group
               # services (e.g. Maintainerr) can delete or rename it

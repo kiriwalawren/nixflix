@@ -181,9 +181,9 @@ pkgs.testers.runNixOSTest {
     assert_confined("radarr")
 
     # Setup services run outside the namespace and reach Aurral and Jellyfin inside it
-    client.wait_for_unit("aurral-users-config.service", timeout=300)
+    client.wait_for_unit("aurral-users.service", timeout=300)
     assert_confined("aurral")
-    client.wait_for_unit("jellyfin-users-config.service", timeout=600)
+    client.wait_for_unit("jellyfin-users.service", timeout=600)
     assert_confined("jellyfin")
 
     client.wait_for_unit("flaresolverr.service", timeout=120)

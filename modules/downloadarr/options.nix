@@ -166,7 +166,7 @@ let
       defaultText = literalExpression "config.nixflix.usenetClients.sabnzbd.enable";
     };
 
-    dependencies.default = [ "sabnzbd-categories.service" ];
+    dependencies.default = [ "sabnzbd-ready.target" ];
 
     host = {
       default = config.nixflix.usenetClients.sabnzbd.connectionAddress;
@@ -212,7 +212,7 @@ let
       defaultText = literalExpression "config.nixflix.torrentClients.qbittorrent.enable";
     };
 
-    dependencies.default = [ "qbittorrent.service" ];
+    dependencies.default = [ "qbittorrent-ready.target" ];
 
     host = {
       default = config.nixflix.torrentClients.qbittorrent.connectionAddress;

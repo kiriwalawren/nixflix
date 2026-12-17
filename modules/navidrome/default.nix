@@ -5,6 +5,7 @@
   ...
 }:
 let
+  ready = import ../../lib/readyTargets.nix { app = "navidrome"; };
   inherit (import ../../lib/mkVirtualHosts.nix { inherit lib config; }) mkVirtualHost;
   network = import ../../lib/network.nix {
     inherit lib config;
@@ -281,10 +282,18 @@ in
         ];
 
         systemd = {
+          targets = ready.mkTargets "Navidrome";
+
           services.navidrome = {
             after = config.nixflix.serviceDependencies;
             requires = config.nixflix.serviceDependencies;
             serviceConfig = {
+              ExecStartPost = import ../../lib/mkWaitForApi.nix { inherit pkgs; } {
+                app = "navidrome";
+                name = "Navidrome";
+                url = "http://${cfg.connectionAddress}:${toString cfg.settings.Port}/ping";
+              };
+              TimeoutStartSec = 180;
               BindPaths = [
                 cfg.settings.MusicFolder
               ]

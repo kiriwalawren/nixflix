@@ -118,9 +118,9 @@ pkgsUnfree.testers.runNixOSTest {
     machine.wait_for_open_port(8990, timeout=180)
 
     # Wait for config services to complete
-    machine.wait_for_unit("radarr-config.service", timeout=180)
-    machine.wait_for_unit("sonarr-config.service", timeout=180)
-    machine.wait_for_unit("sonarr-anime-config.service", timeout=180)
+    machine.wait_for_unit("radarr-setup.service", timeout=180)
+    machine.wait_for_unit("sonarr-setup.service", timeout=180)
+    machine.wait_for_unit("sonarr-anime-setup.service", timeout=180)
 
     # Wait for services to come back up after config restarts
     machine.wait_for_unit("radarr.service", timeout=60)
@@ -148,7 +148,7 @@ pkgsUnfree.testers.runNixOSTest {
     machine.wait_for_unit("jellyfin.service", timeout=300)
     machine.wait_for_unit("jellyfin-api-key.service", timeout=300)
     machine.wait_for_unit("jellyfin-setup-wizard.service", timeout=180)
-    machine.wait_for_unit("jellyfin-system-config.service", timeout=180)
+    machine.wait_for_unit("jellyfin-system.service", timeout=180)
     machine.wait_for_unit("jellyfin-plugins.service", timeout=360)
     machine.wait_for_unit("jellyfin-libraries.service", timeout=300)
 
@@ -162,11 +162,12 @@ pkgsUnfree.testers.runNixOSTest {
     # Verify seerr-radarr/seerr-sonarr are ordered after recyclarr so they
     # don't race it for custom quality profiles (issue #348)
     for unit in ["seerr-radarr.service", "seerr-sonarr.service"]:
-        deps = machine.succeed(f"systemctl show {unit} -p After,Wants,Requires")
-        assert "recyclarr.service" in deps, \
-            f"{unit} missing ordering on recyclarr.service"
-        assert "recyclarr-cleanup-profiles.service" in deps, \
-            f"{unit} missing dependency on recyclarr-cleanup-profiles.service"
+        for prop in ["After", "Requires"]:
+            deps = machine.succeed(f"systemctl show {unit} -p {prop} --value").split()
+            assert "recyclarr-ready.target" in deps, f"{unit} misses recyclarr-ready.target in {prop}"
+    target_after = machine.succeed("systemctl show recyclarr-ready.target -p After --value").split()
+    for unit in ["recyclarr.service", "recyclarr-cleanup-profiles.service"]:
+        assert unit in target_after, f"recyclarr-ready.target does not wait for {unit}"
 
     # Check that quality profiles were created by recyclarr for Radarr
     radarr_profiles = machine.succeed(

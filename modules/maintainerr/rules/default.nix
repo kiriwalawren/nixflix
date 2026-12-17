@@ -6,6 +6,7 @@
 }:
 with lib;
 let
+  ready = import ../../../lib/readyTargets.nix { app = "maintainerr"; };
   cfg = config.nixflix.maintainerr;
   maintainerrUrl = "http://${cfg.connectionAddress}:${toString cfg.port}";
 
@@ -123,10 +124,8 @@ in
   imports = [ ./options.nix ];
 
   config = mkIf (config.nixflix.enable && cfg.enable) {
-    systemd.services.maintainerr-rules = {
+    systemd.services.maintainerr-rules = ready.mkSettingsService {
       description = "Configure Maintainerr rule groups via API";
-      after = [ "maintainerr-settings.service" ];
-      requires = [ "maintainerr-settings.service" ];
       wantedBy = [ "multi-user.target" ];
 
       serviceConfig = {

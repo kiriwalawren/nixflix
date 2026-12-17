@@ -42,7 +42,7 @@ mkOption {
   type = notifLib.mkNotificationType {
     implementationName = "Subsonic";
 
-    dependencies.default = [ "navidrome.service" ];
+    dependencies.default = [ "navidrome-ready.target" ];
 
     perService = mapAttrs (_: t: {
       triggers = t;

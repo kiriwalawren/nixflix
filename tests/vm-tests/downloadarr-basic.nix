@@ -83,8 +83,8 @@ pkgsUnfree.testers.runNixOSTest {
     machine.wait_for_open_port(7878, timeout=180)
 
     # Wait for the config services (which restart Sonarr/Radarr)
-    machine.wait_for_unit("sonarr-config.service", timeout=180)
-    machine.wait_for_unit("radarr-config.service", timeout=180)
+    machine.wait_for_unit("sonarr-setup.service", timeout=180)
+    machine.wait_for_unit("radarr-setup.service", timeout=180)
 
     # Wait for Sonarr/Radarr to come back up after restart
     machine.wait_for_unit("sonarr.service", timeout=60)

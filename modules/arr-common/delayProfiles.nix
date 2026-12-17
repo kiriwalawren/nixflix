@@ -7,6 +7,7 @@
 }:
 with lib;
 let
+  ready = import ./readyTargets.nix serviceName;
   cfg = config.nixflix.${serviceName};
   inherit (import ./utils.nix { inherit lib pkgs serviceName; })
     usesMediaDirs
@@ -173,10 +174,8 @@ in
           else
             p;
       in
-      {
+      ready.mkSettingsService {
         description = "Configure ${serviceName} delay profiles via API";
-        after = [ "${serviceName}-config.service" ];
-        requires = [ "${serviceName}-config.service" ];
         wantedBy = [ "multi-user.target" ];
 
         serviceConfig = {

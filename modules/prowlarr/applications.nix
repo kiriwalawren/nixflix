@@ -6,9 +6,20 @@
 }:
 with lib;
 let
+  ready = import ../arr-common/readyTargets.nix "prowlarr";
   cfg = config.nixflix.prowlarr;
+  arrTargets = map (app: "${app}-ready.target") (
+    lib.filter (app: config.nixflix.${app}.enable) [
+      "radarr"
+      "radarr-anime"
+      "sonarr"
+      "sonarr-anime"
+      "lidarr"
+    ]
+  );
   secrets = import ../../lib/secrets { inherit lib; };
   mkSecureCurl = import ../../lib/mk-secure-curl.nix { inherit lib pkgs; };
+  printError = import ./printError.nix { inherit pkgs; };
 in
 {
   options.nixflix.prowlarr.config.applications = mkOption {
@@ -53,203 +64,189 @@ in
 
   config.systemd.services."prowlarr-applications" =
     mkIf (config.nixflix.enable && cfg.enable && cfg.config.apiKey != null)
-      {
-        description = "Configure Prowlarr applications via API";
-        after = [
-          "prowlarr.service"
-          "prowlarr-config.service"
-        ]
-        ++ lib.optional config.nixflix.radarr.enable "radarr-config.service"
-        ++ lib.optional config.nixflix.radarr-anime.enable "radarr-anime-config.service"
-        ++ lib.optional config.nixflix.sonarr.enable "sonarr-config.service"
-        ++ lib.optional config.nixflix.sonarr-anime.enable "sonarr-anime-config.service"
-        ++ lib.optional config.nixflix.lidarr.enable "lidarr-config.service";
-        requires = [
-          "prowlarr.service"
-          "prowlarr-config.service"
-        ]
-        ++ lib.optional config.nixflix.radarr.enable "radarr-config.service"
-        ++ lib.optional config.nixflix.radarr-anime.enable "radarr-anime-config.service"
-        ++ lib.optional config.nixflix.sonarr.enable "sonarr-config.service"
-        ++ lib.optional config.nixflix.sonarr-anime.enable "sonarr-anime-config.service"
-        ++ lib.optional config.nixflix.lidarr.enable "lidarr-config.service";
-        wantedBy = [ "multi-user.target" ];
+      (
+        ready.mkSettingsService {
+          description = "Configure Prowlarr applications via API";
+          after = arrTargets;
+          requires = arrTargets;
+          wantedBy = [ "multi-user.target" ];
 
-        serviceConfig = {
-          Type = "oneshot";
-          RemainAfterExit = true;
-        };
+          serviceConfig = {
+            Type = "oneshot";
+            RemainAfterExit = true;
+          };
 
-        script = ''
-          set -eu
+          script = ''
+            set -eu
 
-          BASE_URL="http://${cfg.connectionAddress}:${builtins.toString cfg.config.hostConfig.port}${cfg.config.hostConfig.urlBase}/api/${cfg.config.apiVersion}"
+            BASE_URL="http://${cfg.connectionAddress}:${builtins.toString cfg.config.hostConfig.port}${cfg.config.hostConfig.urlBase}/api/${cfg.config.apiVersion}"
 
-          # Fetch all application schemas
-          echo "Fetching application schemas..."
-          SCHEMAS=$(${
-            mkSecureCurl cfg.config.apiKey {
-              url = "$BASE_URL/applications/schema";
-              extraArgs = "-S";
-            }
-          })
-
-          # Fetch existing applications
-          echo "Fetching existing applications..."
-          APPLICATIONS=$(${
-            mkSecureCurl cfg.config.apiKey {
-              url = "$BASE_URL/applications";
-              extraArgs = "-S";
-            }
-          })
-
-          # Build list of configured application names
-          CONFIGURED_NAMES=$(cat <<'EOF'
-          ${builtins.toJSON (map (a: a.name) cfg.config.applications)}
-          EOF
-          )
-
-          # Delete applications that are not in the configuration
-          echo "Removing applications not in configuration..."
-          echo "$APPLICATIONS" | ${pkgs.jq}/bin/jq -r '.[] | @json' | while IFS= read -r application; do
-            APPLICATION_NAME=$(echo "$application" | ${pkgs.jq}/bin/jq -r '.name')
-            APPLICATION_ID=$(echo "$application" | ${pkgs.jq}/bin/jq -r '.id')
-
-            if ! echo "$CONFIGURED_NAMES" | ${pkgs.jq}/bin/jq -e --arg name "$APPLICATION_NAME" 'index($name)' >/dev/null; then
-              echo "Deleting application not in config: $APPLICATION_NAME (ID: $APPLICATION_ID)"
-              ${
-                mkSecureCurl cfg.config.apiKey {
-                  url = "$BASE_URL/applications/$APPLICATION_ID";
-                  method = "DELETE";
-                  extraArgs = "-Sf";
-                }
-              } >/dev/null || echo "Warning: Failed to delete application $APPLICATION_NAME"
-            fi
-          done
-
-          ${concatMapStringsSep "\n" (
-            applicationConfig:
-            let
-              applicationName = applicationConfig.name;
-              inherit (applicationConfig) implementationName;
-              inherit (applicationConfig) apiKey;
-              allOverrides = builtins.removeAttrs applicationConfig [
-                "implementationName"
-                "apiKey"
-              ];
-              fieldOverrides = lib.filterAttrs (
-                name: value: value != null && !lib.hasPrefix "_" name
-              ) allOverrides;
-              fieldOverridesJson = builtins.toJSON fieldOverrides;
-
-              jqSecrets = secrets.mkJqSecretArgs {
-                inherit apiKey;
-              };
-            in
-            ''
-              echo "Processing application: ${applicationName}"
-
-              apply_field_overrides() {
-                local application_json="$1"
-                local overrides="$2"
-
-                echo "$application_json" | ${pkgs.jq}/bin/jq \
-                  ${jqSecrets.flagsString} \
-                  --argjson overrides "$overrides" '
-                    .fields[] |= (if .name == "apiKey" then .value = ${jqSecrets.refs.apiKey} else . end)
-                    | .name = $overrides.name
-                    | .fields[] |= (
-                        . as $field |
-                        if $overrides[$field.name] != null then
-                          .value = $overrides[$field.name]
-                        else
-                          .
-                        end
-                      )
-                  '
+            # Fetch all application schemas
+            echo "Fetching application schemas..."
+            SCHEMAS=$(${
+              mkSecureCurl cfg.config.apiKey {
+                url = "$BASE_URL/applications/schema";
+                extraArgs = "-S";
               }
+            })
 
-              FIELD_OVERRIDES=${escapeShellArg fieldOverridesJson}
+            # Fetch existing applications
+            echo "Fetching existing applications..."
+            APPLICATIONS=$(${
+              mkSecureCurl cfg.config.apiKey {
+                url = "$BASE_URL/applications";
+                extraArgs = "-S";
+              }
+            })
 
-              EXISTING_APPLICATION=$(echo "$APPLICATIONS" | ${pkgs.jq}/bin/jq -r --arg name ${escapeShellArg applicationName} '.[] | select(.name == $name) | @json' || echo "")
+            # Build list of configured application names
+            CONFIGURED_NAMES=$(cat <<'EOF'
+            ${builtins.toJSON (map (a: a.name) cfg.config.applications)}
+            EOF
+            )
 
-              if [ -n "$EXISTING_APPLICATION" ]; then
-                echo "Application ${applicationName} already exists, updating..."
-                APPLICATION_ID=$(echo "$EXISTING_APPLICATION" | ${pkgs.jq}/bin/jq -r '.id')
+            # Delete applications that are not in the configuration
+            echo "Removing applications not in configuration..."
+            echo "$APPLICATIONS" | ${pkgs.jq}/bin/jq -r '.[] | @json' | while IFS= read -r application; do
+              APPLICATION_NAME=$(echo "$application" | ${pkgs.jq}/bin/jq -r '.name')
+              APPLICATION_ID=$(echo "$application" | ${pkgs.jq}/bin/jq -r '.id')
 
-                UPDATED_APPLICATION=$(apply_field_overrides "$EXISTING_APPLICATION" "$FIELD_OVERRIDES")
-
-                RESPONSE_FILE=$(mktemp)
-                set +e
+              if ! echo "$CONFIGURED_NAMES" | ${pkgs.jq}/bin/jq -e --arg name "$APPLICATION_NAME" 'index($name)' >/dev/null; then
+                echo "Deleting application not in config: $APPLICATION_NAME (ID: $APPLICATION_ID)"
                 ${
                   mkSecureCurl cfg.config.apiKey {
                     url = "$BASE_URL/applications/$APPLICATION_ID";
-                    method = "PUT";
-                    headers = {
-                      "Content-Type" = "application/json";
-                    };
-                    data = "$UPDATED_APPLICATION";
-                    extraArgs = "-S --fail-with-body";
+                    method = "DELETE";
+                    extraArgs = "-Sf";
                   }
-                } > "$RESPONSE_FILE" 2>&1
-                CURL_EXIT=$?
-                set -e
-                if [ "$CURL_EXIT" -ne 0 ]; then
-                  echo "Error: Updating application ${applicationName} failed (curl exit code: $CURL_EXIT)"
-                  echo "Request body (secrets redacted):"
-                  echo "$UPDATED_APPLICATION" | ${pkgs.jq}/bin/jq '(.fields[]? | select(.name == "apiKey") | .value) = "***"'
-                  echo "Response:"
-                  cat "$RESPONSE_FILE"
-                  rm -f "$RESPONSE_FILE"
-                  exit 1
-                fi
-                rm -f "$RESPONSE_FILE"
-
-                echo "Application ${applicationName} updated"
-              else
-                echo "Application ${applicationName} does not exist, creating..."
-
-                SCHEMA=$(echo "$SCHEMAS" | ${pkgs.jq}/bin/jq -r --arg implName ${escapeShellArg implementationName} '.[] | select(.implementationName == $implName) | @json' || echo "")
-
-                if [ -z "$SCHEMA" ]; then
-                  echo "Error: No schema found for application implementationName ${implementationName}"
-                  exit 1
-                fi
-
-                NEW_APPLICATION=$(apply_field_overrides "$SCHEMA" "$FIELD_OVERRIDES")
-
-                RESPONSE_FILE=$(mktemp)
-                set +e
-                ${
-                  mkSecureCurl cfg.config.apiKey {
-                    url = "$BASE_URL/applications";
-                    method = "POST";
-                    headers = {
-                      "Content-Type" = "application/json";
-                    };
-                    data = "$NEW_APPLICATION";
-                    extraArgs = "-S --fail-with-body";
-                  }
-                } > "$RESPONSE_FILE" 2>&1
-                CURL_EXIT=$?
-                set -e
-                if [ "$CURL_EXIT" -ne 0 ]; then
-                  echo "Error: Creating application ${applicationName} failed (curl exit code: $CURL_EXIT)"
-                  echo "Request body (secrets redacted):"
-                  echo "$NEW_APPLICATION" | ${pkgs.jq}/bin/jq '(.fields[]? | select(.name == "apiKey") | .value) = "***"'
-                  echo "Response:"
-                  cat "$RESPONSE_FILE"
-                  rm -f "$RESPONSE_FILE"
-                  exit 1
-                fi
-                rm -f "$RESPONSE_FILE"
-
-                echo "Application ${applicationName} created"
+                } >/dev/null || echo "Warning: Failed to delete application $APPLICATION_NAME"
               fi
-            ''
-          ) cfg.config.applications}
+            done
 
-          echo "Prowlarr applications configuration complete"
-        '';
-      };
+            ${concatMapStringsSep "\n" (
+              applicationConfig:
+              let
+                applicationName = applicationConfig.name;
+                inherit (applicationConfig) implementationName;
+                inherit (applicationConfig) apiKey;
+                allOverrides = builtins.removeAttrs applicationConfig [
+                  "implementationName"
+                  "apiKey"
+                ];
+                fieldOverrides = lib.filterAttrs (
+                  name: value: value != null && !lib.hasPrefix "_" name
+                ) allOverrides;
+                fieldOverridesJson = builtins.toJSON fieldOverrides;
+
+                jqSecrets = secrets.mkJqSecretArgs {
+                  inherit apiKey;
+                };
+              in
+              ''
+                echo "Processing application: ${applicationName}"
+
+                apply_field_overrides() {
+                  local application_json="$1"
+                  local overrides="$2"
+
+                  echo "$application_json" | ${pkgs.jq}/bin/jq \
+                    ${jqSecrets.flagsString} \
+                    --argjson overrides "$overrides" '
+                      .fields[] |= (if .name == "apiKey" then .value = ${jqSecrets.refs.apiKey} else . end)
+                      | .name = $overrides.name
+                      | .fields[] |= (
+                          . as $field |
+                          if $overrides[$field.name] != null then
+                            .value = $overrides[$field.name]
+                          else
+                            .
+                          end
+                        )
+                    '
+                }
+
+                FIELD_OVERRIDES=${escapeShellArg fieldOverridesJson}
+
+                EXISTING_APPLICATION=$(echo "$APPLICATIONS" | ${pkgs.jq}/bin/jq -r --arg name ${escapeShellArg applicationName} '.[] | select(.name == $name) | @json' || echo "")
+
+                if [ -n "$EXISTING_APPLICATION" ]; then
+                  echo "Application ${applicationName} already exists, updating..."
+                  APPLICATION_ID=$(echo "$EXISTING_APPLICATION" | ${pkgs.jq}/bin/jq -r '.id')
+
+                  UPDATED_APPLICATION=$(apply_field_overrides "$EXISTING_APPLICATION" "$FIELD_OVERRIDES")
+
+                  RESPONSE_FILE=$(mktemp)
+                  set +e
+                  ${
+                    mkSecureCurl cfg.config.apiKey {
+                      url = "$BASE_URL/applications/$APPLICATION_ID";
+                      method = "PUT";
+                      headers = {
+                        "Content-Type" = "application/json";
+                      };
+                      data = "$UPDATED_APPLICATION";
+                      extraArgs = "-S --fail-with-body";
+                    }
+                  } > "$RESPONSE_FILE" 2>&1
+                  CURL_EXIT=$?
+                  set -e
+                  if [ "$CURL_EXIT" -ne 0 ]; then
+                    echo "Error: Updating application ${applicationName} failed (curl exit code: $CURL_EXIT)"
+                    echo "Request body (secrets redacted):"
+                    echo "$UPDATED_APPLICATION" | ${pkgs.jq}/bin/jq '(.fields[]? | select(.name == "apiKey") | .value) = "***"'
+                    echo "Response:"
+                    ${printError} "$RESPONSE_FILE"
+                    rm -f "$RESPONSE_FILE"
+                    exit 1
+                  fi
+                  rm -f "$RESPONSE_FILE"
+
+                  echo "Application ${applicationName} updated"
+                else
+                  echo "Application ${applicationName} does not exist, creating..."
+
+                  SCHEMA=$(echo "$SCHEMAS" | ${pkgs.jq}/bin/jq -r --arg implName ${escapeShellArg implementationName} '.[] | select(.implementationName == $implName) | @json' || echo "")
+
+                  if [ -z "$SCHEMA" ]; then
+                    echo "Error: No schema found for application implementationName ${implementationName}"
+                    exit 1
+                  fi
+
+                  NEW_APPLICATION=$(apply_field_overrides "$SCHEMA" "$FIELD_OVERRIDES")
+
+                  RESPONSE_FILE=$(mktemp)
+                  set +e
+                  ${
+                    mkSecureCurl cfg.config.apiKey {
+                      url = "$BASE_URL/applications";
+                      method = "POST";
+                      headers = {
+                        "Content-Type" = "application/json";
+                      };
+                      data = "$NEW_APPLICATION";
+                      extraArgs = "-S --fail-with-body";
+                    }
+                  } > "$RESPONSE_FILE" 2>&1
+                  CURL_EXIT=$?
+                  set -e
+                  if [ "$CURL_EXIT" -ne 0 ]; then
+                    echo "Error: Creating application ${applicationName} failed (curl exit code: $CURL_EXIT)"
+                    echo "Request body (secrets redacted):"
+                    echo "$NEW_APPLICATION" | ${pkgs.jq}/bin/jq '(.fields[]? | select(.name == "apiKey") | .value) = "***"'
+                    echo "Response:"
+                    ${printError} "$RESPONSE_FILE"
+                    rm -f "$RESPONSE_FILE"
+                    exit 1
+                  fi
+                  rm -f "$RESPONSE_FILE"
+
+                  echo "Application ${applicationName} created"
+                fi
+              ''
+            ) cfg.config.applications}
+
+            echo "Prowlarr applications configuration complete"
+          '';
+        }
+      );
 }

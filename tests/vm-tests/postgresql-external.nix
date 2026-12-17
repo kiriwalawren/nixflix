@@ -96,7 +96,7 @@ pkgs.testers.runNixOSTest {
     machine.wait_for_unit("seerr-wait-for-db.service", timeout=120)
     machine.wait_for_unit("sonarr.service", timeout=300)
     machine.wait_for_open_port(8989, timeout=120)
-    machine.wait_for_unit("sonarr-config.service", timeout=180)
+    machine.wait_for_unit("sonarr-setup.service", timeout=180)
     machine.wait_for_open_port(8989, timeout=120)
 
     status = json.loads(machine.succeed(
@@ -123,7 +123,7 @@ pkgs.testers.runNixOSTest {
     )
     assert int(seerr_tables.strip()) > 0, "Seerr did not create tables on the external server"
 
-    machine.wait_for_unit("seerr-user-settings.service", timeout=600)
+    machine.wait_for_unit("seerr-users.service", timeout=600)
 
     # Moving to a new, empty database leaves settings.json marked as initialized,
     # but the admin user (id 1) that API-key requests act as no longer exists.
@@ -131,8 +131,8 @@ pkgs.testers.runNixOSTest {
     db.succeed("sudo -u postgres psql -c 'DROP DATABASE seerr WITH (FORCE)'")
     db.succeed("sudo -u postgres psql -c 'CREATE DATABASE \"seerr\" OWNER seerr'")
 
-    machine.succeed("systemctl start seerr-user-settings.service")
-    machine.wait_for_unit("seerr-user-settings.service", timeout=300)
+    machine.succeed("systemctl start seerr-users.service")
+    machine.wait_for_unit("seerr-users.service", timeout=300)
 
     admin_count = db.succeed(
         "sudo -u postgres psql -d seerr -tAc 'SELECT count(*) FROM \"user\" WHERE id = 1'"

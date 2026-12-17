@@ -74,7 +74,7 @@ let
 
   oidcScript = overrides: (aurralConfig overrides).systemd.services.aurral-oidc-env.script;
 
-  usersService = overrides: (aurralConfig overrides).systemd.services.aurral-users-config;
+  usersService = overrides: (aurralConfig overrides).systemd.services.aurral-users;
 
   withDownloadClients = {
     prowlarr = {
@@ -267,7 +267,11 @@ in
             svc = (aurralConfig { }).systemd.services."aurral-${name}";
           in
           lib.hasInfix ''"${name}":{"enabled":false}'' svc.script
-          && svc.requires == [ "aurral-setup.service" ]
+          &&
+            svc.requires == [
+              "aurral-api-ready.target"
+              "aurral.service"
+            ]
         )
         [
           "prowlarr"
@@ -281,11 +285,11 @@ in
         cfg = aurralConfig withDownloadClients;
         svc = name: cfg.systemd.services."aurral-${name}";
       in
-      lib.elem "prowlarr-config.service" (svc "prowlarr").requires
+      lib.elem "prowlarr-ready.target" (svc "prowlarr").requires
       && !(lib.hasInfix "categories" (svc "prowlarr").script)
-      && lib.elem "sabnzbd-categories.service" (svc "sabnzbd").requires
+      && lib.elem "sabnzbd-ready.target" (svc "sabnzbd").requires
       && lib.hasInfix "--arg category aurral" (svc "sabnzbd").script
-      && lib.elem "slskd.service" (svc "slskd").requires
+      && lib.elem "slskd-ready.target" (svc "slskd").requires
       && lib.hasInfix "http://127.0.0.1:5030" (svc "slskd").script
     )}
 
@@ -341,12 +345,12 @@ in
   '';
 
   aurral-users = pkgs.runCommand "unit-test-aurral-users" { } ''
-    ${check "users service runs after aurral-setup and creates users" (
+    ${check "users service runs after aurral-api-ready.target and creates users" (
       let
         svc = usersService { };
       in
-      lib.elem "aurral-setup.service" svc.after
-      && lib.elem "aurral-setup.service" svc.requires
+      lib.elem "aurral-api-ready.target" svc.after
+      && lib.elem "aurral-api-ready.target" svc.requires
       && lib.hasInfix "/api/users" svc.script
       && lib.hasInfix "-X POST" svc.script
     )}

@@ -46,7 +46,7 @@ pkgsUnfree.testers.runNixOSTest {
     machine.wait_for_unit("radarr.service", timeout=180)
     machine.wait_for_open_port(7878, timeout=180)
 
-    machine.wait_for_unit("radarr-config.service", timeout=180)
+    machine.wait_for_unit("radarr-setup.service", timeout=180)
     machine.wait_for_unit("radarr.service", timeout=60)
     machine.wait_for_open_port(7878, timeout=60)
     machine.wait_for_unit("radarr-rootfolders.service", timeout=120)

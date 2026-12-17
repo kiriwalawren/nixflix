@@ -91,7 +91,7 @@ mkOption {
   type = notifLib.mkNotificationType {
     implementationName = "Emby / Jellyfin";
 
-    dependencies.default = [ "jellyfin-api-key.service" ];
+    dependencies.default = [ "jellyfin-ready.target" ];
 
     perService = mapAttrs (
       svc: t:

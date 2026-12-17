@@ -6,9 +6,9 @@
 }:
 with lib;
 let
+  ready = import ../arr-common/readyTargets.nix "lidarr";
   cfg = config.nixflix.lidarr;
   mkSecureCurl = import ../../lib/mk-secure-curl.nix { inherit lib pkgs; };
-  mkWaitForApiScript = import ../arr-common/mkWaitForApiScript.nix { inherit lib pkgs; };
 
   defaultQualityProfile = {
     name = "Any";
@@ -445,10 +445,10 @@ in
       ];
     }
     (mkIf (cfg.config.apiKey != null) {
-      systemd.services."lidarr-qualityprofiles" = {
+      systemd.services."lidarr-qualityprofiles" = ready.mkSettingsService {
         description = "Configure Lidarr quality profiles via API";
-        after = [ "lidarr-config.service" ] ++ config.nixflix.serviceDependencies;
-        requires = [ "lidarr-config.service" ] ++ config.nixflix.serviceDependencies;
+        after = config.nixflix.serviceDependencies;
+        requires = config.nixflix.serviceDependencies;
         before = [ "lidarr-rootfolders.service" ];
         requiredBy = [ "lidarr-rootfolders.service" ];
         wantedBy = [ "multi-user.target" ];
@@ -456,7 +456,6 @@ in
         serviceConfig = {
           Type = "oneshot";
           RemainAfterExit = true;
-          ExecStartPre = mkWaitForApiScript "lidarr" cfg;
         };
 
         script = ''

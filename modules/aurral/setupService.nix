@@ -6,6 +6,7 @@
 }:
 with lib;
 let
+  ready = import ../../lib/readyTargets.nix { app = "aurral"; };
   secrets = import ../../lib/secrets { inherit lib; };
   mkSecureCurl = import ../../lib/mk-secure-curl.nix { inherit lib pkgs; };
   getFirstAdmin = import ../../lib/getFirstAdmin.nix { inherit lib; };
@@ -42,10 +43,8 @@ in
       }
     ];
 
-    systemd.services.aurral-setup = {
+    systemd.services.aurral-setup = ready.mkSetupService {
       description = "Complete Aurral onboarding";
-      after = [ "aurral.service" ];
-      requires = [ "aurral.service" ];
       wantedBy = [ "multi-user.target" ];
 
       serviceConfig = {
@@ -57,18 +56,6 @@ in
         set -euo pipefail
 
         BASE_URL="${baseUrl}"
-
-        echo "Waiting for Aurral..."
-        for i in {1..60}; do
-          if ${pkgs.curl}/bin/curl -sf "$BASE_URL/api/health/bootstrap" >/dev/null 2>&1; then
-            break
-          fi
-          if [ "$i" -eq 60 ]; then
-            echo "Timeout waiting for Aurral after 60 attempts" >&2
-            exit 1
-          fi
-          sleep 1
-        done
 
         BOOTSTRAP_RESPONSE=$(${pkgs.curl}/bin/curl -sf "$BASE_URL/api/health/bootstrap")
         ONBOARDING_REQUIRED=$(echo "$BOOTSTRAP_RESPONSE" | ${pkgs.jq}/bin/jq -r '.onboardingRequired // false')

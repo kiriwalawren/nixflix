@@ -6,6 +6,7 @@
 }:
 with lib;
 let
+  ready = import ../readyTargets.nix;
   inherit (config) nixflix;
   cfg = config.nixflix.jellyfin;
   inherit (cfg) liveTv;
@@ -13,11 +14,6 @@ let
   util = import ../util.nix { inherit lib; };
   secrets = import ../../../lib/secrets { inherit lib; };
   authUtil = import ../authUtil.nix { inherit lib pkgs cfg; };
-  waitForApiScript = import ../waitForApiScript.nix {
-    inherit pkgs;
-    jellyfinCfg = cfg;
-  };
-
   baseUrl =
     if cfg.network.baseUrl == "" then
       "http://${cfg.connectionAddress}:${toString cfg.network.internalHttpPort}"
@@ -90,10 +86,10 @@ in
       }
     ];
 
-    systemd.services.jellyfin-livetv = {
+    systemd.services.jellyfin-livetv = ready.mkSettingsService {
       description = "Configure Jellyfin Live TV tuners and guides via API";
-      after = [ "jellyfin-plugins.service" ] ++ config.nixflix.serviceDependencies;
-      requires = [ "jellyfin-plugins.service" ] ++ config.nixflix.serviceDependencies;
+      after = config.nixflix.serviceDependencies;
+      requires = config.nixflix.serviceDependencies;
       wantedBy = [ "multi-user.target" ];
 
       path = with pkgs; [
@@ -109,7 +105,6 @@ in
         Type = "oneshot";
         RemainAfterExit = true;
         TimeoutStartSec = 300;
-        ExecStartPre = waitForApiScript;
       };
 
       script = ''

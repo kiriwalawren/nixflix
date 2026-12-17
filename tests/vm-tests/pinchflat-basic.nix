@@ -50,7 +50,7 @@ pkgs.testers.runNixOSTest {
 
     print("Checking Pinchflat answers HTTP on its port...")
     machine.succeed(f"curl -sf http://127.0.0.1:{port}/healthcheck")
-    machine.succeed(f"curl -sf http://127.0.0.1:{port}/ | grep -qi pinchflat")
+    machine.succeed(f"curl -sf http://127.0.0.1:{port}/ | grep -i pinchflat")
 
     print("Checking the media directory ownership...")
     owner = machine.succeed("stat -c '%U:%G %a' /data/media/youtube").strip()

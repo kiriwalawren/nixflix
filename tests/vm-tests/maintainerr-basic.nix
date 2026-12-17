@@ -123,9 +123,9 @@ pkgsUnfree.testers.runNixOSTest {
     machine.wait_for_open_port(7878, timeout=180)
 
     # Wait for all configuration services
-    machine.wait_for_unit("sonarr-config.service", timeout=60)
-    machine.wait_for_unit("sonarr-anime-config.service", timeout=60)
-    machine.wait_for_unit("radarr-config.service", timeout=60)
+    machine.wait_for_unit("sonarr-setup.service", timeout=60)
+    machine.wait_for_unit("sonarr-anime-setup.service", timeout=60)
+    machine.wait_for_unit("radarr-setup.service", timeout=60)
 
     # Wait for all services to come back up after restart
     machine.wait_for_unit("sonarr.service", timeout=60)
@@ -139,7 +139,7 @@ pkgsUnfree.testers.runNixOSTest {
     machine.wait_for_unit("jellyfin.service", timeout=300)
     machine.wait_for_unit("jellyfin-api-key.service", timeout=300)
     machine.wait_for_unit("jellyfin-setup-wizard.service", timeout=180)
-    machine.wait_for_unit("jellyfin-system-config.service", timeout=180)
+    machine.wait_for_unit("jellyfin-system.service", timeout=180)
     machine.wait_for_unit("jellyfin-plugins.service", timeout=360)
     machine.wait_for_unit("jellyfin-libraries.service", timeout=300)
     machine.wait_for_unit("seerr.service", timeout=300)
@@ -147,7 +147,7 @@ pkgsUnfree.testers.runNixOSTest {
 
     # Wait for Seerr
     machine.wait_for_unit("seerr-setup.service", timeout=300)
-    machine.wait_for_unit("seerr-user-settings.service", timeout=300)
+    machine.wait_for_unit("seerr-users.service", timeout=300)
     machine.wait_for_unit("seerr-libraries.service", timeout=300)
     machine.wait_for_unit("seerr-jellyfin.service", timeout=300)
     machine.wait_for_unit("seerr-radarr.service", timeout=300)
@@ -157,7 +157,7 @@ pkgsUnfree.testers.runNixOSTest {
     machine.wait_for_unit("maintainerr.service", timeout=120)
     machine.wait_for_open_port(6246, timeout=120)
     machine.succeed("curl -fsS http://127.0.0.1:6246/")
-    machine.wait_for_unit("maintainerr-settings.service", timeout=120)
+    machine.wait_for_unit("maintainerr-setup.service", timeout=120)
 
     # Validate Maintainerr settings via API
     machine.succeed("curl -fsS http://127.0.0.1:6246/api/settings | jq -e '.media_server_type == \"jellyfin\"'")
@@ -222,7 +222,7 @@ pkgsUnfree.testers.runNixOSTest {
     machine.succeed("curl -fsS http://127.0.0.1:6246/api/overlays/templates | jq -e '[.[] | select(.isPreset == false)] | .[0].name == \"Test Pill\"'")
 
     def settings_started_at():
-        return int(machine.succeed("systemctl show -P ExecMainStartTimestampMonotonic maintainerr-settings.service"))
+        return int(machine.succeed("systemctl show -P ExecMainStartTimestampMonotonic maintainerr-setup.service"))
 
     # Reconfiguring Seerr or Jellyfin reapplies Maintainerr's settings and rules
     for service in ["seerr", "jellyfin-libraries"]:

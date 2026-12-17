@@ -6,6 +6,7 @@
 }:
 with lib;
 let
+  ready = import ../../lib/readyTargets.nix { app = "aurral"; };
   secrets = import ../../lib/secrets { inherit lib; };
   inherit (config) nixflix;
   cfg = nixflix.aurral;
@@ -32,7 +33,7 @@ let
     })"
   '';
 
-  slskdDeps = optional (slskdCfg.enable && nixflix.slskd.enable) "slskd.service";
+  slskdDeps = optional (slskdCfg.enable && nixflix.slskd.enable) "slskd-ready.target";
 in
 {
   config = mkIf (nixflix.enable && cfg.enable) {
@@ -43,10 +44,10 @@ in
       }
     ];
 
-    systemd.services.aurral-slskd = {
+    systemd.services.aurral-slskd = ready.mkSettingsService {
       description = "Configure Aurral's slskd integration";
-      after = [ "aurral-setup.service" ] ++ slskdDeps;
-      requires = [ "aurral-setup.service" ] ++ slskdDeps;
+      after = slskdDeps;
+      requires = slskdDeps;
       wantedBy = [ "multi-user.target" ];
 
       serviceConfig = {

@@ -107,8 +107,8 @@ pkgs.testers.runNixOSTest {
     client.wait_for_unit("wg.service", timeout=60)
     client.wait_for_unit("systemd-resolved.service")
     client.wait_for_unit("radarr.service", timeout=120)
-    # radarr-config restarts radarr once
-    client.wait_for_unit("radarr-config.service", timeout=120)
+    # radarr-setup restarts radarr once
+    client.wait_for_unit("radarr-setup.service", timeout=120)
     client.wait_for_unit("radarr.service", timeout=120)
     client.wait_until_succeeds("ip netns exec wg ping -c1 -W2 10.100.0.1", timeout=30)
 

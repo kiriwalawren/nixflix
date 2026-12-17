@@ -6,6 +6,7 @@
 }:
 with lib;
 let
+  ready = import ../../lib/readyTargets.nix { app = "seerr"; };
   secrets = import ../../lib/secrets { inherit lib; };
   inherit (config) nixflix;
   cfg = nixflix.seerr;
@@ -19,24 +20,8 @@ let
 in
 {
   config = mkIf (nixflix.enable && cfg.enable) {
-    systemd.services.seerr-setup = {
+    systemd.services.seerr-setup = ready.mkSetupService {
       description = "Complete Seerr initial setup with Jellyfin";
-      after = [
-        "seerr.service"
-      ]
-      ++ optionals nixflix.jellyfin.enable [
-        "jellyfin-setup-wizard.service"
-        "jellyfin-libraries.service"
-      ];
-      requires = [
-        "seerr.service"
-      ]
-      ++ optionals nixflix.jellyfin.enable [
-        "jellyfin-setup-wizard.service"
-        "jellyfin-libraries.service"
-      ];
-      before = [ "seerr-api-ready.target" ];
-      requiredBy = [ "seerr-api-ready.target" ];
       wantedBy = [ "multi-user.target" ];
 
       serviceConfig = {

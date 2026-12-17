@@ -24,17 +24,12 @@ let
       "-h /run/postgresql"
     else
       "-h ${escapeShellArg pgCfg.host} -p ${toString pgCfg.port} -U ${escapeShellArg cfg.user}";
-  waitForApiScript = pkgs.writeShellScript "seerr-wait-for-api" ''
-    echo "Waiting for Seerr's API..."
-    for _ in {1..240}; do
-      if ${pkgs.curl}/bin/curl -sf --max-time 10 -o /dev/null "http://${cfg.connectionAddress}:${toString cfg.port}/api/v1/settings/public"; then
-        exit 0
-      fi
-      sleep 1
-    done
-    echo "Timeout waiting for Seerr's API" >&2
-    exit 1
-  '';
+  waitForApiScript = import ../../lib/mkWaitForApi.nix { inherit pkgs; } {
+    app = "seerr";
+    name = "Seerr";
+    url = "http://${cfg.connectionAddress}:${toString cfg.port}/api/v1/settings/public";
+    seconds = 240;
+  };
 in
 {
   imports = [
@@ -219,26 +214,19 @@ in
             "nixflix-setup-dirs.service"
           ]
           ++ optional needsEnvFile "seerr-env.service"
-          ++ optional config.nixflix.jellyfin.enable "jellyfin-setup-wizard.service"
-          ++ optional config.nixflix.jellyfin.enable "jellyfin-plugins.service"
+          ++ optional config.nixflix.jellyfin.enable "jellyfin-ready.target"
           ++ optional config.nixflix.postgres.enable "postgresql-ready.target"
-          ++ optional config.nixflix.recyclarr.enable "recyclarr.service"
-          ++ optional (
-            config.nixflix.recyclarr.enable && config.nixflix.recyclarr.cleanupUnmanagedProfiles.enable
-          ) "recyclarr-cleanup-profiles.service";
+          ++ optional config.nixflix.recyclarr.enable "recyclarr-ready.target";
 
-          wants = [ "network-online.target" ] ++ optional config.nixflix.recyclarr.enable "recyclarr.service";
+          wants = [ "network-online.target" ];
 
           requires = [
             "nixflix-setup-dirs.service"
           ]
-          ++ optional config.nixflix.jellyfin.enable "jellyfin-setup-wizard.service"
-          ++ optional config.nixflix.jellyfin.enable "jellyfin-plugins.service"
+          ++ optional config.nixflix.jellyfin.enable "jellyfin-ready.target"
           ++ optional needsEnvFile "seerr-env.service"
           ++ optional config.nixflix.postgres.enable "postgresql-ready.target"
-          ++ optional (
-            config.nixflix.recyclarr.enable && config.nixflix.recyclarr.cleanupUnmanagedProfiles.enable
-          ) "recyclarr-cleanup-profiles.service";
+          ++ optional config.nixflix.recyclarr.enable "recyclarr-ready.target";
 
           wantedBy = [ "multi-user.target" ];
 

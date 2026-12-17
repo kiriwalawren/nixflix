@@ -6,10 +6,10 @@
 }:
 with lib;
 let
+  ready = import ../arr-common/readyTargets.nix "lidarr";
   cfg = config.nixflix.lidarr;
   naming = cfg.config.naming;
   mkSecureCurl = import ../../lib/mk-secure-curl.nix { inherit lib pkgs; };
-  mkWaitForApiScript = import ../arr-common/mkWaitForApiScript.nix { inherit lib pkgs; };
 in
 {
   options.nixflix.lidarr.config.naming = {
@@ -50,16 +50,15 @@ in
   };
 
   config = mkIf (config.nixflix.enable && cfg.enable && cfg.config.apiKey != null) {
-    systemd.services."lidarr-naming" = {
+    systemd.services."lidarr-naming" = ready.mkSettingsService {
       description = "Configure Lidarr track naming via API";
-      after = [ "lidarr-config.service" ] ++ config.nixflix.serviceDependencies;
-      requires = [ "lidarr-config.service" ] ++ config.nixflix.serviceDependencies;
+      after = config.nixflix.serviceDependencies;
+      requires = config.nixflix.serviceDependencies;
       wantedBy = [ "multi-user.target" ];
 
       serviceConfig = {
         Type = "oneshot";
         RemainAfterExit = true;
-        ExecStartPre = mkWaitForApiScript "lidarr" cfg;
       };
 
       script = ''

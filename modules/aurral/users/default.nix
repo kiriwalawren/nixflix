@@ -6,6 +6,7 @@
 }:
 with lib;
 let
+  ready = import ../../../lib/readyTargets.nix { app = "aurral"; };
   secrets = import ../../../lib/secrets { inherit lib; };
   inherit (config) nixflix;
   cfg = nixflix.aurral;
@@ -68,10 +69,9 @@ in
       }
     ];
 
-    systemd.services.aurral-users-config = {
+    systemd.services.aurral-users = ready.mkSettingsService {
       description = "Configure Aurral users via API";
-      after = [ "aurral-setup.service" ];
-      requires = [ "aurral-setup.service" ];
+      aliases = [ "aurral-users-config.service" ];
       wantedBy = [ "multi-user.target" ];
 
       serviceConfig = {

@@ -16,6 +16,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - `maintainerr.service` now waits for all of Seerr's configuration when `nixflix.seerr` is enabled, does not start if any of Seerr's `seerr-*` services fails, and restarts when Seerr is reconfigured
 - `openFirewall = true` now defaults the service's bind address to `0.0.0.0` ([#453](https://github.com/kiriwalawren/nixflix/issues/453))
+- Some services have new names, such as `radarr-setup` instead of `radarr-config`. If you change one through `systemd.services`, the build tells you its new name
 
 ### Fixed
 
@@ -26,6 +27,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Fix packaged Jellyfin plugins being installed without their `meta.json`, which left Jellyfin's auto-update enabled for them
 - Fix the AniDB plugin being configured but never installed when `sonarr-anime` or `radarr-anime` is enabled
 - Fix secrets being visible to other local users in the process list during setup
+- Fix API keys being written to the log when Prowlarr cannot save an indexer or application
 - Fix `nixflix.aurral.vpn.enable` not confining Aurral to the VPN, so its traffic bypassed it
 - Fix the reverse proxy and other services not reaching Jellyfin, SABnzbd and slskd when they listen on a specific address
 - Fix qBittorrent's web UI only listening on `127.0.0.1` with `openFirewall = true`

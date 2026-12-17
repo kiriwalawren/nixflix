@@ -108,6 +108,7 @@ in
 
         radarr = mkArr "Radarr" 7878 "/media/movies";
         sonarr = mkArr "Sonarr" 8989 "/media/tv";
+        lidarr = mkArr "Lidarr" 8686 "/media/music";
 
         prowlarr = {
           enable = true;
@@ -117,6 +118,15 @@ in
               username = "admin";
               password = secret "ProwlarrPassword";
             };
+          };
+        };
+
+        torrentClients.qbittorrent = {
+          enable = true;
+          password = secret "Qbittorrent";
+          serverConfig = {
+            LegalNotice.Accepted = true;
+            Preferences.WebUI.LocalHostAuth = false;
           };
         };
 

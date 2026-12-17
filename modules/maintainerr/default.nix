@@ -6,6 +6,7 @@
 }:
 with lib;
 let
+  ready = import ../../lib/readyTargets.nix { app = "maintainerr"; };
   inherit (import ../../lib/mkVirtualHosts.nix { inherit lib config; }) mkVirtualHost;
   network = import ../../lib/network.nix {
     inherit lib config;
@@ -109,21 +110,39 @@ in
         };
       };
 
+      systemd.targets = ready.mkTargets "Maintainerr";
+
       systemd.services.maintainerr = {
         description = "Maintainerr media library maintenance";
         after = [
           "network-online.target"
           "nixflix-setup-dirs.service"
-          "jellyfin-libraries.service"
+          "jellyfin-ready.target"
         ]
-        ++ optional config.nixflix.seerr.enable "seerr-ready.target"
+        ++ map (app: "${app}-ready.target") (
+          filter (app: config.nixflix.${app}.enable) [
+            "seerr"
+            "radarr"
+            "radarr-anime"
+            "sonarr"
+            "sonarr-anime"
+          ]
+        )
         ++ config.nixflix.serviceDependencies;
         wants = [ "network-online.target" ];
         requires = [
           "nixflix-setup-dirs.service"
-          "jellyfin-libraries.service"
+          "jellyfin-ready.target"
         ]
-        ++ optional config.nixflix.seerr.enable "seerr-ready.target"
+        ++ map (app: "${app}-ready.target") (
+          filter (app: config.nixflix.${app}.enable) [
+            "seerr"
+            "radarr"
+            "radarr-anime"
+            "sonarr"
+            "sonarr-anime"
+          ]
+        )
         ++ config.nixflix.serviceDependencies;
         wantedBy = [ "multi-user.target" ];
 
@@ -140,6 +159,12 @@ in
           Group = cfg.group;
           WorkingDirectory = cfg.dataDir;
           ExecStart = "${getExe cfg.package}";
+          ExecStartPost = import ../../lib/mkWaitForApi.nix { inherit pkgs; } {
+            app = "maintainerr";
+            name = "Maintainerr";
+            url = "http://${cfg.connectionAddress}:${toString cfg.port}/api/settings";
+          };
+          TimeoutStartSec = 180;
           Restart = "on-failure";
 
           NoNewPrivileges = true;

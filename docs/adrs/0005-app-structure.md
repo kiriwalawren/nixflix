@@ -30,6 +30,8 @@ Sonarr, Radarr, Lidarr and Prowlarr get these parts from `modules/arr-common`. W
 
 Services are named `<app>-<thing>`, such as `seerr-radarr` or `jellyfin-libraries`. We do not add `-config` or `-settings`, because configuring the app is what all of these services do.
 
+When a service is renamed, its old name becomes an alias, so it still works in `systemctl` and in dependencies. `modules/renamedServices.nix` stops the build when a configuration still changes the service under its old name.
+
 ### Files
 
 Start with the first layout that fits:
@@ -41,6 +43,8 @@ Start with the first layout that fits:
 | One folder per service, with `options.nix` and `default.nix` | A service and its options no longer fit in one file | `jellyfin/users/` |
 
 Consider the next layout at about 300 lines. This is a guideline, not a limit. Split earlier when one part hides the other, such as a small service below hundreds of lines of options.
+
+Options are not split any further. A long list of options stays in one file, however long it gets. It is simple to read from top to bottom, and dividing it only makes an option harder to find.
 
 Each service moves on its own. One large service does not force the rest of the app into folders. In Aurral, only `users` has one.
 
@@ -63,7 +67,7 @@ When several apps need the same kind of connection, it gets a shared module. Dow
 - Keep options and services in separate files everywhere. Small options are easier to understand next to the service that uses them.
 - Set a fixed line limit. Some files are long but simple, and others are hard to read well below any limit.
 - Put every connection between apps in a shared module. Most connections are used by one app, and the module would have to know the details of every app.
-- Rename the existing services. Users who override or depend on a service by name would have to change their configuration.
+- Only use these names for new services, and keep the existing ones. No configuration would have to change, but old and new names would exist side by side, and contributors copy what they see.
 
 ## Consequences
 
@@ -75,6 +79,6 @@ Better:
 
 Worse:
 
-- Old and new names exist side by side until the old services are changed.
+- Users who change a service under its old name have to update their configuration.
 - When to split a file is a judgement, so reviewers may disagree.
 - Splitting a file that has grown makes its history harder to follow.

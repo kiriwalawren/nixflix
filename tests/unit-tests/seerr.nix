@@ -113,7 +113,7 @@ in
       && systemdUnits ? seerr-setup
       && systemdUnits ? seerr-jellyfin
       && systemdUnits ? seerr-libraries
-      && systemdUnits ? seerr-user-settings
+      && systemdUnits ? seerr-users
     );
 
   # nixflix.seerr drives the 3.5.0+ library endpoints, so a package below that
@@ -275,7 +275,7 @@ in
       ];
       setupServices = [
         "seerr-setup"
-        "seerr-network-settings"
+        "seerr-network"
       ];
       settingsServices = lib.subtractLists (prerequisites ++ setupServices) (
         lib.filter (lib.hasPrefix "seerr-") (lib.attrNames services)
@@ -310,7 +310,7 @@ in
       ${lib.concatMapStringsSep "\n"
         (name: check "${name} waits for seerr-api-ready" (waitsFor "seerr-api-ready" services.${name}))
         [
-          "seerr-user-settings"
+          "seerr-users"
           "seerr-notifications"
         ]
       }
@@ -351,7 +351,7 @@ in
             user._secret = "/run/secrets/seerr-proxy-user";
             password._secret = "/run/secrets/seerr-proxy-password";
           };
-        }).config.systemd.services.seerr-network-settings.script;
+        }).config.systemd.services.seerr-network.script;
     in
     assertTest "seerr-network-proxy-secret" (
       lib.hasInfix "--rawfile nixflixSecret0Content /run/secrets/seerr-proxy-password" script

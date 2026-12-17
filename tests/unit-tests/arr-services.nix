@@ -32,7 +32,7 @@
       ];
       systemdUnits = config.config.systemd.services;
       hasAllServices =
-        systemdUnits ? sonarr && systemdUnits ? sonarr-config && systemdUnits ? sonarr-rootfolders;
+        systemdUnits ? sonarr && systemdUnits ? sonarr-setup && systemdUnits ? sonarr-rootfolders;
     in
     assertTest "sonarr-service-generation" hasAllServices;
 
@@ -62,7 +62,7 @@
       systemdUnits = config.config.systemd.services;
       hasAllServices =
         systemdUnits ? sonarr-anime
-        && systemdUnits ? sonarr-anime-config
+        && systemdUnits ? sonarr-anime-setup
         && systemdUnits ? sonarr-anime-rootfolders;
     in
     assertTest "sonarr-anime-service-generation" hasAllServices;
@@ -92,7 +92,7 @@
       ];
       systemdUnits = config.config.systemd.services;
       hasAllServices =
-        systemdUnits ? radarr && systemdUnits ? radarr-config && systemdUnits ? radarr-rootfolders;
+        systemdUnits ? radarr && systemdUnits ? radarr-setup && systemdUnits ? radarr-rootfolders;
     in
     assertTest "radarr-service-generation" hasAllServices;
 
@@ -122,7 +122,7 @@
       systemdUnits = config.config.systemd.services;
       hasAllServices =
         systemdUnits ? radarr-anime
-        && systemdUnits ? radarr-anime-config
+        && systemdUnits ? radarr-anime-setup
         && systemdUnits ? radarr-anime-rootfolders;
     in
     assertTest "radarr-anime-service-generation" hasAllServices;
@@ -169,7 +169,7 @@
     in
     pkgs.runCommand "unit-test-prowlarr-service-generation" { } ''
       ${check "prowlarr services are generated" (
-        systemdUnits ? prowlarr && systemdUnits ? prowlarr-config && systemdUnits ? prowlarr-indexers
+        systemdUnits ? prowlarr && systemdUnits ? prowlarr-setup && systemdUnits ? prowlarr-indexers
       )}
       ${check "schemaName is used for schema lookup" (
         lib.hasInfix "--arg name 'Generic Torznab' '.[] | select(.name == $name)" indexersScript
@@ -352,11 +352,11 @@
       ${check "sabnzbd connectionAddress is 127.0.0.1 (not 0.0.0.0)" (
         sabnzbdCfg.connectionAddress == "127.0.0.1"
       )}
-      ${check "radarr-downloadclients ExecStartPre uses connectionAddress" (
-        lib.hasInfix "127.0.0.1" downloadClientsService.serviceConfig.ExecStartPre
+      ${check "radarr-downloadclients script uses connectionAddress" (
+        lib.hasInfix "127.0.0.1" downloadClientsService.script
       )}
-      ${check "radarr-downloadclients ExecStartPre does not use 0.0.0.0" (
-        !lib.hasInfix "0.0.0.0" downloadClientsService.serviceConfig.ExecStartPre
+      ${check "radarr-downloadclients script does not use 0.0.0.0" (
+        !lib.hasInfix "0.0.0.0" downloadClientsService.script
       )}
       ${check "radarr-downloadclients script uses connectionAddress" (
         lib.hasInfix "127.0.0.1" downloadClientsService.script
@@ -693,16 +693,16 @@
     in
     pkgs.runCommand "unit-test-wildcard-bind-api-address" { } ''
       ${check "radarr binds to 0.0.0.0" (cfg.nixflix.radarr.config.hostConfig.bindAddress == "0.0.0.0")}
-      ${check "radarr-config still writes the 0.0.0.0 bind address" (
-        lib.hasInfix "0.0.0.0" units.radarr-config.script
+      ${check "radarr-setup still writes the 0.0.0.0 bind address" (
+        lib.hasInfix "0.0.0.0" units.radarr-setup.script
       )}
       ${check "API scripts are generated" (apiScripts != [ ])}
       ${check "wait-for-api scripts are generated" (waitScripts != [ ])}
       ${check "no API script calls the wildcard address" (
         lib.all (script: !lib.hasInfix "http://0.0.0.0" script) apiScripts
       )}
-      ${check "radarr-config calls 127.0.0.1" (
-        lib.hasInfix "http://127.0.0.1:7878" units.radarr-config.script
+      ${check "radarr-setup calls 127.0.0.1" (
+        lib.hasInfix "http://127.0.0.1:7878" units.radarr-setup.script
       )}
       ${check "lidarr-qualityprofiles calls 127.0.0.1" (
         lib.hasInfix "http://127.0.0.1:8686" units.lidarr-qualityprofiles.script

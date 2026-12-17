@@ -6,6 +6,7 @@
 }:
 with lib;
 let
+  ready = import ../../../../lib/readyTargets.nix { app = "maintainerr"; };
   cfg = config.nixflix.maintainerr;
   maintainerrUrl = "http://${cfg.connectionAddress}:${toString cfg.port}";
 
@@ -83,7 +84,7 @@ in
       }
     ];
 
-    systemd.services.maintainerr-overlay-templates = {
+    systemd.services.maintainerr-overlay-templates = ready.mkSettingsService {
       description = "Configure Maintainerr overlay templates via API";
       after = [ "maintainerr-overlays.service" ];
       requires = [ "maintainerr-overlays.service" ];

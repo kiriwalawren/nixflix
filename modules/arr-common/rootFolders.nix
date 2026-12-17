@@ -7,12 +7,12 @@
 }:
 with lib;
 let
+  ready = import ./readyTargets.nix serviceName;
   cfg = config.nixflix.${serviceName};
   inherit (import ./utils.nix { inherit lib pkgs serviceName; })
     usesMediaDirs
     capitalizedName
     mkSecureCurl
-    mkWaitForApiScript
     ;
 in
 {
@@ -42,16 +42,15 @@ in
         && cfg.config.rootFolders != [ ]
       )
       {
-        systemd.services."${serviceName}-rootfolders" = {
+        systemd.services."${serviceName}-rootfolders" = ready.mkSettingsService {
           description = "Configure ${serviceName} root folders via API";
-          after = [ "${serviceName}-config.service" ] ++ config.nixflix.serviceDependencies;
-          requires = [ "${serviceName}-config.service" ] ++ config.nixflix.serviceDependencies;
+          after = config.nixflix.serviceDependencies;
+          requires = config.nixflix.serviceDependencies;
           wantedBy = [ "multi-user.target" ];
 
           serviceConfig = {
             Type = "oneshot";
             RemainAfterExit = true;
-            ExecStartPre = mkWaitForApiScript serviceName cfg;
           };
 
           script = ''

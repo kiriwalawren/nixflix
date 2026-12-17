@@ -143,7 +143,7 @@ pkgsUnfree.testers.runNixOSTest {
 
       # Arr apps validate OIDC discovery while applying their host configuration.
       systemd.services =
-        pkgs.lib.genAttrs [ "radarr-config" "radarr-anime-config" "sonarr-config" "sonarr-anime-config" ]
+        pkgs.lib.genAttrs [ "radarr-setup" "radarr-anime-setup" "sonarr-setup" "sonarr-anime-setup" ]
           (_: {
             after = [
               "dex.service"
@@ -172,7 +172,7 @@ pkgsUnfree.testers.runNixOSTest {
         ("sonarr", 8989, "11111111111111111111111111111111"),
         ("sonarr-anime", 8990, "22222222222222222222222222222222"),
     ]:
-        machine.wait_for_unit(f"{name}-config.service", timeout=240)
+        machine.wait_for_unit(f"{name}-setup.service", timeout=240)
         machine.wait_for_open_port(port, timeout=120)
         machine.succeed(
             f"curl -fsS -H 'X-Api-Key: {api_key}' "

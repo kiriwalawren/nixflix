@@ -7,6 +7,7 @@
 }:
 with lib;
 let
+  ready = import ./readyTargets.nix serviceName;
   cfg = config.nixflix.${serviceName};
   inherit (import ./utils.nix { inherit lib pkgs serviceName; })
     usesMediaDirs
@@ -232,10 +233,8 @@ in
         let
           mm = cfg.config.mediaManagement;
         in
-        {
+        ready.mkSettingsService {
           description = "Configure ${capitalizedName} media management via API";
-          after = [ "${serviceName}-config.service" ];
-          requires = [ "${serviceName}-config.service" ];
           wantedBy = [ "multi-user.target" ];
 
           serviceConfig = {

@@ -85,7 +85,7 @@ pkgsUnfree.testers.runNixOSTest {
     # Wait for configuration services to complete
     machine.wait_for_unit("qbittorrent.service", timeout=180)
     machine.wait_for_unit("flaresolverr.service", timeout=180)
-    machine.wait_for_unit("prowlarr-config.service", timeout=180)
+    machine.wait_for_unit("prowlarr-setup.service", timeout=180)
 
     # Wait for prowlarr to come back up after restart
     machine.wait_for_unit("prowlarr.service", timeout=60)

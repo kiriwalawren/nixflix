@@ -117,6 +117,16 @@ pkgsUnfree.testers.runNixOSTest {
     # Verify tmpfile configuration
     machine.wait_for_unit("multi-user.target")
     machine.wait_for_unit("systemd-tmpfiles-setup.service")
+
+    # Every app is ready, and systemd did not have to drop a job to break a cycle
+    targets = machine.succeed(
+        "systemctl list-unit-files --type=target --no-legend '*-ready.target' | cut -d' ' -f1"
+    ).split()
+    assert len(targets) > 8, f"Expected more ready targets, got {targets}"
+    for target in targets:
+        machine.wait_for_unit(target, timeout=300)
+    machine.fail("journalctl -b | grep -i 'ordering cycle'")
+    machine.succeed("test -z \"$(systemctl --failed --no-legend)\"")
     machine.succeed("systemd-tmpfiles --create --dry-run")
 
     # Wait for all services to start (longer timeout for initial DB migrations)
@@ -136,11 +146,11 @@ pkgsUnfree.testers.runNixOSTest {
     machine.wait_for_open_port(8080, timeout=60)
 
     # Wait for all configuration services
-    machine.wait_for_unit("prowlarr-config.service", timeout=60)
-    machine.wait_for_unit("sonarr-config.service", timeout=60)
-    machine.wait_for_unit("sonarr-anime-config.service", timeout=60)
-    machine.wait_for_unit("radarr-config.service", timeout=60)
-    machine.wait_for_unit("lidarr-config.service", timeout=60)
+    machine.wait_for_unit("prowlarr-setup.service", timeout=60)
+    machine.wait_for_unit("sonarr-setup.service", timeout=60)
+    machine.wait_for_unit("sonarr-anime-setup.service", timeout=60)
+    machine.wait_for_unit("radarr-setup.service", timeout=60)
+    machine.wait_for_unit("lidarr-setup.service", timeout=60)
 
     # Wait for all services to come back up after restart
     machine.wait_for_unit("prowlarr.service", timeout=60)

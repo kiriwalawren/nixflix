@@ -6,6 +6,7 @@
 }:
 with lib;
 let
+  ready = import ../../lib/readyTargets.nix { app = "aurral"; };
   secrets = import ../../lib/secrets { inherit lib; };
   inherit (config) nixflix;
   cfg = nixflix.aurral;
@@ -32,7 +33,7 @@ let
     })"
   '';
 
-  prowlarrDeps = optional (prowlarrCfg.enable && nixflix.prowlarr.enable) "prowlarr-config.service";
+  prowlarrDeps = optional (prowlarrCfg.enable && nixflix.prowlarr.enable) "prowlarr-ready.target";
 in
 {
   config = mkIf (nixflix.enable && cfg.enable) {
@@ -43,10 +44,10 @@ in
       }
     ];
 
-    systemd.services.aurral-prowlarr = {
+    systemd.services.aurral-prowlarr = ready.mkSettingsService {
       description = "Configure Aurral's Prowlarr integration";
-      after = [ "aurral-setup.service" ] ++ prowlarrDeps;
-      requires = [ "aurral-setup.service" ] ++ prowlarrDeps;
+      after = prowlarrDeps;
+      requires = prowlarrDeps;
       wantedBy = [ "multi-user.target" ];
 
       serviceConfig = {
