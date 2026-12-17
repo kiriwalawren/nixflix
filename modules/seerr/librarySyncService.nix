@@ -23,6 +23,8 @@ in
         "seerr-jellyfin.service"
       ]
       ++ optional nixflix.jellyfin.enable "jellyfin-libraries.service";
+      before = [ "seerr-ready.target" ];
+      requiredBy = [ "seerr-ready.target" ];
       wantedBy = [ "multi-user.target" ];
 
       serviceConfig = {

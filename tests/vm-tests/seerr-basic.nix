@@ -100,6 +100,7 @@ pkgs.testers.runNixOSTest {
 
     # Started manually in testScript to reproduce https://github.com/kiriwalawren/nixflix/issues/265.
     systemd.services.seerr-setup.wantedBy = lib.mkForce [ ];
+    systemd.targets.seerr-api-ready.wantedBy = lib.mkForce [ ];
     systemd.targets.seerr-ready.wantedBy = lib.mkForce [ ];
     systemd.services.seerr-user-settings.wantedBy = lib.mkForce [ ];
     systemd.services.seerr-jellyfin.wantedBy = lib.mkForce [ ];
@@ -168,11 +169,11 @@ pkgs.testers.runNixOSTest {
         status = json.loads(machine.succeed(f"curl -sf {base_url}/status"))
         assert status["restartRequired"] == False, f"Expected network settings applied, got {status}"
 
-    # Pulls in seerr-ready.target, so network settings are applied and Seerr restarted first
+    # Pulls in seerr-api-ready.target, so network settings are applied and Seerr restarted first
     initial_pid = seerr_pid()
     machine.succeed("systemctl start seerr-user-settings.service")
     machine.wait_for_unit("seerr-user-settings.service", timeout=300)
-    machine.wait_for_unit("seerr-ready.target", timeout=60)
+    machine.wait_for_unit("seerr-api-ready.target", timeout=60)
     assert seerr_pid() != initial_pid, "Expected Seerr to restart for its network settings"
     assert started_at("seerr-user-settings.service") > started_at("seerr.service"), "User settings were written before Seerr restarted"
     assert_network_settings()
@@ -286,5 +287,9 @@ pkgs.testers.runNixOSTest {
     slack = json.loads(machine.succeed(f"curl -sf -b {cookie_file} {base_url}/settings/notifications/slack"))
     assert slack["enabled"] == False, f"Expected slack disabled, got {slack}"
     assert slack["options"]["webhookUrl"] == "https://slack.example/ui", f"Expected slack settings kept, got {slack}"
+
+    # Everything nixflix configures in Seerr succeeded
+    machine.succeed("systemctl start seerr-ready.target")
+    machine.succeed("systemctl is-active seerr-ready.target")
   '';
 }

@@ -13,8 +13,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
-- `maintainerr.service` now waits for Seerr to be configured when `nixflix.seerr` is enabled, and does not start if Seerr's setup fails
-- `maintainerr.service` keeps running when Jellyfin's libraries are reconfigured. Its settings are still reapplied
+- `maintainerr.service` now waits for all of Seerr's configuration when `nixflix.seerr` is enabled, does not start if any of Seerr's `seerr-*` services fails, and restarts when Seerr is reconfigured
 - `openFirewall = true` now defaults the service's bind address to `0.0.0.0` ([#453](https://github.com/kiriwalawren/nixflix/issues/453))
 
 ### Fixed

@@ -18,19 +18,26 @@ in
   imports = [ ./options.nix ];
 
   config = mkIf (nixflix.enable && cfg.enable) {
-    systemd.targets.seerr-ready = {
-      description = "Seerr is set up and will not be restarted by nixflix";
-      after = [ "seerr-setup.service" ];
-      requires = [ "seerr-setup.service" ];
-      wantedBy = [ "multi-user.target" ];
+    systemd.targets = {
+      seerr-api-ready = {
+        description = "Seerr's API is ready and nixflix is done restarting Seerr";
+        wantedBy = [ "multi-user.target" ];
+      };
+
+      seerr-ready = {
+        description = "Seerr is fully configured by nixflix";
+        after = [ "seerr-api-ready.target" ];
+        requires = [ "seerr-api-ready.target" ];
+        wantedBy = [ "multi-user.target" ];
+      };
     };
 
     systemd.services.seerr-network-settings = {
       description = "Configure Seerr network settings";
       after = [ "seerr-setup.service" ];
       requires = [ "seerr-setup.service" ];
-      before = [ "seerr-ready.target" ];
-      requiredBy = [ "seerr-ready.target" ];
+      before = [ "seerr-api-ready.target" ];
+      requiredBy = [ "seerr-api-ready.target" ];
 
       serviceConfig = {
         Type = "oneshot";

@@ -1,0 +1,25 @@
+# Architecture Decision Records
+
+An architecture decision record (ADR) explains one decision about how nixflix is built: why it was needed, what we chose, and what we turned down. ADRs are for contributors and are not part of the published documentation.
+
+## When to write one
+
+Write an ADR when a decision affects several modules, or when a contributor would otherwise have to work out the reasons again. Fixes and changes within one module do not need one.
+
+## How to write one
+
+Create `NNNN-title-with-dashes.md` with the next free number and add it to the list below. Keep it to a page or two, with these sections:
+
+- Status: Proposed, Accepted, Deprecated, or Superseded by another ADR, with the date
+- Context: the problem and what makes it hard
+- Decision: what we do, in the active voice ("We will ...")
+- Considered Options: what else we looked at, and why not
+- Consequences: what gets better, and what gets worse
+
+Numbers are never reused. If a decision is reversed, keep its ADR, mark it as superseded, and link to the new one.
+
+The format is based on [Michael Nygard's](https://www.cognitect.com/blog/2011/11/15/documenting-architecture-decisions), with Considered Options from [MADR](https://adr.github.io/madr/).
+
+## Decisions
+
+- [0001: Two ready targets per app](0001-two-ready-targets-per-app.md)
