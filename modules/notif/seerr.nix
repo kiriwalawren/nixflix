@@ -86,8 +86,8 @@ in
 
     systemd.services.seerr-notifications = {
       description = "Configure Seerr notification agents via API";
-      after = [ "seerr-setup.service" ] ++ unique (concatMap (n: n.dependencies) (attrValues targets));
-      requires = [ "seerr-setup.service" ] ++ unique (concatMap (n: n.dependencies) (attrValues targets));
+      after = [ "seerr-ready.target" ] ++ unique (concatMap (n: n.dependencies) (attrValues targets));
+      requires = [ "seerr-ready.target" ] ++ unique (concatMap (n: n.dependencies) (attrValues targets));
       wantedBy = [ "multi-user.target" ];
 
       serviceConfig = {

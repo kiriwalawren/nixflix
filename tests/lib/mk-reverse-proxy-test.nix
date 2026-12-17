@@ -51,6 +51,7 @@ pkgsUnfree.testers.runNixOSTest {
       seerr = {
         enable = true;
         apiKey._secret = pkgs.writeText "seerr-apikey" "seerr555555555555555555";
+        settings.network.trustProxy = true;
       };
 
       prowlarr = {
@@ -172,7 +173,7 @@ pkgsUnfree.testers.runNixOSTest {
     # Wait for seerr
     machine.wait_for_unit("seerr.service", timeout=300)
     machine.wait_for_open_port(5055, timeout=300)
-    machine.wait_for_unit("seerr-setup.service", timeout=300)
+    machine.wait_for_unit("seerr-ready.target", timeout=300)
 
     # --- Test exposed services are accessible via reverse proxy ---
 
@@ -214,6 +215,15 @@ pkgsUnfree.testers.runNixOSTest {
 
     print("Testing Seerr via reverse proxy...")
     machine.succeed('curl -f "http://seerr.nixflix/api/v1/status"')
+
+    print("Testing that clients cannot forge their IP address to Seerr...")
+    machine.succeed(
+        "curl -s -X POST -H 'Content-Type: application/json' -H 'X-Forwarded-For: 203.0.113.7' "
+        "-d '{\"email\": \"nobody@example.com\", \"password\": \"wrongpassword\"}' http://seerr.nixflix/api/v1/auth/local"
+    )
+    login = machine.wait_until_succeeds("journalctl -u seerr.service | grep -F nobody@example.com", timeout=30)
+    assert "127.0.0.1" in login, f"Expected Seerr to log the client's real IP, got {login}"
+    assert "203.0.113.7" not in login, f"Seerr trusted a forged client IP: {login}"
 
     # --- Test unexposed service (lidarr) is NOT accessible via reverse proxy ---
 

@@ -9,13 +9,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Added
 
 - `cleanupLeftoverFolders` option for Maintainerr rules, to remove folders left behind by deletes
+- `nixflix.seerr.settings.network` sets Seerr's network settings, such as `trustProxy` for seeing real client IPs behind a reverse proxy. These replace network settings made in Seerr's UI, and Seerr is restarted when they differ ([#461](https://github.com/kiriwalawren/nixflix/issues/461))
 
 ### Changed
 
+- `maintainerr.service` now waits for Seerr to be configured when `nixflix.seerr` is enabled, and does not start if Seerr's setup fails
+- `maintainerr.service` keeps running when Jellyfin's libraries are reconfigured. Its settings are still reapplied
 - `openFirewall = true` now defaults the service's bind address to `0.0.0.0` ([#453](https://github.com/kiriwalawren/nixflix/issues/453))
 
 ### Fixed
 
+- nginx now overwrites the `X-Forwarded-For` header for Seerr instead of appending to it, so clients cannot forge their IP address. If nginx is behind another proxy, set `set_real_ip_from` and `real_ip_header` ([#461](https://github.com/kiriwalawren/nixflix/issues/461))
 - Fix `maintainerr-rules.service` failing when Jellyfin is not ready ([#452](https://github.com/kiriwalawren/nixflix/issues/452))
 - Fix VPN port mappings capturing traffic the host forwards (e.g. as a Tailscale exit node) to those ports on other hosts
 - Fix catalog Jellyfin plugins without an `overview` (File Transformation, JellyBridge, SponsorBlock) failing to evaluate

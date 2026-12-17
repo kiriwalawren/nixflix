@@ -18,8 +18,8 @@ in
   config = mkIf (nixflix.enable && cfg.enable) {
     systemd.services.seerr-user-settings = {
       description = "Configure Seerr default user settings";
-      after = [ "seerr-setup.service" ];
-      requires = [ "seerr-setup.service" ];
+      after = [ "seerr-ready.target" ];
+      requires = [ "seerr-ready.target" ];
       wantedBy = [ "multi-user.target" ];
 
       serviceConfig = {

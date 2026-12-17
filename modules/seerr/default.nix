@@ -24,6 +24,7 @@ in
   imports = [
     ./jellyfin
     ./librarySyncService.nix
+    ./network
     ./options.nix
     ./radarr
     ./setupService.nix
@@ -38,6 +39,7 @@ in
       inherit (cfg) port;
       upstreamHost = cfg.connectionAddress;
       themeParkService = "overseerr";
+      overwriteForwardedFor = true;
     })
     {
       assertions =
@@ -64,6 +66,10 @@ in
           {
             assertion = cfg.jellyfin.adminUsername != null && cfg.jellyfin.adminPassword != null;
             message = "Seerr requires Jellyfin admin credentials. Either enable `nixflix.jellyfin` with an admin user, or set `nixflix.seerr.jellyfin.adminUsername` and `nixflix.seerr.jellyfin.adminPassword`.";
+          }
+          {
+            assertion = cfg.settings.network.proxy.enabled -> cfg.settings.network.proxy.hostname != "";
+            message = "`nixflix.seerr.settings.network.proxy.enabled` is true, but no proxy server is set. Set `nixflix.seerr.settings.network.proxy.hostname`.";
           }
           {
             assertion = radarrDefaultCount <= 2;
