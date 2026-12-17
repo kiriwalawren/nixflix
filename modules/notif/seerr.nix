@@ -13,7 +13,6 @@ let
   seerrCfg = nixflix.seerr;
   mkSecureCurl = import ../../lib/mk-secure-curl.nix { inherit lib pkgs; };
   jq = "${pkgs.jq}/bin/jq";
-  curl = "${pkgs.curl}/bin/curl";
   baseUrl = "http://${seerrCfg.connectionAddress}:${toString seerrCfg.port}/api/v1/settings/notifications";
 
   connectors = filterAttrs (_: n: (n._seerr or null) != null) (
@@ -86,14 +85,18 @@ in
 
     systemd.services.seerr-notifications = {
       description = "Configure Seerr notification agents via API";
-      after = [ "seerr-ready.target" ] ++ unique (concatMap (n: n.dependencies) (attrValues targets));
-      requires = [ "seerr-ready.target" ] ++ unique (concatMap (n: n.dependencies) (attrValues targets));
+      after = [ "seerr-api-ready.target" ] ++ unique (concatMap (n: n.dependencies) (attrValues targets));
+      requires = [
+        "seerr-api-ready.target"
+      ]
+      ++ unique (concatMap (n: n.dependencies) (attrValues targets));
+      before = [ "seerr-ready.target" ];
+      requiredBy = [ "seerr-ready.target" ];
       wantedBy = [ "multi-user.target" ];
 
       serviceConfig = {
         Type = "oneshot";
         RemainAfterExit = true;
-        ExecStartPre = "${curl} --retry 30 --retry-delay 2 --retry-connrefused -so /dev/null ${baseUrl}/api/v1/status";
       };
 
       script = ''

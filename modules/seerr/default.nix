@@ -19,6 +19,17 @@ let
       "-h /run/postgresql"
     else
       "-h ${escapeShellArg pgCfg.host} -p ${toString pgCfg.port} -U ${escapeShellArg cfg.user}";
+  waitForApiScript = pkgs.writeShellScript "seerr-wait-for-api" ''
+    echo "Waiting for Seerr's API..."
+    for _ in {1..240}; do
+      if ${pkgs.curl}/bin/curl -sf --max-time 10 -o /dev/null "http://${cfg.connectionAddress}:${toString cfg.port}/api/v1/settings/public"; then
+        exit 0
+      fi
+      sleep 1
+    done
+    echo "Timeout waiting for Seerr's API" >&2
+    exit 1
+  '';
 in
 {
   imports = [
@@ -272,8 +283,10 @@ in
             Group = cfg.group;
             WorkingDirectory = cfg.dataDir;
             Restart = "on-failure";
+            TimeoutStartSec = 300;
 
             ExecStart = "${getExe cfg.package}";
+            ExecStartPost = waitForApiScript;
 
             # Security hardening
             NoNewPrivileges = true;

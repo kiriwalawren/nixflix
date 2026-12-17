@@ -5,6 +5,7 @@ site_url: https://kiriwalawren.github.io/nixflix
 repo_url: https://github.com/kiriwalawren/nixflix
 repo_name: kiriwalawren/nixflix
 edit_uri: edit/main/docs/
+exclude_docs: adrs/
 theme:
   name: material
   logo: assets/logo.svg

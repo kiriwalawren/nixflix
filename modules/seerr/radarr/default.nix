@@ -202,6 +202,8 @@ in
         nixflix.recyclarr.enable && nixflix.recyclarr.cleanupUnmanagedProfiles.enable
       ) "recyclarr-cleanup-profiles.service";
 
+      before = [ "seerr-ready.target" ];
+      requiredBy = [ "seerr-ready.target" ];
       wantedBy = [ "multi-user.target" ];
 
       serviceConfig = {

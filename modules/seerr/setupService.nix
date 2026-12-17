@@ -35,6 +35,8 @@ in
         "jellyfin-setup-wizard.service"
         "jellyfin-libraries.service"
       ];
+      before = [ "seerr-api-ready.target" ];
+      requiredBy = [ "seerr-api-ready.target" ];
       wantedBy = [ "multi-user.target" ];
 
       serviceConfig = {
@@ -46,14 +48,6 @@ in
         set -euo pipefail
 
         BASE_URL="${baseUrl}"
-
-        echo "Waiting for Seerr..."
-        for i in {1..60}; do
-          if ${pkgs.curl}/bin/curl -sf "$BASE_URL/api/v1/status" >/dev/null 2>&1; then
-            break
-          fi
-          sleep 1
-        done
 
         # Check if already initialized
         STATUS_RESPONSE=$(${pkgs.curl}/bin/curl -s "$BASE_URL/api/v1/settings/public")

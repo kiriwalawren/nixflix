@@ -221,22 +221,18 @@ pkgsUnfree.testers.runNixOSTest {
     machine.succeed("curl -fsS http://127.0.0.1:6246/api/overlays/templates | jq -e '[.[] | select(.isPreset == false)] | length == 1'")
     machine.succeed("curl -fsS http://127.0.0.1:6246/api/overlays/templates | jq -e '[.[] | select(.isPreset == false)] | .[0].name == \"Test Pill\"'")
 
-    def maintainerr_pid():
-        return machine.succeed("systemctl show -P MainPID maintainerr.service").strip()
-
     def settings_started_at():
         return int(machine.succeed("systemctl show -P ExecMainStartTimestampMonotonic maintainerr-settings.service"))
 
-    # Reconfiguring Seerr or Jellyfin reapplies Maintainerr's settings and rules but leaves Maintainerr running
+    # Reconfiguring Seerr or Jellyfin reapplies Maintainerr's settings and rules
     for service in ["seerr", "jellyfin-libraries"]:
-        pid, settings_start = maintainerr_pid(), settings_started_at()
+        settings_start = settings_started_at()
         machine.succeed(f"systemctl restart {service}.service")
         machine.wait_for_unit("maintainerr-rules.service", timeout=300)
-        assert maintainerr_pid() == pid, f"Maintainerr restarted together with {service}"
         assert settings_started_at() > settings_start, f"Maintainerr settings were not reapplied after {service} restarted"
 
     # Maintainerr does not start when the setup of a service it uses fails
-    for setup in ["seerr-setup", "jellyfin-libraries"]:
+    for setup in ["seerr-setup", "seerr-radarr", "jellyfin-libraries"]:
         drop_in = f"/run/systemd/system/{setup}.service.d"
         machine.succeed(
             f"systemctl stop maintainerr.service {setup}.service",

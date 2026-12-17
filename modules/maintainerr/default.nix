@@ -9,10 +9,6 @@ let
   inherit (import ../../lib/mkVirtualHosts.nix { inherit lib config; }) mkVirtualHost;
   cfg = config.nixflix.maintainerr;
   hostname = "${cfg.subdomain}.${config.nixflix.reverseProxy.domain}";
-  configuredServices = [
-    "jellyfin-libraries.service"
-  ]
-  ++ optional config.nixflix.seerr.enable "seerr-ready.target";
 in
 {
   imports = [
@@ -160,12 +156,17 @@ in
         after = [
           "network-online.target"
           "nixflix-setup-dirs.service"
+          "jellyfin-libraries.service"
         ]
-        ++ configuredServices
+        ++ optional config.nixflix.seerr.enable "seerr-ready.target"
         ++ config.nixflix.serviceDependencies;
-        # `requires` would also restart Maintainerr whenever these are reconfigured
-        wants = [ "network-online.target" ] ++ configuredServices;
-        requires = [ "nixflix-setup-dirs.service" ] ++ config.nixflix.serviceDependencies;
+        wants = [ "network-online.target" ];
+        requires = [
+          "nixflix-setup-dirs.service"
+          "jellyfin-libraries.service"
+        ]
+        ++ optional config.nixflix.seerr.enable "seerr-ready.target"
+        ++ config.nixflix.serviceDependencies;
         wantedBy = [ "multi-user.target" ];
 
         environment = {
@@ -180,9 +181,6 @@ in
           User = cfg.user;
           Group = cfg.group;
           WorkingDirectory = cfg.dataDir;
-          ExecStartPre = map (
-            unit: "${config.systemd.package}/bin/systemctl is-active --quiet ${unit}"
-          ) configuredServices;
           ExecStart = "${getExe cfg.package}";
           Restart = "on-failure";
 

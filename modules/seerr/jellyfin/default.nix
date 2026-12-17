@@ -19,6 +19,8 @@ in
       description = "Configure Jellyfin settings in Seerr";
       after = [ "seerr-user-settings.service" ];
       requires = [ "seerr-user-settings.service" ];
+      before = [ "seerr-ready.target" ];
+      requiredBy = [ "seerr-ready.target" ];
       wantedBy = [ "multi-user.target" ];
 
       serviceConfig = {

@@ -233,7 +233,7 @@ in
       echo 'PASS: seerr-bind-address' > $out
     '';
 
-  seerr-ready-target =
+  seerr-ready-targets =
     let
       systemd =
         (seerrWith {
@@ -247,6 +247,14 @@ in
               };
             };
             maintainerr.enable = true;
+            radarr = {
+              enable = true;
+              config.apiKey = "radarr-api-key";
+            };
+            sonarr = {
+              enable = true;
+              config.apiKey = "sonarr-api-key";
+            };
             notif.discord = {
               webHookUrl = "https://discord.example/api/webhooks/1/nixflix";
               seerr.enable = true;
@@ -254,13 +262,24 @@ in
           };
         }).config.systemd;
       inherit (systemd) services targets;
-      network = services.seerr-network-settings;
-      waitsForTarget =
-        name:
-        check "${name} requires and follows seerr-ready.target" (
-          lib.elem "seerr-ready.target" services.${name}.requires
-          && lib.elem "seerr-ready.target" services.${name}.after
-        );
+      waitsFor =
+        target: unit: lib.elem "${target}.target" unit.requires && lib.elem "${target}.target" unit.after;
+      isPartOf =
+        target: unit:
+        lib.elem "${target}.target" unit.requiredBy && lib.elem "${target}.target" unit.before;
+
+      # These run before Seerr starts
+      prerequisites = [
+        "seerr-env"
+        "seerr-wait-for-db"
+      ];
+      setupServices = [
+        "seerr-setup"
+        "seerr-network-settings"
+      ];
+      settingsServices = lib.subtractLists (prerequisites ++ setupServices) (
+        lib.filter (lib.hasPrefix "seerr-") (lib.attrNames services)
+      );
       withoutSeerr =
         (evalConfig [
           {
@@ -279,33 +298,35 @@ in
           }
         ]).config.systemd.services.maintainerr;
     in
-    pkgs.runCommand "unit-test-seerr-ready-target" { } ''
-      ${check "target requires seerr-setup" (
-        lib.elem "seerr-setup.service" targets.seerr-ready.requires
-        && lib.elem "seerr-setup.service" targets.seerr-ready.after
+    pkgs.runCommand "unit-test-seerr-ready-targets" { } ''
+      ${lib.concatMapStringsSep "\n" (
+        name: check "${name} is part of seerr-api-ready" (isPartOf "seerr-api-ready" services.${name})
+      ) setupServices}
+      ${lib.concatMapStringsSep "\n" (
+        name: check "${name} is part of seerr-ready" (isPartOf "seerr-ready" services.${name})
+      ) settingsServices}
+      ${check "all settings services are covered" (lib.length settingsServices == 6)}
+      ${check "seerr-ready follows seerr-api-ready" (waitsFor "seerr-api-ready" targets.seerr-ready)}
+      ${lib.concatMapStringsSep "\n"
+        (name: check "${name} waits for seerr-api-ready" (waitsFor "seerr-api-ready" services.${name}))
+        [
+          "seerr-user-settings"
+          "seerr-notifications"
+        ]
+      }
+      ${check "no Seerr service waits for its own seerr-ready" (
+        lib.all (name: !(lib.elem "seerr-ready.target" services.${name}.after)) (
+          setupServices ++ settingsServices
+        )
       )}
-      ${check "network settings run between seerr-setup and the target" (
-        lib.elem "seerr-setup.service" network.requires
-        && lib.elem "seerr-setup.service" network.after
-        && lib.elem "seerr-ready.target" network.before
-        && lib.elem "seerr-ready.target" network.requiredBy
+      ${check "seerr waits for its own API" (
+        lib.hasInfix "seerr-wait-for-api" (toString services.seerr.serviceConfig.ExecStartPost)
       )}
-      ${lib.concatMapStringsSep "\n" waitsForTarget [
-        "seerr-user-settings"
-        "seerr-notifications"
-        "maintainerr-settings"
-      ]}
-      ${check "maintainerr waits for the target without restarting with it" (
-        lib.elem "seerr-ready.target" services.maintainerr.wants
-        && lib.elem "seerr-ready.target" services.maintainerr.after
-        && !(lib.elem "seerr-ready.target" services.maintainerr.requires)
-        && lib.any (lib.hasSuffix "is-active --quiet seerr-ready.target") services.maintainerr.serviceConfig.ExecStartPre
-      )}
+      ${check "maintainerr waits for seerr-ready" (waitsFor "seerr-ready" services.maintainerr)}
       ${check "maintainerr ignores the target without Seerr" (
-        !(lib.elem "seerr-ready.target" (withoutSeerr.wants ++ withoutSeerr.after))
-        && !(lib.any (lib.hasInfix "seerr-ready.target") withoutSeerr.serviceConfig.ExecStartPre)
+        !(lib.elem "seerr-ready.target" (withoutSeerr.requires ++ withoutSeerr.after))
       )}
-      echo 'PASS: seerr-ready-target' > $out
+      echo 'PASS: seerr-ready-targets' > $out
     '';
 
   seerr-network-proxy-hostname-assertion =
