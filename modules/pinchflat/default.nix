@@ -7,6 +7,11 @@
 let
   inherit (import ../../lib/mkVirtualHosts.nix { inherit lib config; }) mkVirtualHost;
   inherit (config.nixflix) globals;
+  network = import ../../lib/network.nix {
+    inherit lib config;
+    app = "pinchflat";
+    name = "Pinchflat";
+  };
   cfg = config.nixflix.pinchflat;
 
   hostname = "${cfg.subdomain}.${config.nixflix.reverseProxy.domain}";
@@ -113,36 +118,9 @@ in
           '';
         };
 
-        connectionAddress = lib.mkOption {
-          type = lib.types.str;
-          readOnly = true;
-          default =
-            if config.nixflix.vpn.enable && cfg.vpn.enable then
-              config.vpnNamespaces.${cfg.vpn.namespace}.namespaceAddress
-            else
-              "127.0.0.1";
-          description = "Address at which this service is reachable (derived).";
-        };
+        connectionAddress = network.mkConnectionAddressOption network.defaultBindAddress;
 
-        vpn = {
-          enable = lib.mkOption {
-            type = lib.types.bool;
-            default = false;
-            description = ''
-              Whether to route Pinchflat traffic through the VPN.
-
-              When `false`, Pinchflat bypasses the VPN.
-              When `true`, Pinchflat is confined to the WireGuard network namespace (requires nixflix.vpn.enable = true).
-            '';
-          };
-
-          namespace = lib.mkOption {
-            type = lib.types.str;
-            default = config.nixflix.vpn.namespace;
-            defaultText = lib.literalExpression "config.nixflix.vpn.namespace";
-            description = "Name of the VPN network namespace to confine Pinchflat to when `vpn.enable = true`.";
-          };
-        };
+        vpn = network.mkVpnOptions { };
 
         subdomain = lib.mkOption {
           type = lib.types.str;
@@ -226,18 +204,9 @@ in
           // lib.optionalAttrs (globals.uids ? ${cfg.user}) { uid = lib.mkForce globals.uids.${cfg.user}; };
         };
       }
-      (lib.mkIf (config.nixflix.vpn.enable && cfg.vpn.enable) {
-        systemd.services.pinchflat.vpnConfinement = {
-          enable = true;
-          vpnNamespace = cfg.vpn.namespace;
-        };
-        vpnNamespaces.${cfg.vpn.namespace}.portMappings = [
-          {
-            from = cfg.port;
-            to = cfg.port;
-            protocol = "tcp";
-          }
-        ];
+      (network.mkVpnConfinement {
+        unit = "pinchflat";
+        ports = [ cfg.port ];
       })
     ]
   );

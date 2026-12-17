@@ -2,6 +2,11 @@
 with lib;
 let
   inherit (import ../../lib/mkVirtualHosts.nix { inherit lib config; }) mkVirtualHost;
+  network = import ../../lib/network.nix {
+    inherit lib config;
+    app = "slskd";
+    name = "slskd";
+  };
   secrets = import ../../lib/secrets { inherit lib; };
   cfg = config.nixflix.slskd;
   hostname = "${cfg.subdomain}.${config.nixflix.reverseProxy.domain}";
@@ -95,7 +100,7 @@ in
                       "127.0.0.1";
                   defaultText = literalExpression ''
                     if config.nixflix.vpn.enable && config.nixflix.slskd.vpn.enable
-                    then config.vpnNamespaces.$${config.nixflix.slskd.vpn.namespace}.namespaceAddress
+                    then config.vpnNamespaces.''${config.nixflix.slskd.vpn.namespace}.namespaceAddress
                     else "127.0.0.1"
                   '';
                   description = "IP address the web UI/API listens on.";
@@ -185,52 +190,28 @@ in
           };
         };
 
-        vpn = {
-          enable = mkOption {
-            type = types.bool;
-            default = true;
-            description = ''
-              Whether to route slskd traffic through the VPN.
+        vpn = network.mkVpnOptions {
+          default = true;
+          note = ''
+            !!! warning "Port forwarding is your responsibility"
 
-              When `true`, slskd is confined to the WireGuard network namespace
-              (requires `nixflix.vpn.enable = true`).
+                Once slskd is confined to the VPN, any port forwarding you have configured
+                on your router (WAN) no longer reaches it, because incoming connections now arrive
+                through the VPN tunnel instead. Without an open listen port, peers that also cannot
+                accept incoming connections will be unable to connect to you to search, browse,
+                or download your shares.
 
-              !!! warning "Port forwarding is your responsibility"
+                To restore incoming connections, you must use a VPN provider that supports port
+                forwarding and configure it yourself. Nixflix does not manage this for you.
 
-                  Once slskd is confined to the VPN, any port forwarding you have configured
-                  on your router (WAN) no longer reaches it, because incoming connections now arrive
-                  through the VPN tunnel instead. Without an open listen port, peers that also cannot
-                  accept incoming connections will be unable to connect to you to search, browse,
-                  or download your shares.
-
-                  To restore incoming connections, you must use a VPN provider that supports port
-                  forwarding and configure it yourself. Nixflix does not manage this for you.
-
-                  Some providers, such as ProtonVPN, assign a random forwarded port that must be
-                  periodically renewed with NAT-PMP and then set as slskd's listen port.
-                  For an example of how to automate this with ProtonVPN, see
-                  the [VPN Port Forwarding example](../../examples/vpn-port-forwarding.md).
-            '';
-          };
-
-          namespace = mkOption {
-            type = types.str;
-            default = config.nixflix.vpn.namespace;
-            defaultText = literalExpression "config.nixflix.vpn.namespace";
-            description = "Name of the VPN network namespace to confine slskd to when `vpn.enable = true`.";
-          };
+                Some providers, such as ProtonVPN, assign a random forwarded port that must be
+                periodically renewed with NAT-PMP and then set as slskd's listen port.
+                For an example of how to automate this with ProtonVPN, see
+                the [VPN Port Forwarding example](../../examples/vpn-port-forwarding.md).
+          '';
         };
 
-        connectionAddress = mkOption {
-          type = types.str;
-          readOnly = true;
-          default =
-            if config.nixflix.vpn.enable && cfg.vpn.enable then
-              config.vpnNamespaces.${cfg.vpn.namespace}.namespaceAddress
-            else
-              "127.0.0.1";
-          description = "Address at which this service is reachable (derived).";
-        };
+        connectionAddress = network.mkConnectionAddressOption cfg.settings.web.ip_address;
       };
     };
     default = { };
@@ -253,10 +234,6 @@ in
     })
     {
       assertions = [
-        {
-          assertion = cfg.vpn.enable -> config.nixflix.vpn.enable;
-          message = "nixflix.slskd.vpn.enable = true requires nixflix.vpn.enable = true.";
-        }
         {
           assertion = cfg.password != null;
           message = "nixflix.slskd.enable = true requires nixflix.slskd.password to be set.";
@@ -376,22 +353,11 @@ in
         };
       };
     }
-    (mkIf (config.nixflix.vpn.enable && cfg.vpn.enable) {
-      systemd.services.slskd.vpnConfinement = {
-        enable = true;
-        vpnNamespace = cfg.vpn.namespace;
-      };
-      vpnNamespaces.${cfg.vpn.namespace}.portMappings = [
-        {
-          from = cfg.settings.soulseek.listen_port;
-          to = cfg.settings.soulseek.listen_port;
-          protocol = "tcp";
-        }
-        {
-          from = cfg.settings.web.port;
-          to = cfg.settings.web.port;
-          protocol = "tcp";
-        }
+    (network.mkVpnConfinement {
+      unit = "slskd";
+      ports = [
+        cfg.settings.soulseek.listen_port
+        cfg.settings.web.port
       ];
     })
   ]);

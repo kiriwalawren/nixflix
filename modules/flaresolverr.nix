@@ -5,6 +5,11 @@
   ...
 }:
 let
+  network = import ../lib/network.nix {
+    inherit lib config;
+    app = "flaresolverr";
+    name = "FlareSolverr";
+  };
   cfg = config.nixflix.flaresolverr;
 in
 {
@@ -21,28 +26,50 @@ in
       default = 8191;
       description = "Port for FlareSolverr to listen on.";
     };
-  };
 
-  config = lib.mkIf (config.nixflix.enable && cfg.enable) {
-    services.flaresolverr = {
-      enable = true;
-      inherit (config.nixflix.flaresolverr) port;
+    vpn = network.mkVpnOptions {
+      follows = "prowlarr.vpn";
+      note = ''
+        Must be the same as `nixflix.prowlarr.vpn.enable`, because Prowlarr can only
+        reach FlareSolverr when both are inside or both are outside the VPN.
+      '';
     };
 
-    # FlareSolverr binds to all interfaces unless HOST is set; it is only
-    # consumed by Prowlarr on the same host, so it doesn't need an option override.
-    systemd.services.flaresolverr.environment.HOST = "127.0.0.1";
-
-    systemd.services.flaresolverr.serviceConfig.ExecStartPost =
-      pkgs.writeShellScript "wait-for-flaresolverr" ''
-        for i in $(seq 1 30); do
-          if ${pkgs.curl}/bin/curl -sf http://127.0.0.1:${toString cfg.port}/ >/dev/null 2>&1; then
-            exit 0
-          fi
-          sleep 1
-        done
-        echo "FlareSolverr did not become ready within 30s"
-        exit 1
-      '';
+    connectionAddress = network.mkConnectionAddressOption network.defaultBindAddress;
   };
+
+  config = lib.mkIf (config.nixflix.enable && cfg.enable) (
+    lib.mkMerge [
+      # No ports: mapping one would also expose FlareSolverr, which has no login, to the LAN
+      (network.mkVpnConfinement { unit = "flaresolverr"; })
+      {
+        assertions = [
+          {
+            assertion = config.nixflix.prowlarr.enable -> cfg.vpn.enable == config.nixflix.prowlarr.vpn.enable;
+            message = "Prowlarr can only reach FlareSolverr when both are VPN-confined or neither is. Set `nixflix.flaresolverr.vpn.enable` to the same value as `nixflix.prowlarr.vpn.enable`.";
+          }
+        ];
+
+        services.flaresolverr = {
+          enable = true;
+          inherit (config.nixflix.flaresolverr) port;
+        };
+
+        # FlareSolverr listens on all interfaces unless HOST is set
+        systemd.services.flaresolverr.environment.HOST = cfg.connectionAddress;
+
+        systemd.services.flaresolverr.serviceConfig.ExecStartPost =
+          pkgs.writeShellScript "wait-for-flaresolverr" ''
+            for i in $(seq 1 30); do
+              if ${pkgs.curl}/bin/curl -sf http://${cfg.connectionAddress}:${toString cfg.port}/ >/dev/null 2>&1; then
+                exit 0
+              fi
+              sleep 1
+            done
+            echo "FlareSolverr did not become ready within 30s"
+            exit 1
+          '';
+      }
+    ]
+  );
 }

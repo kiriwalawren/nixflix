@@ -10,6 +10,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - `cleanupLeftoverFolders` option for Maintainerr rules, to remove folders left behind by deletes
 - `nixflix.seerr.settings.network` sets Seerr's network settings, such as `trustProxy` for seeing real client IPs behind a reverse proxy. These replace network settings made in Seerr's UI, and Seerr is restarted when they differ ([#461](https://github.com/kiriwalawren/nixflix/issues/461))
+- `nixflix.flaresolverr.vpn.enable` confines FlareSolverr to the VPN. It follows `nixflix.prowlarr.vpn.enable` by default
 
 ### Changed
 
@@ -25,6 +26,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Fix packaged Jellyfin plugins being installed without their `meta.json`, which left Jellyfin's auto-update enabled for them
 - Fix the AniDB plugin being configured but never installed when `sonarr-anime` or `radarr-anime` is enabled
 - Fix secrets being visible to other local users in the process list during setup
+- Fix `nixflix.aurral.vpn.enable` not confining Aurral to the VPN, so its traffic bypassed it
+- Fix the reverse proxy and other services not reaching Jellyfin, SABnzbd and slskd when they listen on a specific address
+- Fix qBittorrent's web UI only listening on `127.0.0.1` with `openFirewall = true`
+- Fix Sonarr, Radarr, Lidarr and Prowlarr failing to start when they listen on `0.0.0.0` and Allowed Hosts is set ([#465](https://github.com/kiriwalawren/nixflix/pull/465))
+- Fix Prowlarr not reaching FlareSolverr when Prowlarr is confined to the VPN
+- Fix Jellyfin seeing the reverse proxy's address instead of the client's when it is confined to the VPN
 
 ## [6.1.0] - 2026-12-07
 

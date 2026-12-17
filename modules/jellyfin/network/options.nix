@@ -2,6 +2,11 @@
 with lib;
 let
   secrets = import ../../../lib/secrets { inherit lib; };
+  network = import ../../../lib/network.nix {
+    inherit lib config;
+    app = "jellyfin";
+    name = "Jellyfin";
+  };
 in
 {
   options.nixflix.jellyfin = {
@@ -30,46 +35,11 @@ in
       };
     };
 
-    vpn = {
-      enable = mkOption {
-        type = types.bool;
-        default = false;
-        defaultText = literalExpression "config.nixflix.vpn.enable";
-        description = ''
-          Whether to route Jellyfin traffic through the VPN.
+    vpn = network.mkVpnOptions { };
 
-          When `false`, Jellyfin bypasses the VPN.
-          When `true`, Jellyfin is confined to the WireGuard network namespace (requires nixflix.vpn.enable = true).
-        '';
-      };
-
-      namespace = mkOption {
-        type = types.str;
-        default = config.nixflix.vpn.namespace;
-        defaultText = literalExpression "config.nixflix.vpn.namespace";
-        description = "Name of the VPN network namespace to confine Jellyfin to when `vpn.enable = true`.";
-      };
-    };
-
-    connectionAddress = mkOption {
-      type = types.str;
-      readOnly = true;
-      default =
-        let
-          addresses = config.nixflix.jellyfin.network.localNetworkAddresses;
-        in
-        if
-          addresses == [ ]
-          || builtins.elem (builtins.head addresses) [
-            "0.0.0.0"
-            "::"
-          ]
-        then
-          "127.0.0.1"
-        else
-          builtins.head addresses;
-      description = "Address for connecting to this service.";
-    };
+    connectionAddress = network.mkConnectionAddressOption (
+      lib.head (config.nixflix.jellyfin.network.localNetworkAddresses ++ [ "0.0.0.0" ])
+    );
 
     network = {
       autoDiscovery = mkOption {
@@ -161,22 +131,28 @@ in
 
       knownProxies = mkOption {
         type = types.listOf types.str;
-        default = if config.nixflix.reverseProxy.enable then [ "127.0.0.1" ] else [ ];
+        default =
+          if !config.nixflix.reverseProxy.enable then
+            [ ]
+          else if config.nixflix.vpn.enable && config.nixflix.jellyfin.vpn.enable then
+            [ config.vpnNamespaces.${config.nixflix.jellyfin.vpn.namespace}.bridgeAddress ]
+          else
+            [ "127.0.0.1" ];
+        defaultText = literalExpression ''
+          if !config.nixflix.reverseProxy.enable then [ ]
+          else if config.nixflix.vpn.enable && config.nixflix.jellyfin.vpn.enable
+          then [ config.vpnNamespaces.''${config.nixflix.jellyfin.vpn.namespace}.bridgeAddress ]
+          else [ "127.0.0.1" ]
+        '';
         description = "List of IP addresses or hostnames of known proxies used when connecting to your Jellyfin instance. This is required to make proper use of 'X-Forwarded-For' headers.";
       };
 
       localNetworkAddresses = mkOption {
         type = types.listOf types.str;
-        default =
-          if config.nixflix.vpn.enable && config.nixflix.jellyfin.vpn.enable then
-            [ config.vpnNamespaces.${config.nixflix.jellyfin.vpn.namespace}.namespaceAddress ]
-          else if config.nixflix.jellyfin.openFirewall then
-            [ "0.0.0.0" ]
-          else
-            [ "127.0.0.1" ];
+        default = [ network.defaultBindAddress ];
         defaultText = literalExpression ''
           if config.nixflix.vpn.enable && config.nixflix.jellyfin.vpn.enable
-          then [ config.vpnNamespaces.$${config.nixflix.jellyfin.vpn.namespace}.namespaceAddress ]
+          then [ config.vpnNamespaces.''${config.nixflix.jellyfin.vpn.namespace}.namespaceAddress ]
           else if config.nixflix.jellyfin.openFirewall then [ "0.0.0.0" ]
           else [ "127.0.0.1" ]
         '';
@@ -227,10 +203,4 @@ in
     };
   };
 
-  config.assertions = [
-    {
-      assertion = config.nixflix.jellyfin.vpn.enable -> config.nixflix.vpn.enable;
-      message = "Cannot enable VPN routing for Jellyfin (nixflix.jellyfin.vpn.enable = true) when VPN is not enabled. Please set nixflix.vpn.enable = true.";
-    }
-  ];
 }

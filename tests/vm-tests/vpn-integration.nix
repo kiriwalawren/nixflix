@@ -64,7 +64,13 @@ pkgs.testers.runNixOSTest {
       # never completes. Forcing IPv4 precedence fixes the endpoint resolution.
       environment.etc."gai.conf".text = "precedence ::ffff:0:0/96  100\n";
 
-      virtualisation.cores = 4;
+      virtualisation = {
+        cores = 4;
+        memorySize = 4096;
+        diskSize = 3 * 1024;
+      };
+
+      networking.firewall.allowedTCPPorts = [ 80 ];
 
       environment.systemPackages = with pkgs; [
         dig
@@ -108,6 +114,34 @@ pkgs.testers.runNixOSTest {
             apiKey._secret = pkgs.writeText "radarr-apikey" "radarr11111111111111111111111111";
           };
         };
+
+        nginx.enable = true;
+
+        jellyfin = {
+          enable = true;
+          vpn.enable = true;
+          apiKey._secret = pkgs.writeText "jellyfin-apikey" "jellyfin111111111111111111111111";
+          users.admin = {
+            password._secret = pkgs.writeText "jellyfin-password" "testpass";
+            policy.isAdministrator = true;
+          };
+        };
+
+        aurral = {
+          enable = true;
+          vpn.enable = true;
+          apiKey._secret = pkgs.writeText "aurral-apikey" "aurral11111111111111111111111111";
+          settings.users.admin = {
+            username = "admin";
+            role = "admin";
+            password._secret = pkgs.writeText "aurral-password" "testpass";
+          };
+        };
+
+        flaresolverr = {
+          enable = true;
+          vpn.enable = true;
+        };
       };
     };
   };
@@ -137,10 +171,41 @@ pkgs.testers.runNixOSTest {
 
     # Verify Radarr is running inside the WG network namespace.
     # readlink /proc/<pid>/ns/net returns "net:[<namespace-id>]" — compare with the wg netns.
-    radarr_pid = client.succeed("systemctl show radarr -p MainPID --value").strip()
     wg_ns = client.succeed("ip netns exec wg readlink /proc/self/ns/net").strip()
-    radarr_ns = client.succeed(f"readlink /proc/{radarr_pid}/ns/net").strip()
-    assert wg_ns == radarr_ns, f"Radarr (PID {radarr_pid}) is not in the wg namespace (expected {wg_ns}, got {radarr_ns})"
+
+    def assert_confined(unit):
+        pid = client.succeed(f"systemctl show {unit} -p MainPID --value").strip()
+        unit_ns = client.succeed(f"readlink /proc/{pid}/ns/net").strip()
+        assert wg_ns == unit_ns, f"{unit} (PID {pid}) is not in the wg namespace (expected {wg_ns}, got {unit_ns})"
+
+    assert_confined("radarr")
+
+    # Setup services run outside the namespace and reach Aurral and Jellyfin inside it
+    client.wait_for_unit("aurral-users-config.service", timeout=300)
+    assert_confined("aurral")
+    client.wait_for_unit("jellyfin-users-config.service", timeout=600)
+    assert_confined("jellyfin")
+
+    client.wait_for_unit("flaresolverr.service", timeout=120)
+    assert_confined("flaresolverr")
+
+    # The reverse proxy reaches confined apps from the host
+    import json
+    server.succeed("curl -sf -H 'Host: aurral.nixflix' http://client/api/health/bootstrap")
+
+    # Jellyfin sees the real client and not the proxy
+    server.succeed(
+        "curl -sf -H 'Host: jellyfin.nixflix' -H 'Content-Type: application/json' "
+        "-H 'Authorization: MediaBrowser Client=\"test\", Device=\"server\", DeviceId=\"server\", Version=\"1\"' "
+        "-d '{\"Username\": \"admin\", \"Pw\": \"testpass\"}' http://client/Users/AuthenticateByName"
+    )
+    sessions = json.loads(client.succeed(
+        "curl -sf -H 'Authorization: MediaBrowser Token=\"jellyfin111111111111111111111111\"' "
+        "http://192.168.15.1:8096/Sessions"
+    ))
+    remote = [s["RemoteEndPoint"] for s in sessions if s["DeviceId"] == "server"]
+    server_ip = client.succeed("getent ahostsv4 server | head -1 | cut -d' ' -f1").strip()
+    assert remote == [server_ip], f"Expected Jellyfin to see {server_ip}, got {remote}"
 
     # --- DNS leak tests ---
     server.wait_for_unit("dnsmasq.service")
@@ -156,7 +221,8 @@ pkgs.testers.runNixOSTest {
     assert "DROP" in dns_rules, f"DROP rule missing from dns-fw chain: {dns_rules}"
 
     # Start tcpdump on the host-facing interface to capture any DNS packets that escape the namespace
-    client.succeed("nohup tcpdump -i eth0 -n 'udp port 53' -w /tmp/dns-leak.pcap >/dev/null 2>&1 & echo $! > /tmp/tcpdump.pid")
+    client.succeed("nohup tcpdump -U -i eth0 -n 'udp port 53' -w /tmp/dns-leak.pcap >/dev/null 2>&1 & echo $! > /tmp/tcpdump.pid")
+    client.wait_until_succeeds("test -s /tmp/dns-leak.pcap", timeout=30)
 
     # DNS resolves correctly using the explicit VPN DNS server from inside the wg namespace
     # First ensure the WireGuard handshake has completed (tunnel is idle until first packet)
@@ -174,7 +240,8 @@ pkgs.testers.runNixOSTest {
     server.succeed("grep -q 'test.vpn.local' /var/log/dnsmasq-queries.log")
 
     # tcpdump shows zero DNS packets on the host-facing interface — no leak
-    client.succeed("pkill tcpdump || true")
+    client.succeed("pkill tcpdump")
+    client.wait_until_fails("pgrep tcpdump", timeout=30)
     leaked = client.succeed("tcpdump -r /tmp/dns-leak.pcap -nn 2>/dev/null | wc -l").strip()
     assert int(leaked) == 0, f"DNS leak detected: {leaked} packet(s) escaped the namespace on eth0"
 

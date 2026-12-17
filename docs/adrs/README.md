@@ -25,3 +25,5 @@ The format is based on [Michael Nygard's](https://www.cognitect.com/blog/2011/11
 - [0001: Two ready targets per app](0001-two-ready-targets-per-app.md)
 - [0002: Secret options accept a value or a file](0002-secret-options.md)
 - [0003: Secrets never appear in command arguments](0003-command-line-security.md)
+- [0004: How apps listen, connect and are reached](0004-app-networking.md)
+- [0005: How an app and its services are structured](0005-app-structure.md)

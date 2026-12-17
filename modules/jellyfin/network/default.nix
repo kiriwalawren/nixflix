@@ -8,6 +8,11 @@ with lib;
 let
   inherit (config) nixflix;
   inherit (import ../../../lib/mkVirtualHosts.nix { inherit lib config; }) mkVirtualHost;
+  network = import ../../../lib/network.nix {
+    inherit lib config;
+    app = "jellyfin";
+    name = "Jellyfin";
+  };
   cfg = config.nixflix.jellyfin;
   hostname = "${cfg.subdomain}.${nixflix.reverseProxy.domain}";
 
@@ -23,11 +28,7 @@ in
       inherit hostname;
       inherit (cfg.reverseProxy) expose;
       port = cfg.network.internalHttpPort;
-      upstreamHost =
-        if config.nixflix.vpn.enable && cfg.vpn.enable then
-          config.vpnNamespaces.${cfg.vpn.namespace}.namespaceAddress
-        else
-          "127.0.0.1";
+      upstreamHost = cfg.connectionAddress;
       disableBuffering = true;
       websocketUpgrade = true;
     })
@@ -62,18 +63,9 @@ in
       };
 
     }
-    (mkIf (config.nixflix.vpn.enable && cfg.vpn.enable) {
-      systemd.services.jellyfin.vpnConfinement = {
-        enable = true;
-        vpnNamespace = cfg.vpn.namespace;
-      };
-      vpnNamespaces.${cfg.vpn.namespace}.portMappings = [
-        {
-          from = cfg.network.internalHttpPort;
-          to = cfg.network.internalHttpPort;
-          protocol = "tcp";
-        }
-      ];
+    (network.mkVpnConfinement {
+      unit = "jellyfin";
+      ports = [ cfg.network.internalHttpPort ];
     })
   ]);
 }

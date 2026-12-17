@@ -1,4 +1,8 @@
-{ lib, config }:
+{
+  lib,
+  config,
+  network,
+}:
 let
   inherit (lib) types mkOption;
   secrets = import ../../../lib/secrets { inherit lib; };
@@ -252,24 +256,7 @@ let
   miscType = types.submodule {
     freeformType = types.anything;
     options = {
-      host = mkOption {
-        type = types.str;
-        default =
-          if config.nixflix.vpn.enable && config.nixflix.usenetClients.sabnzbd.vpn.enable then
-            config.vpnNamespaces.${cfg.vpn.namespace}.namespaceAddress
-          else if cfg.openFirewall then
-            "0.0.0.0"
-          else
-            "127.0.0.1";
-        defaultText = lib.literalExpression ''
-          if config.nixflix.vpn.enable && config.nixflix.usenetClients.sabnzbd.vpn.enable
-          then config.vpnNamespaces.$${config.nixflix.usenetClients.sabnzbd.vpn.namespace}.namespaceAddress
-          else if config.nixflix.usenetClients.sabnzbd.openFirewall then "0.0.0.0"
-          else "127.0.0.1"
-        '';
-        example = "0.0.0.0";
-        description = "Address for the Web UI to listen on for incoming connections.";
-      };
+      host = network.mkBindAddressOption "Address for the Web UI to listen on for incoming connections.";
 
       host_whitelist = mkOption {
         type = types.str;

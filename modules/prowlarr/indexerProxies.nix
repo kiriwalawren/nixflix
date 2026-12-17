@@ -64,7 +64,7 @@ in
     optional (config.nixflix.enable && cfg.enable && config.nixflix.flaresolverr.enable)
       {
         name = "FlareSolverr";
-        host = "http://127.0.0.1:${toString config.nixflix.flaresolverr.port}";
+        host = "http://${config.nixflix.flaresolverr.connectionAddress}:${toString config.nixflix.flaresolverr.port}";
         tags = [ "flaresolverr" ];
       };
 

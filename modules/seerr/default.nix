@@ -8,6 +8,11 @@ with lib;
 let
   secrets = import ../../lib/secrets { inherit lib; };
   inherit (import ../../lib/mkVirtualHosts.nix { inherit lib config; }) mkVirtualHost;
+  network = import ../../lib/network.nix {
+    inherit lib config;
+    app = "seerr";
+    name = "Seerr";
+  };
   cfg = config.nixflix.seerr;
   hostname = "${cfg.subdomain}.${config.nixflix.reverseProxy.domain}";
   pgCfg = config.nixflix.postgres;
@@ -99,29 +104,6 @@ in
             assertion =
               sonarrDefaultCount != 2 || (length sonarrDefault4k == 1 && length sonarrDefaultNon4k == 1);
             message = "When there are 2 default Sonarr instances, one must be 4K (is4k = true) and one must be non-4K (is4k = false).";
-          }
-          {
-            assertion =
-              (cfg.vpn.enable && config.nixflix.jellyfin.enable) -> config.nixflix.jellyfin.vpn.enable;
-            message = "Seerr is VPN-confined but Jellyfin is not. Services inside the VPN namespace cannot reach services outside it. Set `nixflix.jellyfin.vpn.enable = true` or disable VPN for Seerr.";
-          }
-          {
-            assertion = (cfg.vpn.enable && config.nixflix.radarr.enable) -> config.nixflix.radarr.vpn.enable;
-            message = "Seerr is VPN-confined but Radarr is not. Services inside the VPN namespace cannot reach services outside it. Set `nixflix.radarr.vpn.enable = true` or disable VPN for Seerr.";
-          }
-          {
-            assertion =
-              (cfg.vpn.enable && config.nixflix.radarr-anime.enable) -> config.nixflix.radarr-anime.vpn.enable;
-            message = "Seerr is VPN-confined but Radarr Anime is not. Services inside the VPN namespace cannot reach services outside it. Set `nixflix.radarr-anime.vpn.enable = true` or disable VPN for Seerr.";
-          }
-          {
-            assertion = (cfg.vpn.enable && config.nixflix.sonarr.enable) -> config.nixflix.sonarr.vpn.enable;
-            message = "Seerr is VPN-confined but Sonarr is not. Services inside the VPN namespace cannot reach services outside it. Set `nixflix.sonarr.vpn.enable = true` or disable VPN for Seerr.";
-          }
-          {
-            assertion =
-              (cfg.vpn.enable && config.nixflix.sonarr-anime.enable) -> config.nixflix.sonarr-anime.vpn.enable;
-            message = "Seerr is VPN-confined but Sonarr Anime is not. Services inside the VPN namespace cannot reach services outside it. Set `nixflix.sonarr-anime.vpn.enable = true` or disable VPN for Seerr.";
           }
         ];
 
@@ -329,17 +311,15 @@ in
       networking.firewall = mkIf cfg.openFirewall { allowedTCPPorts = [ cfg.port ]; };
 
     }
-    (mkIf (config.nixflix.vpn.enable && cfg.vpn.enable) {
-      systemd.services.seerr.vpnConfinement = {
-        enable = true;
-        vpnNamespace = cfg.vpn.namespace;
-      };
-      vpnNamespaces.${cfg.vpn.namespace}.portMappings = [
-        {
-          from = cfg.port;
-          to = cfg.port;
-          protocol = "tcp";
-        }
+    (network.mkVpnConfinement {
+      unit = "seerr";
+      ports = [ cfg.port ];
+      reaches = [
+        "jellyfin"
+        "radarr"
+        "radarr-anime"
+        "sonarr"
+        "sonarr-anime"
       ];
     })
   ]);

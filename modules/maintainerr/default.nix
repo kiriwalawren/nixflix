@@ -7,6 +7,11 @@
 with lib;
 let
   inherit (import ../../lib/mkVirtualHosts.nix { inherit lib config; }) mkVirtualHost;
+  network = import ../../lib/network.nix {
+    inherit lib config;
+    app = "maintainerr";
+    name = "Maintainerr";
+  };
   cfg = config.nixflix.maintainerr;
   hostname = "${cfg.subdomain}.${config.nixflix.reverseProxy.domain}";
 in
@@ -48,24 +53,7 @@ in
       description = "Port on which Maintainerr listens.";
     };
 
-    bindAddress = mkOption {
-      type = types.str;
-      default =
-        if config.nixflix.vpn.enable && cfg.vpn.enable then
-          config.vpnNamespaces.${cfg.vpn.namespace}.namespaceAddress
-        else if cfg.openFirewall then
-          "0.0.0.0"
-        else
-          "127.0.0.1";
-      defaultText = literalExpression ''
-        if config.nixflix.vpn.enable && config.nixflix.maintainerr.vpn.enable
-        then config.vpnNamespaces.$${config.nixflix.maintainerr.vpn.namespace}.namespaceAddress
-        else if config.nixflix.maintainerr.openFirewall then "0.0.0.0"
-        else "127.0.0.1"
-      '';
-      example = "0.0.0.0";
-      description = "Address Maintainerr listens on.";
-    };
+    bindAddress = network.mkBindAddressOption "Address Maintainerr listens on.";
 
     openFirewall = mkOption {
       type = types.bool;
@@ -87,32 +75,9 @@ in
       };
     };
 
-    vpn = {
-      enable = mkOption {
-        type = types.bool;
-        default = false;
-        description = ''
-          Whether to route Maintainerr traffic through the VPN.
+    vpn = network.mkVpnOptions { };
 
-          When `true`, Maintainerr is confined to the WireGuard network namespace
-          (requires `nixflix.vpn.enable = true`).
-        '';
-      };
-
-      namespace = mkOption {
-        type = types.str;
-        default = config.nixflix.vpn.namespace;
-        defaultText = literalExpression "config.nixflix.vpn.namespace";
-        description = "Name of the VPN network namespace to confine Maintainerr to when `vpn.enable = true`.";
-      };
-    };
-
-    connectionAddress = mkOption {
-      type = types.str;
-      readOnly = true;
-      default = if cfg.bindAddress == "0.0.0.0" then "127.0.0.1" else cfg.bindAddress;
-      description = "Address at which this service is reachable (derived).";
-    };
+    connectionAddress = network.mkConnectionAddressOption cfg.bindAddress;
   };
 
   config = mkIf (config.nixflix.enable && cfg.enable) (mkMerge [
@@ -123,13 +88,6 @@ in
       upstreamHost = cfg.connectionAddress;
     })
     {
-      assertions = [
-        {
-          assertion = cfg.vpn.enable -> config.nixflix.vpn.enable;
-          message = "nixflix.maintainerr.vpn.enable = true requires nixflix.vpn.enable = true.";
-        }
-      ];
-
       users.users.${cfg.user} = {
         inherit (cfg) group;
         isSystemUser = true;
@@ -223,17 +181,16 @@ in
 
       networking.firewall = mkIf cfg.openFirewall { allowedTCPPorts = [ cfg.port ]; };
     }
-    (mkIf (config.nixflix.vpn.enable && cfg.vpn.enable) {
-      systemd.services.maintainerr.vpnConfinement = {
-        enable = true;
-        vpnNamespace = cfg.vpn.namespace;
-      };
-      vpnNamespaces.${cfg.vpn.namespace}.portMappings = [
-        {
-          from = cfg.port;
-          to = cfg.port;
-          protocol = "tcp";
-        }
+    (network.mkVpnConfinement {
+      unit = "maintainerr";
+      ports = [ cfg.port ];
+      reaches = [
+        "jellyfin"
+        "seerr"
+        "radarr"
+        "radarr-anime"
+        "sonarr"
+        "sonarr-anime"
       ];
     })
   ]);

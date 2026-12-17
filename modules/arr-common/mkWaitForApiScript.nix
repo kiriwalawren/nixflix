@@ -1,13 +1,14 @@
 { lib, pkgs }:
-serviceName: serviceConfig:
+serviceName: cfg:
 pkgs.writeShellScript "${serviceName}-wait-for-api" (
   let
+    serviceConfig = cfg.config;
     mkSecureCurl = import ../../lib/mk-secure-curl.nix { inherit lib pkgs; };
     capitalizedName =
       lib.toUpper (builtins.substring 0 1 serviceName) + builtins.substring 1 (-1) serviceName;
   in
   ''
-    BASE_URL="http://${serviceConfig.hostConfig.bindAddress}:${builtins.toString serviceConfig.hostConfig.port}${serviceConfig.hostConfig.urlBase}/api/${serviceConfig.apiVersion}"
+    BASE_URL="http://${cfg.connectionAddress}:${builtins.toString serviceConfig.hostConfig.port}${serviceConfig.hostConfig.urlBase}/api/${serviceConfig.apiVersion}"
 
     echo "Waiting for ${capitalizedName} API to be available..."
     for i in {1..90}; do

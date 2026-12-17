@@ -10,6 +10,11 @@ let
   cfg = config.nixflix.${serviceName};
   secrets = import ../../lib/secrets { inherit lib; };
   inherit (import ../../lib/mkVirtualHosts.nix { inherit lib config; }) mkVirtualHost;
+  network = import ../../lib/network.nix {
+    inherit lib config;
+    app = serviceName;
+    name = capitalizedName;
+  };
   inherit (config.nixflix) globals;
   inherit (import ./utils.nix { inherit lib pkgs serviceName; })
     usesMediaDirs
@@ -64,39 +69,15 @@ in
     enable = mkEnableOption "${capitalizedName}";
     package = mkPackageOption pkgs serviceBase { };
 
-    vpn = {
-      enable = mkOption {
-        type = types.bool;
-        default = false;
-        description = ''
-          Whether to route ${capitalizedName} traffic through the VPN.
-
-          When `false` (default), ${capitalizedName} bypasses the VPN to prevent Cloudflare and image provider blocks.
-          When `true`, ${capitalizedName} routes through the VPN (requires `nixflix.vpn.enable = true`).
-
-          [TRaSH Guides](https://trash-guides.info/Prowlarr/prowlarr-setup-proxy/?h=vpn#setup-proxy-for-certain-indexers)
-          recommend leaving this `false`.
-        '';
-      };
-
-      namespace = mkOption {
-        type = types.str;
-        default = config.nixflix.vpn.namespace;
-        defaultText = literalExpression "config.nixflix.vpn.namespace";
-        description = "Name of the VPN network namespace to confine ${capitalizedName} to when `vpn.enable = true`.";
-      };
+    vpn = network.mkVpnOptions {
+      note = ''
+        Routing ${capitalizedName} through the VPN can lead to Cloudflare and image provider blocks.
+        [TRaSH Guides](https://trash-guides.info/Prowlarr/prowlarr-setup-proxy/?h=vpn#setup-proxy-for-certain-indexers)
+        recommend leaving this `false`.
+      '';
     };
 
-    connectionAddress = mkOption {
-      type = types.str;
-      readOnly = true;
-      default =
-        if cfg.config.hostConfig.bindAddress == "0.0.0.0" then
-          "127.0.0.1"
-        else
-          cfg.config.hostConfig.bindAddress;
-      description = "Address for connecting to this service.";
-    };
+    connectionAddress = network.mkConnectionAddressOption cfg.config.hostConfig.bindAddress;
 
     user = mkOption {
       type = types.str;
@@ -262,30 +243,6 @@ in
       largeResponseHeaders = cfg.config.hostConfig.authenticationMethod == "oidc";
     })
     {
-      assertions = [
-        {
-          assertion = cfg.vpn.enable -> config.nixflix.vpn.enable;
-          message = "Cannot enable VPN routing for ${capitalizedName} (`config.nixflix.${serviceName}.vpn.enable = true`) when VPN is not enabled. Please set `nixflix.vpn.enable` = true.";
-        }
-        {
-          assertion =
-            (cfg.vpn.enable && config.nixflix.torrentClients.qbittorrent.enable)
-            -> config.nixflix.torrentClients.qbittorrent.vpn.enable;
-          message = "${capitalizedName} is VPN-confined but qBittorrent is not. Services inside the VPN namespace cannot reach services outside it. Set `nixflix.torrentClients.qbittorrent.vpn.enable = true` or disable VPN for ${capitalizedName}.";
-        }
-        {
-          assertion =
-            (cfg.vpn.enable && config.nixflix.usenetClients.sabnzbd.enable)
-            -> config.nixflix.usenetClients.sabnzbd.vpn.enable;
-          message = "${capitalizedName} is VPN-confined but SABnzbd is not. Services inside the VPN namespace cannot reach services outside it. Set `nixflix.usenetClients.sabnzbd.vpn.enable = true` or disable VPN for ${capitalizedName}.";
-        }
-        {
-          assertion =
-            (usesMediaDirs && cfg.vpn.enable && config.nixflix.prowlarr.enable)
-            -> config.nixflix.prowlarr.vpn.enable;
-          message = "${capitalizedName} is VPN-confined but Prowlarr is not. Services inside the VPN namespace cannot reach services outside it. Set `nixflix.prowlarr.vpn.enable = true` or disable VPN for ${capitalizedName}.";
-        }
-      ];
 
       nixflix.${serviceName} = {
         settings = {
@@ -356,7 +313,7 @@ in
               ''
             else
               "${getExe cfg.package} -nobrowser -data='${cfg.dataDir}'";
-          ExecStartPost = mkWaitForApiScript serviceName waitConfig;
+          ExecStartPost = mkWaitForApiScript serviceName (cfg // { config = waitConfig; });
           Restart = "on-failure";
           UMask = "0002";
         }
@@ -367,18 +324,14 @@ in
         };
       };
     }
-    (mkIf (config.nixflix.vpn.enable && cfg.vpn.enable) {
-      systemd.services.${serviceName}.vpnConfinement = {
-        enable = true;
-        vpnNamespace = cfg.vpn.namespace;
-      };
-      vpnNamespaces.${cfg.vpn.namespace}.portMappings = [
-        {
-          from = cfg.config.hostConfig.port;
-          to = cfg.config.hostConfig.port;
-          protocol = "tcp";
-        }
-      ];
+    (network.mkVpnConfinement {
+      unit = serviceName;
+      ports = [ cfg.config.hostConfig.port ];
+      reaches = [
+        "torrentClients.qbittorrent"
+        "usenetClients.sabnzbd"
+      ]
+      ++ optional usesMediaDirs "prowlarr";
     })
   ]);
 }

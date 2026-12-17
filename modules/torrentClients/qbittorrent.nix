@@ -8,6 +8,11 @@ with lib;
 let
   secrets = import ../../lib/secrets { inherit lib; };
   inherit (import ../../lib/mkVirtualHosts.nix { inherit lib config; }) mkVirtualHost;
+  network = import ../../lib/network.nix {
+    inherit lib config;
+    app = "torrentClients.qbittorrent";
+    name = "qBittorrent";
+  };
   cfg = config.nixflix.torrentClients.qbittorrent;
   service = config.services.qbittorrent;
 
@@ -46,7 +51,7 @@ in
         downloadsDir = mkOption {
           type = types.str;
           default = "${config.nixflix.downloadsDir}/torrent";
-          defaultText = literalExpression ''"$${config.nixflix.downloadsDir}/torrent"'';
+          defaultText = literalExpression ''"''${config.nixflix.downloadsDir}/torrent"'';
           description = "Base directory for qBittorrent downloads";
         };
 
@@ -106,41 +111,25 @@ in
           '';
         };
 
-        vpn = {
-          enable = mkOption {
-            type = types.bool;
-            default = config.nixflix.vpn.enable;
-            defaultText = literalExpression "config.nixflix.vpn.enable";
-            description = ''
-              Whether to route qBittorrent traffic through the VPN.
+        vpn = network.mkVpnOptions {
+          follows = "vpn";
+          note = ''
+            !!! warning "Port forwarding is your responsibility"
 
-              When `false`, qBittorrent bypasses the VPN.
-              When `true`, qBittorrent is confined to the WireGuard network namespace (requires nixflix.vpn.enable = true).
+                Once qBittorrent is confined to the VPN, any port forwarding you have configured
+                on your router (WAN) no longer reaches it, because incoming connections now arrive
+                through the VPN tunnel instead. Without an open port, qBittorrent can still download,
+                but it cannot accept incoming peer connections, which reduces the number of peers
+                you can connect to.
 
-              !!! warning "Port forwarding is your responsibility"
+                To restore incoming connections, you must use a VPN provider that supports port
+                forwarding and configure it yourself. Nixflix does not manage this for you.
 
-                  Once qBittorrent is confined to the VPN, any port forwarding you have configured
-                  on your router (WAN) no longer reaches it, because incoming connections now arrive
-                  through the VPN tunnel instead. Without an open port, qBittorrent can still download,
-                  but it cannot accept incoming peer connections, which reduces the number of peers
-                  you can connect to.
-
-                  To restore incoming connections, you must use a VPN provider that supports port
-                  forwarding and configure it yourself. Nixflix does not manage this for you.
-
-                  Some providers, such as ProtonVPN, assign a random forwarded port that must be
-                  periodically renewed with NAT-PMP and then set as qBittorrent's listening port.
-                  For an example of how to automate this with ProtonVPN, see
-                  the [VPN Port Forwarding example](../../../examples/vpn-port-forwarding.md).
-            '';
-          };
-
-          namespace = mkOption {
-            type = types.str;
-            default = config.nixflix.vpn.namespace;
-            defaultText = literalExpression "config.nixflix.vpn.namespace";
-            description = "Name of the VPN network namespace to confine qBittorrent to when `vpn.enable = true`.";
-          };
+                Some providers, such as ProtonVPN, assign a random forwarded port that must be
+                periodically renewed with NAT-PMP and then set as qBittorrent's listening port.
+                For an example of how to automate this with ProtonVPN, see
+                the [VPN Port Forwarding example](../../../examples/vpn-port-forwarding.md).
+          '';
         };
 
         subdomain = mkOption {
@@ -178,20 +167,7 @@ in
           };
 
           Preferences.WebUI = {
-            Address = mkOption {
-              type = types.str;
-              default =
-                if config.nixflix.vpn.enable && cfg.vpn.enable then
-                  config.vpnNamespaces.${cfg.vpn.namespace}.namespaceAddress
-                else
-                  "127.0.0.1";
-              defaultText = literalExpression ''
-                if config.nixflix.vpn.enable && config.nixflix.torrentClients.qbittorrent.vpn.enable
-                then config.vpnNamespaces.$${config.nixflix.torrentClients.qbittorrent.vpn.namespace}.namespaceAddress
-                else "127.0.0.1"
-              '';
-              description = "Bind address for the WebUI";
-            };
+            Address = network.mkBindAddressOption "Bind address for the WebUI";
 
             Username = mkOption {
               type = types.str;
@@ -201,16 +177,7 @@ in
           };
         };
 
-        connectionAddress = mkOption {
-          type = types.str;
-          readOnly = true;
-          default =
-            if cfg.serverConfig.Preferences.WebUI.Address == "*" then
-              "127.0.0.1"
-            else
-              cfg.serverConfig.Preferences.WebUI.Address;
-          description = "Address for connecting to this service.";
-        };
+        connectionAddress = network.mkConnectionAddressOption cfg.serverConfig.Preferences.WebUI.Address;
       };
     };
     default = { };
@@ -230,12 +197,6 @@ in
       ];
     })
     {
-      assertions = [
-        {
-          assertion = cfg.vpn.enable -> config.nixflix.vpn.enable;
-          message = "Cannot enable VPN routing for qBittorrent (nixflix.torrentClients.qbittorrent.vpn.enable = true) when VPN is not enabled. Please set nixflix.vpn.enable = true.";
-        }
-      ];
 
       services.qbittorrent = builtins.removeAttrs cfg [
         "categories"
@@ -304,18 +265,9 @@ in
       };
 
     }
-    (mkIf (config.nixflix.vpn.enable && cfg.vpn.enable) {
-      systemd.services.qbittorrent.vpnConfinement = {
-        enable = true;
-        vpnNamespace = cfg.vpn.namespace;
-      };
-      vpnNamespaces.${cfg.vpn.namespace}.portMappings = [
-        {
-          from = service.webuiPort;
-          to = service.webuiPort;
-          protocol = "tcp";
-        }
-      ];
+    (network.mkVpnConfinement {
+      unit = "qbittorrent";
+      ports = [ service.webuiPort ];
     })
   ]);
 }
