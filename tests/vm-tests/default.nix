@@ -11,10 +11,46 @@ let
 
   testNameFromFile = file: pkgs.lib.removeSuffix ".nix" file;
 
+  vmStability =
+    {
+      config,
+      lib,
+      options,
+      ...
+    }:
+    {
+      config = {
+        # Serial console stalls starve its pings, and QEMU then resets the VM (#469)
+        boot.blacklistedKernelModules = [ "iTCO_wdt" ];
+      }
+      // lib.optionalAttrs (options ? nixflix) {
+        # Migration logs on first start flood the serial console and cause those stalls
+        systemd.services = lib.mkMerge (
+          map
+            (
+              name:
+              lib.mkIf config.nixflix.${name}.enable {
+                ${name}.serviceConfig.LogFilterPatterns = "~^\\[(Trace|Debug|Info)\\]";
+              }
+            )
+            [
+              "lidarr"
+              "prowlarr"
+              "radarr"
+              "radarr-anime"
+              "sonarr"
+              "sonarr-anime"
+            ]
+        );
+      };
+    };
+
   importTest =
     file:
     let
-      test = import (./. + "/${file}") { inherit system pkgs nixosModules; };
+      test = (import (./. + "/${file}") { inherit system pkgs nixosModules; }).extendNixOS {
+        module = vmStability;
+      };
       fileContents = builtins.readFile (./. + "/${file}");
     in
     test
