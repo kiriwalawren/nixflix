@@ -76,8 +76,8 @@ let
         example = [ "iptv" ];
         description = ''
           Names of declared tuners (attribute names in `liveTv.tuners`) this
-          guide applies to. `null` applies it to every tuner, including ones
-          added by hand.
+          guide applies to. `null` applies it to every tuner, including hardware
+          tuners added in the dashboard.
         '';
       };
 
@@ -112,9 +112,9 @@ in
             M3U tuners (IPTV playlists) for Live TV.
 
             Declared tuners are created or updated in place; one is only written
-            when it differs from what Jellyfin holds. A tuner that was declared
-            before and is no longer is removed. Tuners added by hand in the
-            dashboard are never touched.
+            when it differs from what Jellyfin holds. M3U tuners that are not
+            declared are deleted, also when this is empty. Other types of tuners,
+            such as hardware tuners, are kept.
           '';
         };
 
@@ -132,8 +132,9 @@ in
           description = ''
             XMLTV guide sources for Live TV, matched to channels by `tvg-id`.
 
-            Managed the same way as `tuners`: created or updated in place, removed
-            when no longer declared, and providers added by hand are left alone.
+            Managed the same way as `tuners`: created or updated in place, and
+            deleted when not declared, also when this is empty. Guides that are not
+            XMLTV are kept.
           '';
         };
       };
@@ -183,8 +184,8 @@ in
         written when Jellyfin already matches, and the guide is refreshed only
         after a change.
       - Changing a tuner's `url` replaces the tuner, and its channels get new ids.
-      - A tuner or guide that you stop declaring is removed. Tuners and guides
-        added by hand in the dashboard are never touched.
+      - M3U tuners and XMLTV guides that are not declared are deleted, also the
+        ones added in the dashboard. Other types of tuners and guides are kept.
       - Fields not set in `settings` keep whatever value Jellyfin holds.
 
       A complete free example can be found in

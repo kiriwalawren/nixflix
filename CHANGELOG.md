@@ -6,6 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Breaking
+
+- The items below are now deleted when they are not in your configuration, including ones added in the app. Users, plugins and media files are not affected. Declare the items you want to keep before you update:
+  - Jellyfin and Navidrome libraries, and Jellyfin's M3U tuners and XMLTV guides
+  - When nothing is declared: root folders, download clients, notifications, Seerr's Radarr and Sonarr servers, and SABnzbd and qBittorrent categories. `nixflix.downloadarr.enable = false` keeps your download clients, and `nixflix.notif.enable = false` keeps your notifications
+
 ### Added
 
 - `cleanupLeftoverFolders` option for Maintainerr rules, to remove folders left behind by deletes
@@ -32,6 +38,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Fix the reverse proxy and other services not reaching Jellyfin, SABnzbd and slskd when they listen on a specific address
 - Fix qBittorrent's web UI only listening on `127.0.0.1` with `openFirewall = true`
 - Fix Sonarr, Radarr, Lidarr and Prowlarr failing to start when they listen on `0.0.0.0` and Allowed Hosts is set ([#465](https://github.com/kiriwalawren/nixflix/pull/465))
+- Fix Seerr keeping a removed Radarr or Sonarr server when its name is part of another server's name
+- Fix removed SABnzbd categories not being deleted when their name contains a space
 - Fix Prowlarr not reaching FlareSolverr when Prowlarr is confined to the VPN
 - Fix Jellyfin seeing the reverse proxy's address instead of the client's when it is confined to the VPN
 

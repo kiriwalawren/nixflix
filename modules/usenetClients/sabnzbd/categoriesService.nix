@@ -11,7 +11,7 @@ let
   cfg = config.nixflix.usenetClients.sabnzbd;
 in
 {
-  config = mkIf (config.nixflix.enable && cfg.enable && cfg.settings.categories != [ ]) {
+  config = mkIf (config.nixflix.enable && cfg.enable) {
     systemd.services.sabnzbd-categories = ready.mkSettingsService {
       description = "Configure SABnzbd categories";
       wantedBy = [ "multi-user.target" ];
@@ -58,10 +58,12 @@ in
 
         # Delete categories not in configuration
         echo "Removing categories not in configuration..."
-        for existing_cat in $EXISTING_CATEGORIES; do
-          if ! echo "$CONFIGURED_NAMES" | grep -qx "$existing_cat"; then
+        # "*" is SABnzbd's default category
+        echo "$EXISTING_CATEGORIES" | while IFS= read -r existing_cat; do
+          if [ "$existing_cat" != "*" ] && ! echo "$CONFIGURED_NAMES" | grep -Fqix -- "$existing_cat"; then
             echo "Deleting category not in config: $existing_cat"
-            api_call "del_config" "section=categories" "keyword=$existing_cat" >/dev/null 2>&1 || true
+            keyword=$(jq -rn --arg name "$existing_cat" '$name | @uri')
+            api_call "del_config" "section=categories" "keyword=$keyword" >/dev/null 2>&1 || true
           fi
         done
 

@@ -129,14 +129,19 @@ pkgs.testers.runNixOSTest {
         "journalctl -u navidrome-libraries.service | grep -q 'Started a Navidrome scan for new libraries'"
     )
 
-    print("Checking the libraries service is idempotent...")
+    print("Checking a rerun only deletes a library added in the app...")
+    machine.succeed("mkdir -p /data/media/extra/by-hand")
+    machine.succeed(
+        f"curl -sf -X POST -H 'x-nd-authorization: Bearer {token}' -H 'Content-Type: application/json' "
+        f"-d '{{\"name\": \"By hand\", \"path\": \"/data/media/extra/by-hand\"}}' {base_url}/api/library"
+    )
     machine.succeed("systemctl restart navidrome-libraries.service")
     libraries_after = json.loads(machine.succeed(
         f"curl -sf -H 'x-nd-authorization: Bearer {token}' "
         f"'{base_url}/api/library?_start=0&_end=100&_sort=id&_order=ASC'"
     ))
-    assert len(libraries_after) == len(libraries), \
-        f"Expected {len(libraries)} libraries after rerun, got {libraries_after}"
+    assert [lib["id"] for lib in libraries_after] == [lib["id"] for lib in libraries], \
+        f"Expected only {libraries} after rerun, got {libraries_after}"
 
     print("All Navidrome library assertions passed!")
 

@@ -313,8 +313,7 @@ in
         enable = mkOption {
           type = types.bool;
           default = true;
-          description = "Whether to enable Downloadarr.";
-
+          description = "Whether to enable Downloadarr. When it is disabled, download clients in the Starr services are left alone.";
         };
         sabnzbd = mkOption {
           type = sabnzbdType;
@@ -375,6 +374,8 @@ in
 
       The list is small right now. However, Downloadarr itself supports supports more integrations than Nixflix supports.
       It just has less magic built in.
+
+      Download clients that are not enabled here are deleted from the Starr services, also when none are enabled.
 
       Each module is currently only a subset of the options available. You can add more options reqresented
       in the UI if you know their keys.

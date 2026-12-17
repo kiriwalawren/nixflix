@@ -28,7 +28,7 @@ in
         enable = mkOption {
           type = types.bool;
           default = true;
-          description = "Whether to enable Notif.";
+          description = "Whether to enable Notif. When it is disabled, notifications in the Starr services and Seerr are left alone.";
         };
 
         extraNotifications = mkOption {
@@ -97,6 +97,8 @@ in
     description = ''
       Notif is a service that is responsible for configuring Starr services with "Connect" notifications.
       When you enable the service for a target that it applies to, Notif integrates it automatically with each applicable Starr service.
+
+      Notifications that are not enabled for a Starr service are deleted from it, also when none are enabled.
 
       Unlike Downloadarr, not every notification type applies to every Starr service. Each notification type has
       a block for each service it supports (`sonarr`, `sonarr-anime`, `radarr`, `radarr-anime`, `lidarr` and, where Seerr supports

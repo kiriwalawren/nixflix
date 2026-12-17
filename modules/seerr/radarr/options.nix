@@ -127,6 +127,8 @@ in
       Radarr instances to configure. Automatically configured from `config.nixflix.radarr` and `config.nixflix.radarr-anime` when enabled, otherwise `{}`.
 
       Default instances can be overridden with `lib.mkForce {}`.
+
+      Radarr servers in Seerr that are not declared here are deleted, also when this is empty.
     '';
     example = {
       Radarr = {

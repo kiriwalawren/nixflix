@@ -1019,7 +1019,7 @@
         && lib.hasInfix ''"username":"Extra"'' (script "sonarr")
       )}
       ${check "an entry is skipped on a service whose block is not enabled" (
-        !(config.config.systemd.services ? lidarr-notifications)
+        !(lib.hasInfix ''"username":"Extra"'' (script "lidarr"))
       )}
       echo 'PASS: notif-extra-notifications' > $out
     '';

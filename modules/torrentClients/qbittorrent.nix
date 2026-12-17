@@ -82,7 +82,10 @@ in
               prowlarr = lib.optionalString (config.nixflix.prowlarr.enable or false) "${cfg.downloadsDir}/prowlarr";
             }
           '';
-          description = "Map of category names to their save paths (relative or absolute).";
+          description = ''
+            Map of category names to their save paths (relative or absolute). Categories that are not
+            declared here are deleted, also when this is empty.
+          '';
           example = {
             prowlarr = "games";
             sonarr = "/mnt/share/movies";
@@ -266,13 +269,11 @@ in
           };
           TimeoutStartSec = 180;
         };
-        preStart = lib.mkIf (cfg.categories != { }) (
-          lib.mkAfter ''
-            cp -f '${categoriesFile}' '${configPath}/categories.json'
-            chmod 640 '${configPath}/categories.json'
-            chown ${service.user}:${service.group} '${configPath}/categories.json'
-          ''
-        );
+        preStart = lib.mkAfter ''
+          cp -f '${categoriesFile}' '${configPath}/categories.json'
+          chmod 640 '${configPath}/categories.json'
+          chown ${service.user}:${service.group} '${configPath}/categories.json'
+        '';
       };
 
     }

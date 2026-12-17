@@ -898,6 +898,8 @@ types.submodule {
         using the service name as the category name (radarr, radarr-anime, sonarr, sonarr-anime, lidarr, prowlarr, aurral).
 
         A catch-all "*" category is always included.
+
+        Other categories that are not declared here are deleted, also when this is empty.
       '';
     };
   };
