@@ -4,6 +4,12 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+### Changed
+
+- Sonarr, Radarr, Lidarr, Prowlarr and the Sonarr and Radarr anime instances now run with stricter systemd defaults. You can override individual settings under `systemd.services.<name>.serviceConfig`.
+
 ## [7.0.0] - 2026-12-17
 
 ### Breaking

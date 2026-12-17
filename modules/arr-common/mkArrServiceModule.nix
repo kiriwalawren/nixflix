@@ -319,6 +319,17 @@ in
           ExecStartPost = mkWaitForApiScript serviceName (cfg // { config = waitConfig; });
           Restart = "on-failure";
           UMask = "0002";
+
+          # Keep custom library and download paths writable, including hardlinks.
+          NoNewPrivileges = mkDefault true;
+          CapabilityBoundingSet = mkDefault "";
+          AmbientCapabilities = mkDefault "";
+          PrivateDevices = mkDefault true;
+          ProtectSystem = mkDefault "full";
+          ProtectControlGroups = mkDefault true;
+          ProtectKernelTunables = mkDefault true;
+          ProtectKernelModules = mkDefault true;
+          ProtectKernelLogs = mkDefault true;
         }
         // optionalAttrs needsStartWrapper {
           LoadCredential =
