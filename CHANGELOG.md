@@ -8,7 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Breaking
 
-- Items added in an app that are not in your configuration are now always deleted. Declare the ones you want to keep before you update. Media files, users and plugins are not affected:
+- The items below are now deleted when they are not in your configuration, including ones added in the app. Users, plugins and media files are not affected. Declare the items you want to keep before you update:
   - Jellyfin and Navidrome libraries, and Jellyfin's M3U tuners and XMLTV guides
   - When nothing is declared: root folders, download clients, notifications, Seerr's Radarr and Sonarr servers, and SABnzbd and qBittorrent categories. `nixflix.downloadarr.enable = false` keeps your download clients, and `nixflix.notif.enable = false` keeps your notifications
 
