@@ -127,24 +127,6 @@ All Arr services (Sonarr, Radarr, Lidarr, Prowlarr) support:
 Read the [contributing guide](https://github.com/kiriwalawren/nixflix/blob/main/CONTRIBUTING.md) before opening a pull
 request.
 
-Enter development shell:
-
-```bash
-nix develop
-```
-
-Format code:
-
-```bash
-nix fmt
-```
-
-Check formatting and linting:
-
-```bash
-nix flake check
-```
-
 ## License
 
 MPL 2.0
