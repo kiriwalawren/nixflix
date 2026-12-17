@@ -35,6 +35,7 @@ let
       websocketUpgrade ? false,
       disableBuffering ? false,
       largeResponseHeaders ? false,
+      overwriteForwardedFor ? false,
     }:
     let
       themeParkTag =
@@ -54,6 +55,15 @@ let
         proxy_buffers 8 32k;
         proxy_busy_buffers_size 64k;
       '';
+      # recommendedProxySettings, but without the client's own X-Forwarded-For
+      forwardedHeaderConfig = lib.optionalString overwriteForwardedFor ''
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $remote_addr;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header X-Forwarded-Host $host;
+        proxy_set_header X-Forwarded-Server $hostname;
+      '';
     in
     lib.mkIf cfg.nginx.enable {
       inherit (cfg.nginx) forceSSL;
@@ -63,12 +73,13 @@ let
 
       locations."/" = {
         proxyPass = "http://${upstreamHost}:${toString port}";
-        recommendedProxySettings = true;
+        recommendedProxySettings = !overwriteForwardedFor;
         proxyWebsockets = websocketUpgrade;
         extraConfig = ''
           proxy_redirect off;
           ${bufferingConfig}
           ${headerBufferConfig}
+          ${forwardedHeaderConfig}
           ${hideHeaders}
           ${themeConfig}
           ${extraConfig}
@@ -138,6 +149,7 @@ in
       websocketUpgrade ? false,
       disableBuffering ? false,
       largeResponseHeaders ? false,
+      overwriteForwardedFor ? false,
     }:
     let
       proxyArgs = {
@@ -153,7 +165,9 @@ in
     in
     {
       services.nginx.virtualHosts.${hostname} = lib.mkIf expose (
-        mkNginxVirtualHost (proxyArgs // { inherit websocketUpgrade largeResponseHeaders; })
+        mkNginxVirtualHost (
+          proxyArgs // { inherit websocketUpgrade largeResponseHeaders overwriteForwardedFor; }
+        )
       );
 
       services.caddy.virtualHosts."${caddyHostPrefix}${hostname}" = lib.mkIf expose (

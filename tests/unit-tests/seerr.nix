@@ -232,4 +232,110 @@ in
       ${check "explicit bindAddress overrides openFirewall" (firewallLan.host == "192.168.1.10")}
       echo 'PASS: seerr-bind-address' > $out
     '';
+
+  seerr-ready-target =
+    let
+      systemd =
+        (seerrWith {
+          nixflix = {
+            jellyfin = {
+              enable = true;
+              apiKey = "jellyfin-api-key";
+              users.admin = {
+                password = "adminpassword";
+                policy.isAdministrator = true;
+              };
+            };
+            maintainerr.enable = true;
+            notif.discord = {
+              webHookUrl = "https://discord.example/api/webhooks/1/nixflix";
+              seerr.enable = true;
+            };
+          };
+        }).config.systemd;
+      inherit (systemd) services targets;
+      network = services.seerr-network-settings;
+      waitsForTarget =
+        name:
+        check "${name} requires and follows seerr-ready.target" (
+          lib.elem "seerr-ready.target" services.${name}.requires
+          && lib.elem "seerr-ready.target" services.${name}.after
+        );
+      withoutSeerr =
+        (evalConfig [
+          {
+            nixflix = {
+              enable = true;
+              jellyfin = {
+                enable = true;
+                apiKey = "jellyfin-api-key";
+                users.admin = {
+                  password = "adminpassword";
+                  policy.isAdministrator = true;
+                };
+              };
+              maintainerr.enable = true;
+            };
+          }
+        ]).config.systemd.services.maintainerr;
+    in
+    pkgs.runCommand "unit-test-seerr-ready-target" { } ''
+      ${check "target requires seerr-setup" (
+        lib.elem "seerr-setup.service" targets.seerr-ready.requires
+        && lib.elem "seerr-setup.service" targets.seerr-ready.after
+      )}
+      ${check "network settings run between seerr-setup and the target" (
+        lib.elem "seerr-setup.service" network.requires
+        && lib.elem "seerr-setup.service" network.after
+        && lib.elem "seerr-ready.target" network.before
+        && lib.elem "seerr-ready.target" network.requiredBy
+      )}
+      ${lib.concatMapStringsSep "\n" waitsForTarget [
+        "seerr-user-settings"
+        "seerr-notifications"
+        "maintainerr-settings"
+      ]}
+      ${check "maintainerr waits for the target without restarting with it" (
+        lib.elem "seerr-ready.target" services.maintainerr.wants
+        && lib.elem "seerr-ready.target" services.maintainerr.after
+        && !(lib.elem "seerr-ready.target" services.maintainerr.requires)
+        && lib.any (lib.hasSuffix "is-active --quiet seerr-ready.target") services.maintainerr.serviceConfig.ExecStartPre
+      )}
+      ${check "maintainerr ignores the target without Seerr" (
+        !(lib.elem "seerr-ready.target" (withoutSeerr.wants ++ withoutSeerr.after))
+        && !(lib.any (lib.hasInfix "seerr-ready.target") withoutSeerr.serviceConfig.ExecStartPre)
+      )}
+      echo 'PASS: seerr-ready-target' > $out
+    '';
+
+  seerr-network-proxy-hostname-assertion =
+    let
+      fails =
+        hostname:
+        lib.any (a: !a.assertion && lib.hasInfix "settings.network.proxy.hostname" a.message)
+          (seerrWith {
+            nixflix.seerr.settings.network.proxy = {
+              enabled = true;
+              inherit hostname;
+            };
+          }).config.assertions;
+    in
+    assertTest "seerr-network-proxy-hostname-assertion" (fails "" && !(fails "proxy.lan"));
+
+  seerr-network-proxy-secret =
+    let
+      script =
+        (seerrWith {
+          nixflix.seerr.settings.network.proxy = {
+            user._secret = "/run/secrets/seerr-proxy-user";
+            password._secret = "/run/secrets/seerr-proxy-password";
+          };
+        }).config.systemd.services.seerr-network-settings.script;
+    in
+    assertTest "seerr-network-proxy-secret" (
+      lib.hasInfix "--rawfile nixflixSecret0Content /run/secrets/seerr-proxy-password" script
+      && lib.hasInfix "--rawfile nixflixSecret1Content /run/secrets/seerr-proxy-user" script
+      && lib.hasInfix ''.["proxy"]["password"] = ($nixflixSecret0Content'' script
+      && lib.hasInfix ''.["proxy"]["user"] = ($nixflixSecret1Content'' script
+    );
 }
