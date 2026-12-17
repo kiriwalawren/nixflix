@@ -1,6 +1,7 @@
 # Testing Guide for Nixflix
 
-This directory contains tests for the Nixflix NixOS modules that configure \*arr applications (Sonarr, Radarr, Lidarr, Prowlarr).
+This directory contains tests for the Nixflix NixOS modules that configure \*arr applications (Sonarr, Radarr, Lidarr,
+Prowlarr).
 
 ## Test Structure
 
@@ -31,7 +32,8 @@ VM tests spin up actual NixOS virtual machines and test the full service stack, 
 
 ### 2. Unit Tests (Configuration Tests)
 
-Unit tests verify that NixOS module options generate correct systemd service definitions without actually running the services. They validate:
+Unit tests verify that NixOS module options generate correct systemd service definitions without actually running the
+services. They validate:
 
 - Service generation from module options
 - Correct systemd unit dependencies
@@ -55,18 +57,16 @@ The `-L` flag shows detailed logs during the build/test process.
 
 #### Tests that require internet access
 
-Some tests will require internet access for their services to reach
-a successful state. In order to do so you will neet to set `networking.useDHCP = true;`
-inside your test and run the test with sandbox disabled:
+Some tests will require internet access for their services to reach a successful state. In order to do so you will neet
+to set `networking.useDHCP = true;` inside your test and run the test with sandbox disabled:
 
 ```bash
 nix build .#checks.x86_64-linux.<test-name> -L --option sandbox false
 ```
 
-It should be noted that running tests that require internet access is a big no-no
-because the test is no longer deterministic. It is basically the same as `nix build . --impure`.
-So, you should only use this when absolutely necessary. As soon as you add the internet
-as a dependency, you instantly make your tests more error prone and brittle.
+It should be noted that running tests that require internet access is a big no-no because the test is no longer
+deterministic. It is basically the same as `nix build . --impure`. So, you should only use this when absolutely
+necessary. As soon as you add the internet as a dependency, you instantly make your tests more error prone and brittle.
 
 ### Run Tests Locally with Interactive VM
 
@@ -90,7 +90,8 @@ This opens a Python REPL where you can interact with the VM:
 
 Tests run automatically on GitHub Actions for every push and pull request.
 
-When you add new test files to `tests/vm-tests/` or `tests/unit-tests/`, they are automatically included in CI - no workflow updates needed!
+When you add new test files to `tests/vm-tests/` or `tests/unit-tests/`, they are automatically included in CI - no
+workflow updates needed!
 
 ## Writing New Tests
 
@@ -134,12 +135,10 @@ The test will automatically appear in `nix flake check` and GitHub Actions!
 
 ### Adding a New Unit Test
 
-Add a test to the matching domain file in `tests/unit-tests/`, or create a new
-`*.nix` file there (it is picked up automatically). Each file is a function that
-takes only the arguments it uses (`system`, `pkgs`, `lib`, `nixosModules`, and the
-helpers from `tests/lib/unit-test-helpers.nix`: `evalConfig`, `assertTest`,
-`check`) and returns an attrset of tests. Test names must be unique across all
-files.
+Add a test to the matching domain file in `tests/unit-tests/`, or create a new `*.nix` file there (it is picked up
+automatically). Each file is a function that takes only the arguments it uses (`system`, `pkgs`, `lib`, `nixosModules`,
+and the helpers from `tests/lib/unit-test-helpers.nix`: `evalConfig`, `assertTest`, `check`) and returns an attrset of
+tests. Test names must be unique across all files.
 
 ```nix
 {
