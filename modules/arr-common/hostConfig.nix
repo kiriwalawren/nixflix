@@ -7,6 +7,7 @@
 }:
 with lib;
 let
+  ready = import ./readyTargets.nix serviceName;
   network = import ../../lib/network.nix {
     inherit lib config;
     app = serviceName;
@@ -24,7 +25,6 @@ let
     capitalizedName
     serviceBase
     mkSecureCurl
-    mkWaitForApiScript
     ;
 in
 {
@@ -322,7 +322,7 @@ in
     })
 
     (mkIf (config.nixflix.enable && cfg.enable && cfg.config.apiKey != null) {
-      systemd.services."${serviceName}-config" =
+      systemd.services."${serviceName}-setup" =
         let
           hc = cfg.config.hostConfig;
           jqSecrets = secrets.mkJqSecretArgs {
@@ -347,18 +347,14 @@ in
           oidcSecretArgs = secrets.mkNestedJqSecretArgs oidcPatch;
           oidcJqPatch = concatStringsSep " | " ([ "$oidcPatch" ] ++ oidcSecretArgs.assignments);
         in
-        {
+        ready.mkSetupService {
           description = "Configure ${serviceName} via API";
-          after = [ "${serviceName}.service" ];
-          # DO NOT ADD `requires` here — <service>-config restarts
-          # the service and would enter failed state as a result
+          aliases = [ "${serviceName}-config.service" ];
           wantedBy = [ "multi-user.target" ];
 
           serviceConfig = {
             Type = "oneshot";
             RemainAfterExit = true;
-            ExecStartPre = mkWaitForApiScript serviceName cfg;
-            ExecStartPost = mkWaitForApiScript serviceName cfg;
           };
 
           script = ''

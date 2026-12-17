@@ -29,6 +29,7 @@ in
     ./radarr-anime.nix
     ./radarr.nix
     ./recyclarr
+    ./renamedServices.nix
     ./seerr
     ./slskd
     ./sonarr-anime.nix

@@ -6,6 +6,7 @@
 }:
 with lib;
 let
+  ready = import ../../../lib/readyTargets.nix { app = "maintainerr"; };
   cfg = config.nixflix.maintainerr;
   secrets = import ../../../lib/secrets { inherit lib; };
 
@@ -87,46 +88,17 @@ in
       }
     ];
 
-    systemd.services.maintainerr-settings = {
+    systemd.services.maintainerr-setup = ready.mkSetupService {
       description = "Configure Maintainerr settings via API";
-      after = [
-        "maintainerr.service"
-      ]
-      ++ optional config.nixflix.jellyfin.enable "jellyfin-api-key.service"
-      ++ optional config.nixflix.radarr.enable "radarr-config.service"
-      ++ optional config.nixflix.radarr-anime.enable "radarr-anime-config.service"
-      ++ optional config.nixflix.sonarr.enable "sonarr-config.service"
-      ++ optional config.nixflix.sonarr-anime.enable "sonarr-anime-config.service";
-      requires = [
-        "maintainerr.service"
-      ]
-      ++ optional config.nixflix.jellyfin.enable "jellyfin-api-key.service"
-      ++ optional config.nixflix.radarr.enable "radarr-config.service"
-      ++ optional config.nixflix.radarr-anime.enable "radarr-anime-config.service"
-      ++ optional config.nixflix.sonarr.enable "sonarr-config.service"
-      ++ optional config.nixflix.sonarr-anime.enable "sonarr-anime-config.service";
+      aliases = [ "maintainerr-settings.service" ];
       wantedBy = [ "multi-user.target" ];
 
       serviceConfig = {
         Type = "oneshot";
         RemainAfterExit = true;
-        ExecStart = pkgs.writeShellScript "maintainerr-settings" (
+        ExecStart = pkgs.writeShellScript "maintainerr-setup" (
           ''
             set -euo pipefail
-
-            echo "Waiting for Maintainerr to become available..."
-            READY=false
-            for i in $(seq 1 120); do
-              if ${pkgs.curl}/bin/curl -sf "${maintainerrUrl}/api/settings" > /dev/null 2>&1; then
-                READY=true
-                break
-              fi
-              sleep 1
-            done
-            if [ "$READY" != "true" ]; then
-              echo "Maintainerr did not become ready after 120s" >&2
-              exit 1
-            fi
 
             MEDIA_SERVER_TYPE=$(${pkgs.curl}/bin/curl -s "${maintainerrUrl}/api/settings" \
               | ${pkgs.jq}/bin/jq -r '.media_server_type')

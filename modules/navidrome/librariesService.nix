@@ -6,6 +6,7 @@
 }:
 with lib;
 let
+  ready = import ../../lib/readyTargets.nix { app = "navidrome"; };
   inherit (config) nixflix;
   cfg = nixflix.navidrome;
 
@@ -19,10 +20,10 @@ let
 in
 {
   config = mkIf (nixflix.enable && cfg.enable) {
-    systemd.services.navidrome-libraries = {
+    systemd.services.navidrome-libraries = ready.mkSettingsService {
       description = "Configure Navidrome libraries via API";
-      after = [ "navidrome-users-config.service" ];
-      requires = [ "navidrome-users-config.service" ];
+      after = [ "navidrome-users.service" ];
+      requires = [ "navidrome-users.service" ];
       wantedBy = [ "multi-user.target" ];
 
       serviceConfig = {

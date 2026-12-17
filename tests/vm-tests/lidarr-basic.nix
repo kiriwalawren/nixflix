@@ -160,7 +160,7 @@ pkgsUnfree.testers.runNixOSTest {
     machine.wait_for_open_port(8080, timeout=60)
 
     # Wait for configuration services to complete
-    machine.wait_for_unit("lidarr-config.service", timeout=180)
+    machine.wait_for_unit("lidarr-setup.service", timeout=180)
 
     # Wait for lidarr to come back up after restart
     machine.wait_for_unit("lidarr.service", timeout=60)

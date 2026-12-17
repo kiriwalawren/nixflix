@@ -6,6 +6,7 @@
 }:
 with lib;
 let
+  ready = import ../../lib/readyTargets.nix { app = "aurral"; };
   secrets = import ../../lib/secrets { inherit lib; };
   inherit (config) nixflix;
   cfg = nixflix.aurral;
@@ -35,9 +36,7 @@ let
   '';
 
   sabEnabled = sabCfg.enable && sabnzbd.enable;
-  sabDeps =
-    optional sabEnabled "sabnzbd.service"
-    ++ optional (sabEnabled && sabnzbd.settings.categories != [ ]) "sabnzbd-categories.service";
+  sabDeps = optional sabEnabled "sabnzbd-ready.target";
 in
 {
   config = mkIf (nixflix.enable && cfg.enable) {
@@ -48,10 +47,10 @@ in
       }
     ];
 
-    systemd.services.aurral-sabnzbd = {
+    systemd.services.aurral-sabnzbd = ready.mkSettingsService {
       description = "Configure Aurral's SABnzbd integration";
-      after = [ "aurral-setup.service" ] ++ sabDeps;
-      requires = [ "aurral-setup.service" ] ++ sabDeps;
+      after = sabDeps;
+      requires = sabDeps;
       wantedBy = [ "multi-user.target" ];
 
       serviceConfig = {

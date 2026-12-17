@@ -20,6 +20,10 @@ Numbers are never reused. If a decision is reversed, keep its ADR, mark it as su
 
 The format is based on [Michael Nygard's](https://www.cognitect.com/blog/2011/11/15/documenting-architecture-decisions), with Considered Options from [MADR](https://adr.github.io/madr/).
 
+## How they are enforced
+
+`tests/unit-tests/adrs.nix` and `tests/unit-tests/networking.nix` check every app, and a pull request cannot be merged while they fail. Add a test there for each rule of a new ADR that can be tested. Rules that need judgement are left to the author and reviewer.
+
 ## Decisions
 
 - [0001: Two ready targets per app](0001-two-ready-targets-per-app.md)

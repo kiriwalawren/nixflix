@@ -102,7 +102,7 @@ pkgs.testers.runNixOSTest {
     systemd.services.seerr-setup.wantedBy = lib.mkForce [ ];
     systemd.targets.seerr-api-ready.wantedBy = lib.mkForce [ ];
     systemd.targets.seerr-ready.wantedBy = lib.mkForce [ ];
-    systemd.services.seerr-user-settings.wantedBy = lib.mkForce [ ];
+    systemd.services.seerr-users.wantedBy = lib.mkForce [ ];
     systemd.services.seerr-jellyfin.wantedBy = lib.mkForce [ ];
     systemd.services.seerr-libraries.wantedBy = lib.mkForce [ ];
     systemd.services.seerr-radarr.wantedBy = lib.mkForce [ ];
@@ -117,7 +117,7 @@ pkgs.testers.runNixOSTest {
     machine.wait_for_unit("jellyfin.service", timeout=300)
     machine.wait_for_unit("jellyfin-api-key.service", timeout=300)
     machine.wait_for_unit("jellyfin-setup-wizard.service", timeout=180)
-    machine.wait_for_unit("jellyfin-system-config.service", timeout=180)
+    machine.wait_for_unit("jellyfin-system.service", timeout=180)
     machine.wait_for_unit("jellyfin-plugins.service", timeout=360)
     machine.wait_for_unit("jellyfin-libraries.service", timeout=300)
     machine.wait_for_unit("seerr.service", timeout=300)
@@ -171,11 +171,11 @@ pkgs.testers.runNixOSTest {
 
     # Pulls in seerr-api-ready.target, so network settings are applied and Seerr restarted first
     initial_pid = seerr_pid()
-    machine.succeed("systemctl start seerr-user-settings.service")
-    machine.wait_for_unit("seerr-user-settings.service", timeout=300)
+    machine.succeed("systemctl start seerr-users.service")
+    machine.wait_for_unit("seerr-users.service", timeout=300)
     machine.wait_for_unit("seerr-api-ready.target", timeout=60)
     assert seerr_pid() != initial_pid, "Expected Seerr to restart for its network settings"
-    assert started_at("seerr-user-settings.service") > started_at("seerr.service"), "User settings were written before Seerr restarted"
+    assert started_at("seerr-users.service") > started_at("seerr.service"), "User settings were written before Seerr restarted"
     assert_network_settings()
 
     # trustProxy: Seerr sees the client IP from the proxy, so fail2ban can act on it
@@ -186,21 +186,21 @@ pkgs.testers.runNixOSTest {
     machine.wait_until_succeeds("journalctl -u seerr.service | grep -F 203.0.113.7", timeout=30)
 
     # Being stopped by its own Seerr restart is not reported as a failure
-    machine.fail("journalctl -u seerr-network-settings.service | grep -F 'Failed with result'")
+    machine.fail("journalctl -u seerr-network.service | grep -F 'Failed with result'")
 
     # Unchanged settings do not restart Seerr
     configured_pid = seerr_pid()
-    machine.succeed("systemctl restart seerr-network-settings.service")
+    machine.succeed("systemctl restart seerr-network.service")
     assert seerr_pid() == configured_pid, "Seerr restarted although its network settings were unchanged"
 
     # Settings changed in the UI are restored, and clients only run after the restart
     machine.succeed(
         f"curl -sf -b {cookie_file} -X POST -H 'Content-Type: application/json' -d '{{\"trustProxy\": false}}' {base_url}/settings/network"
     )
-    machine.succeed("systemctl restart seerr-network-settings.service")
-    machine.succeed("systemctl start seerr-user-settings.service")
+    machine.succeed("systemctl restart seerr-network.service")
+    machine.succeed("systemctl start seerr-users.service")
     assert seerr_pid() != configured_pid, "Expected Seerr to restart for its changed network settings"
-    assert started_at("seerr-user-settings.service") > started_at("seerr.service"), "User settings were written before Seerr restarted"
+    assert started_at("seerr-users.service") > started_at("seerr.service"), "User settings were written before Seerr restarted"
     assert_network_settings()
 
     machine.succeed("systemctl start seerr-jellyfin.service")

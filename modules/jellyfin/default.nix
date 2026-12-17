@@ -6,6 +6,7 @@
 }:
 with lib;
 let
+  ready = import ./readyTargets.nix;
   inherit (config) nixflix;
   inherit (config.nixflix) globals;
   cfg = config.nixflix.jellyfin;
@@ -126,6 +127,8 @@ in
         inherit (cfg) group;
       };
     };
+
+    systemd.targets = ready.mkTargets "Jellyfin";
 
     systemd.services.jellyfin = {
       description = "Jellyfin Media Server";

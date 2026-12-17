@@ -143,7 +143,7 @@ pkgsUnfree.testers.runNixOSTest {
     machine.wait_for_open_port(8080, timeout=60)
 
     # Wait for configuration services to complete
-    machine.wait_for_unit("radarr-anime-config.service", timeout=180)
+    machine.wait_for_unit("radarr-anime-setup.service", timeout=180)
 
     # Wait for radarr-anime to come back up after restart
     machine.wait_for_unit("radarr-anime.service", timeout=60)

@@ -4,8 +4,6 @@
 
 Accepted, 2026-12-17.
 
-Seerr follows this decision. The other apps still have to be moved to it.
-
 ## Context
 
 Nixflix configures each app with a chain of oneshot services that call the app's API. Some of them also restart the app. Other apps then depend on the result: Seerr needs Jellyfin's libraries, and Maintainerr needs Seerr.
@@ -35,9 +33,30 @@ app.service → setup services → <app>-api-ready.target → settings services 
 3. Other apps `require` and run `after` `<app>-ready`, and depend on nothing else of the app. The dependency goes on the app's own unit where possible, so its oneshot services inherit it.
 4. The app's own unit waits for its API in `ExecStartPost`, so it only counts as started once the API answers. No other service waits for the API.
 
-An app without services that need `<app>-api-ready` only gets `<app>-ready`.
+Every app gets both targets, also when it has no setup services. `<app>-api-ready` then only waits for the app itself.
+
+`lib/readyTargets.nix` creates the targets. Its `mkSetupService` and `mkSettingsService` add the dependencies above, so a service only names what else it needs.
 
 When adding a service, ask: can it restart the app, or must it run before the API is usable? If so, it is a setup service. Otherwise it is a settings service.
+
+### Depending on the app itself
+
+Setup services, settings services and `<app>-api-ready` also depend on `<app>.service` directly. The helpers add this too. They always run `after` the app. Whether they `require` or `want` it depends on the app's setup services:
+
+| The app's setup services | Dependency | Reason |
+|---|---|---|
+| Leave the app running | `requires` | Nothing runs when the app fails to start |
+| Stop or restart the app, such as `jellyfin-api-key` | `wants` | When an app stops, systemd also stops everything that `requires` it. `jellyfin-api-key` would be stopped halfway |
+
+`setupRestartsApp = true` selects `wants`.
+
+With `wants`, `<app>-api-ready` stays active when the app restarts, so waiting for the target is not enough. When `nixos-rebuild switch` restarts Radarr and `radarr-rootfolders` together, only `after = [ "radarr.service" ]` makes `radarr-rootfolders` wait for Radarr's API.
+
+Seerr uses `requires`, although `seerr-network` restarts it. The restart is the last thing `seerr-network` does, so being stopped by it counts as success.
+
+### Recyclarr
+
+Recyclarr is an exception. It has no API, so it only gets `recyclarr-ready`, which waits for the sync but does not require it to succeed. The sync needs the internet, and Seerr should start without it.
 
 ## Considered Options
 

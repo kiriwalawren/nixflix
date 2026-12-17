@@ -56,11 +56,11 @@
       lidarrNotifications = config.config.systemd.services."lidarr-notifications";
     in
     pkgs.runCommand "unit-test-notif-service-scoping" { } ''
-      ${check "sonarr-notifications ExecStartPre uses connectionAddress" (
-        lib.hasInfix "127.0.0.1" sonarrNotifications.serviceConfig.ExecStartPre
+      ${check "sonarr-notifications script uses connectionAddress" (
+        lib.hasInfix "127.0.0.1" sonarrNotifications.script
       )}
-      ${check "sonarr-notifications ExecStartPre does not use 0.0.0.0" (
-        !lib.hasInfix "0.0.0.0" sonarrNotifications.serviceConfig.ExecStartPre
+      ${check "sonarr-notifications script does not use 0.0.0.0" (
+        !lib.hasInfix "0.0.0.0" sonarrNotifications.script
       )}
       ${check "radarr-notifications script uses connectionAddress" (
         lib.hasInfix "127.0.0.1" radarrNotifications.script

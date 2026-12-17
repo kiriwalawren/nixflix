@@ -433,11 +433,11 @@ pkgs.testers.runNixOSTest {
     # Wait for configuration services to complete
     machine.wait_for_unit("jellyfin-api-key.service", timeout=180)
     machine.wait_for_unit("jellyfin-setup-wizard.service", timeout=180)
-    machine.wait_for_unit("jellyfin-system-config.service", timeout=180)
+    machine.wait_for_unit("jellyfin-system.service", timeout=180)
     machine.wait_for_unit("jellyfin-plugins.service", timeout=360)
-    machine.wait_for_unit("jellyfin-users-config.service", timeout=180)
+    machine.wait_for_unit("jellyfin-users.service", timeout=180)
     machine.wait_for_unit("jellyfin-libraries.service", timeout=180)
-    machine.wait_for_unit("jellyfin-branding-config.service", timeout=180)
+    machine.wait_for_unit("jellyfin-branding.service", timeout=180)
 
     api_token = machine.succeed("cat /run/jellyfin/auth-token")
     auth_header = f'"Authorization: {api_token}"'
@@ -619,8 +619,8 @@ pkgs.testers.runNixOSTest {
         assert 'Test Music' not in view_names, f"kiri should not see 'Test Music', got {view_names}"
 
         # kiri has mutable = false, so a restart re-resolves and re-pushes the policy
-        machine.succeed("systemctl restart jellyfin-users-config.service")
-        machine.wait_for_unit("jellyfin-users-config.service", timeout=180)
+        machine.succeed("systemctl restart jellyfin-users.service")
+        machine.wait_for_unit("jellyfin-users.service", timeout=180)
 
         refetched = json.loads(machine.succeed(f'curl -f -H {auth_header} {base_url}/Users'))
         kiri_policy = [u for u in refetched if u['Name'] == 'kiri'][0]['Policy']

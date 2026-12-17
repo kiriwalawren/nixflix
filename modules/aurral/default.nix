@@ -2,10 +2,12 @@
   config,
   lib,
   options,
+  pkgs,
   ...
 }:
 with lib;
 let
+  ready = import ../../lib/readyTargets.nix { app = "aurral"; };
   inherit (import ../../lib/mkVirtualHosts.nix { inherit lib config; }) mkVirtualHost;
   secrets = import ../../lib/secrets { inherit lib; };
   inherit (config.nixflix) lidarr prowlarr slskd;
@@ -321,10 +323,20 @@ in
         '';
       };
 
+      systemd.targets = ready.mkTargets "Aurral";
+
       systemd.services.aurral = {
         after = [ "aurral-env.service" ];
         requires = [ "aurral-env.service" ];
-        serviceConfig.EnvironmentFile = [ "/run/aurral/api-key.env" ];
+        serviceConfig = {
+          EnvironmentFile = [ "/run/aurral/api-key.env" ];
+          ExecStartPost = import ../../lib/mkWaitForApi.nix { inherit pkgs; } {
+            app = "aurral";
+            name = "Aurral";
+            url = "http://${cfg.connectionAddress}:${toString cfg.port}/api/health/bootstrap";
+          };
+          TimeoutStartSec = 180;
+        };
       };
     }
     (network.mkVpnConfinement {

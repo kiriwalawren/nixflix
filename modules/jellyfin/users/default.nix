@@ -6,6 +6,7 @@
 }:
 with lib;
 let
+  ready = import ../readyTargets.nix;
   cfg = config.nixflix.jellyfin;
   secrets = import ../../../lib/secrets { inherit lib; };
   mkSecureCurl = import ../../../lib/mk-secure-curl.nix { inherit lib pkgs; };
@@ -34,11 +35,6 @@ let
     else
       "http://${cfg.connectionAddress}:${toString cfg.network.internalHttpPort}/${cfg.network.baseUrl}";
 
-  waitForApiScript = import ../waitForApiScript.nix {
-    inherit pkgs;
-    jellyfinCfg = cfg;
-  };
-
   libraries = filterAttrs (_: v: v != null) cfg.libraries;
   anyRestricted = any (userCfg: userCfg.policy.enabledFolders != [ ]) (attrValues cfg.users);
 in
@@ -46,19 +42,15 @@ in
   imports = [ ./options.nix ];
 
   config = mkIf (config.nixflix.enable && cfg.enable) {
-    systemd.services.jellyfin-users-config = {
+    systemd.services.jellyfin-users = ready.mkSettingsService {
       description = "Configure Jellyfin Users via API";
-      after = [
-        "jellyfin-plugins.service"
-      ]
-      ++ optional (anyRestricted && libraries != { }) "jellyfin-libraries.service";
-      requires = [ "jellyfin-plugins.service" ];
+      aliases = [ "jellyfin-users-config.service" ];
+      after = optional (anyRestricted && libraries != { }) "jellyfin-libraries.service";
       wantedBy = [ "multi-user.target" ];
 
       serviceConfig = {
         Type = "oneshot";
         RemainAfterExit = true;
-        ExecStartPre = waitForApiScript;
       };
 
       script = ''

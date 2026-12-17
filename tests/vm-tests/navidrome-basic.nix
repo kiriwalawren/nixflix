@@ -72,7 +72,7 @@ pkgs.testers.runNixOSTest {
     machine.wait_for_open_port(port, timeout=180)
 
     machine.wait_for_unit("navidrome-create-admin.service", timeout=180)
-    machine.wait_for_unit("navidrome-users-config.service", timeout=180)
+    machine.wait_for_unit("navidrome-users.service", timeout=180)
 
     base_url = f"http://127.0.0.1:{port}"
 
@@ -162,7 +162,7 @@ pkgs.testers.runNixOSTest {
 
     print("All Navidrome lyrics plugin assertions passed!")
 
-    machine.wait_for_unit("navidrome-plugins-config.service", timeout=180)
+    machine.wait_for_unit("navidrome-plugins.service", timeout=180)
 
     print("Checking nd-lyrics plugin config round-trip...")
     lyrics_plugin_json = machine.succeed(

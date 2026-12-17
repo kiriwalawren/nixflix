@@ -6,6 +6,7 @@
 }:
 with lib;
 let
+  ready = import ../../lib/readyTargets.nix { app = "qbittorrent"; };
   secrets = import ../../lib/secrets { inherit lib; };
   inherit (import ../../lib/mkVirtualHosts.nix { inherit lib config; }) mkVirtualHost;
   network = import ../../lib/network.nix {
@@ -251,10 +252,20 @@ in
         ) (lib.filterAttrs (_name: path: path != "") cfg.categories);
       };
 
+      systemd.targets = ready.mkTargets "qBittorrent";
+
       systemd.services.qbittorrent = {
         after = [ "nixflix-setup-dirs.service" ] ++ config.nixflix.serviceDependencies;
         requires = [ "nixflix-setup-dirs.service" ] ++ config.nixflix.serviceDependencies;
-        serviceConfig.UMask = "0002";
+        serviceConfig = {
+          UMask = "0002";
+          ExecStartPost = import ../../lib/mkWaitForApi.nix { inherit pkgs; } {
+            app = "qbittorrent";
+            name = "qBittorrent";
+            url = "http://${cfg.connectionAddress}:${toString service.webuiPort}/";
+          };
+          TimeoutStartSec = 180;
+        };
         preStart = lib.mkIf (cfg.categories != { }) (
           lib.mkAfter ''
             cp -f '${categoriesFile}' '${configPath}/categories.json'

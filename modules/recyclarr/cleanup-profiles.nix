@@ -44,6 +44,8 @@ in
         description = "Cleanup unmanaged quality profiles from Sonarr/Radarr";
         after = [ "recyclarr.service" ];
         wants = [ "recyclarr.service" ];
+        before = [ "recyclarr-ready.target" ];
+        requiredBy = [ "recyclarr-ready.target" ];
         wantedBy = [ "multi-user.target" ];
 
         serviceConfig = {

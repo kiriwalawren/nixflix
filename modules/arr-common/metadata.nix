@@ -7,6 +7,7 @@
 }:
 with lib;
 let
+  ready = import ./readyTargets.nix serviceName;
   cfg = config.nixflix.${serviceName};
   inherit (import ./utils.nix { inherit lib pkgs serviceName; })
     usesMediaDirs
@@ -15,7 +16,6 @@ let
     isRadarr
     isLidarr
     mkSecureCurl
-    mkWaitForApiScript
     ;
 
   mkFieldOption =
@@ -115,16 +115,15 @@ lib.optionalAttrs (serviceName != "prowlarr") {
   };
 
   config = mkIf (usesMediaDirs && config.nixflix.enable && cfg.enable && cfg.config.apiKey != null) {
-    systemd.services."${serviceName}-metadata" = {
+    systemd.services."${serviceName}-metadata" = ready.mkSettingsService {
       description = "Configure ${serviceName} metadata consumers via API";
-      after = [ "${serviceName}-config.service" ] ++ config.nixflix.serviceDependencies;
-      requires = [ "${serviceName}-config.service" ] ++ config.nixflix.serviceDependencies;
+      after = config.nixflix.serviceDependencies;
+      requires = config.nixflix.serviceDependencies;
       wantedBy = [ "multi-user.target" ];
 
       serviceConfig = {
         Type = "oneshot";
         RemainAfterExit = true;
-        ExecStartPre = mkWaitForApiScript serviceName cfg;
       };
 
       script = ''

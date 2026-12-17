@@ -6,6 +6,7 @@
 }:
 with lib;
 let
+  ready = import ../../../lib/readyTargets.nix { app = "seerr"; };
   secrets = import ../../../lib/secrets { inherit lib; };
   inherit (config) nixflix;
   cfg = nixflix.seerr;
@@ -18,26 +19,13 @@ in
   imports = [ ./options.nix ];
 
   config = mkIf (nixflix.enable && cfg.enable) {
-    systemd.targets = {
-      seerr-api-ready = {
-        description = "Seerr's API is ready and Nixflix is done restarting Seerr";
-        wantedBy = [ "multi-user.target" ];
-      };
+    systemd.targets = ready.mkTargets "Seerr";
 
-      seerr-ready = {
-        description = "Seerr is fully configured by Nixflix";
-        after = [ "seerr-api-ready.target" ];
-        requires = [ "seerr-api-ready.target" ];
-        wantedBy = [ "multi-user.target" ];
-      };
-    };
-
-    systemd.services.seerr-network-settings = {
+    systemd.services.seerr-network = ready.mkSetupService {
       description = "Configure Seerr network settings";
+      aliases = [ "seerr-network-settings.service" ];
       after = [ "seerr-setup.service" ];
       requires = [ "seerr-setup.service" ];
-      before = [ "seerr-api-ready.target" ];
-      requiredBy = [ "seerr-api-ready.target" ];
 
       serviceConfig = {
         Type = "oneshot";

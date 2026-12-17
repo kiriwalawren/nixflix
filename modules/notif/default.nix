@@ -38,6 +38,7 @@ let
     serviceName:
     let
       serviceConfig = config.nixflix.${serviceName}.config;
+      ready = import ../arr-common/readyTargets.nix serviceName;
       capitalizedName =
         toUpper (builtins.substring 0 1 serviceName) + builtins.substring 1 (-1) serviceName;
 
@@ -50,28 +51,15 @@ let
       ) (notificationsFor serviceName);
     in
     {
-      "${serviceName}-notifications" = {
+      "${serviceName}-notifications" = ready.mkSettingsService {
         description = "Configure ${serviceName} notifications via API";
-        after = [
-          "${serviceName}.service"
-          "${serviceName}-config.service"
-        ]
-        ++ notificationDependencies serviceName;
-        requires = [
-          "${serviceName}.service"
-          "${serviceName}-config.service"
-        ]
-        ++ notificationDependencies serviceName;
+        after = notificationDependencies serviceName;
+        requires = notificationDependencies serviceName;
         wantedBy = [ "multi-user.target" ];
 
         serviceConfig = {
           Type = "oneshot";
           RemainAfterExit = true;
-          ExecStartPre =
-            "${pkgs.curl}/bin/curl --retry 30 --retry-delay 2 --retry-connrefused -so /dev/null"
-            + " http://${
-               config.nixflix.${serviceName}.connectionAddress
-             }:${builtins.toString serviceConfig.hostConfig.port}${serviceConfig.hostConfig.urlBase}/api/${serviceConfig.apiVersion}/system/status";
         };
 
         script = ''

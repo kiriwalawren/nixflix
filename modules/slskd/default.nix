@@ -1,6 +1,12 @@
-{ config, lib, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 with lib;
 let
+  ready = import ../../lib/readyTargets.nix { app = "slskd"; };
   inherit (import ../../lib/mkVirtualHosts.nix { inherit lib config; }) mkVirtualHost;
   network = import ../../lib/network.nix {
     inherit lib config;
@@ -330,6 +336,8 @@ in
           settings = secrets.stripSecretRefs cfg.settings;
         };
 
+      systemd.targets = ready.mkTargets "slskd";
+
       systemd.services.slskd = {
         after = [
           "nixflix-setup-dirs.service"
@@ -348,6 +356,12 @@ in
         # the user's passwd home (/var/empty), which slskd can't write to.
         environment.XDG_RUNTIME_DIR = "${runFolder}/dotnet";
         serviceConfig = {
+          ExecStartPost = import ../../lib/mkWaitForApi.nix { inherit pkgs; } {
+            app = "slskd";
+            name = "slskd";
+            url = "http://${cfg.connectionAddress}:${toString cfg.settings.web.port}/health";
+          };
+          TimeoutStartSec = 180;
           RuntimeDirectory = "slskd/dotnet";
           RuntimeDirectoryMode = "0700";
         };

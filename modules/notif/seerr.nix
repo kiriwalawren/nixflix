@@ -6,6 +6,7 @@
 }:
 with lib;
 let
+  ready = import ../../lib/readyTargets.nix { app = "seerr"; };
   secrets = import ../../lib/secrets { inherit lib; };
   notifLib = import ./lib.nix { inherit lib secrets; };
   inherit (config) nixflix;
@@ -83,15 +84,10 @@ in
       concatLists (mapAttrsToList requiredAssertions targets)
       ++ concatLists (mapAttrsToList checkAssertions targets);
 
-    systemd.services.seerr-notifications = {
+    systemd.services.seerr-notifications = ready.mkSettingsService {
       description = "Configure Seerr notification agents via API";
-      after = [ "seerr-api-ready.target" ] ++ unique (concatMap (n: n.dependencies) (attrValues targets));
-      requires = [
-        "seerr-api-ready.target"
-      ]
-      ++ unique (concatMap (n: n.dependencies) (attrValues targets));
-      before = [ "seerr-ready.target" ];
-      requiredBy = [ "seerr-ready.target" ];
+      after = unique (concatMap (n: n.dependencies) (attrValues targets));
+      requires = unique (concatMap (n: n.dependencies) (attrValues targets));
       wantedBy = [ "multi-user.target" ];
 
       serviceConfig = {

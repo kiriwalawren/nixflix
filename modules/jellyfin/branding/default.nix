@@ -6,6 +6,7 @@
 }:
 with lib;
 let
+  ready = import ../readyTargets.nix;
   inherit (config) nixflix;
   cfg = config.nixflix.jellyfin;
 
@@ -25,25 +26,19 @@ let
     else
       "http://${cfg.connectionAddress}:${toString cfg.network.internalHttpPort}/${cfg.network.baseUrl}";
 
-  waitForApiScript = import ../waitForApiScript.nix {
-    inherit pkgs;
-    jellyfinCfg = cfg;
-  };
 in
 {
   imports = [ ./options.nix ];
 
   config = mkIf (nixflix.enable && cfg.enable) {
-    systemd.services.jellyfin-branding-config = {
+    systemd.services.jellyfin-branding = ready.mkSettingsService {
       description = "Configure Jellyfin Branding via API";
-      after = [ "jellyfin-plugins.service" ];
-      requires = [ "jellyfin-plugins.service" ];
+      aliases = [ "jellyfin-branding-config.service" ];
       wantedBy = [ "multi-user.target" ];
 
       serviceConfig = {
         Type = "oneshot";
         RemainAfterExit = true;
-        ExecStartPre = waitForApiScript;
       };
 
       script = ''

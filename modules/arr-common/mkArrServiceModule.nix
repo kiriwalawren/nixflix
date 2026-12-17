@@ -7,6 +7,7 @@
 }:
 with lib;
 let
+  ready = import ./readyTargets.nix serviceName;
   cfg = config.nixflix.${serviceName};
   secrets = import ../../lib/secrets { inherit lib; };
   inherit (import ../../lib/mkVirtualHosts.nix { inherit lib config; }) mkVirtualHost;
@@ -280,6 +281,8 @@ in
           mode = "0700";
         };
       };
+
+      systemd.targets = ready.mkTargets capitalizedName;
 
       systemd.services.${serviceName} = {
         description = capitalizedName;

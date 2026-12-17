@@ -143,11 +143,18 @@ pkgsUnfree.testers.runNixOSTest {
     machine.wait_for_open_port(8080, timeout=60)
 
     # Wait for configuration services to complete
-    machine.wait_for_unit("radarr-config.service", timeout=180)
+    machine.wait_for_unit("radarr-setup.service", timeout=180)
 
     # Wait for radarr to come back up after restart
     machine.wait_for_unit("radarr.service", timeout=60)
     machine.wait_for_open_port(7878, timeout=60)
+
+    # The old name still works, and the setup can run again although it restarts Radarr
+    machine.wait_for_unit("radarr-ready.target", timeout=180)
+    machine.succeed("systemctl show radarr-config.service -p Id --value | grep -x radarr-setup.service")
+    machine.succeed("systemctl restart radarr-config.service")
+    machine.wait_for_unit("radarr-ready.target", timeout=180)
+    machine.succeed("test -z \"$(systemctl --failed --no-legend)\"")
 
     # Test API connectivity
     machine.succeed(

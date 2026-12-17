@@ -6,6 +6,7 @@
 }:
 with lib;
 let
+  ready = import ../../lib/readyTargets.nix { app = "navidrome"; };
   secrets = import ../../lib/secrets { inherit lib; };
   mkSecureCurl = import ../../lib/mk-secure-curl.nix { inherit lib pkgs; };
   getFirstAdmin = import ../../lib/getFirstAdmin.nix { inherit lib; };
@@ -24,10 +25,8 @@ let
 in
 {
   config = mkIf (nixflix.enable && cfg.enable) {
-    systemd.services.navidrome-create-admin = {
+    systemd.services.navidrome-create-admin = ready.mkSetupService {
       description = "Create first Navidrome admin user";
-      after = [ "navidrome.service" ];
-      requires = [ "navidrome.service" ];
       wantedBy = [ "multi-user.target" ];
 
       serviceConfig = {
@@ -39,19 +38,6 @@ in
         set -eu
 
         BASE_URL="${baseUrl}"
-
-        echo "Waiting for Navidrome to be ready..."
-        for i in {1..60}; do
-          HTTP_CODE=$(${pkgs.curl}/bin/curl --connect-timeout 5 --max-time 10 -s -o /dev/null -w "%{http_code}" "$BASE_URL/ping" 2>/dev/null || echo "000")
-          if [ "$HTTP_CODE" = "200" ]; then
-            break
-          fi
-          if [ "$i" -eq 60 ]; then
-            echo "Timeout waiting for Navidrome after 60 attempts" >&2
-            exit 1
-          fi
-          sleep 1
-        done
 
         echo "Creating first admin user: ${firstAdminUser.userName}"
 

@@ -52,7 +52,7 @@
         }
       ];
       inherit (config.config.nixflix.jellyfin) users;
-      usersService = config.config.systemd.services.jellyfin-users-config;
+      usersService = config.config.systemd.services.jellyfin-users;
     in
     pkgs.runCommand "unit-test-jellyfin-enabled-folders-defaults" { } ''
       ${check "enabledFolders turns off enableAllFolders" (!users.restricted.policy.enableAllFolders)}
@@ -99,7 +99,7 @@
               };
             };
           }
-        ]).config.systemd.services.jellyfin-users-config;
+        ]).config.systemd.services.jellyfin-users;
 
       restrictedService = mkUsersService { enabledFolders = [ "Test Movies" ]; };
       openService = mkUsersService { };

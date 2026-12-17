@@ -5,6 +5,7 @@
   ...
 }:
 let
+  ready = import ../lib/readyTargets.nix { app = "flaresolverr"; };
   network = import ../lib/network.nix {
     inherit lib config;
     app = "flaresolverr";
@@ -58,17 +59,16 @@ in
         # FlareSolverr listens on all interfaces unless HOST is set
         systemd.services.flaresolverr.environment.HOST = cfg.connectionAddress;
 
-        systemd.services.flaresolverr.serviceConfig.ExecStartPost =
-          pkgs.writeShellScript "wait-for-flaresolverr" ''
-            for i in $(seq 1 30); do
-              if ${pkgs.curl}/bin/curl -sf http://${cfg.connectionAddress}:${toString cfg.port}/ >/dev/null 2>&1; then
-                exit 0
-              fi
-              sleep 1
-            done
-            echo "FlareSolverr did not become ready within 30s"
-            exit 1
-          '';
+        systemd.targets = ready.mkTargets "FlareSolverr";
+
+        systemd.services.flaresolverr.serviceConfig = {
+          ExecStartPost = import ../lib/mkWaitForApi.nix { inherit pkgs; } {
+            app = "flaresolverr";
+            name = "FlareSolverr";
+            url = "http://${cfg.connectionAddress}:${toString cfg.port}/";
+          };
+          TimeoutStartSec = 180;
+        };
       }
     ]
   );

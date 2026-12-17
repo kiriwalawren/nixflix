@@ -6,6 +6,7 @@
 }:
 with lib;
 let
+  ready = import ../../../lib/readyTargets.nix { app = "seerr"; };
   inherit (config) nixflix;
   cfg = nixflix.seerr;
   mkSecureCurl = import ../../../lib/mk-secure-curl.nix { inherit lib pkgs; };
@@ -16,12 +17,9 @@ in
   imports = [ ./options.nix ];
 
   config = mkIf (nixflix.enable && cfg.enable) {
-    systemd.services.seerr-user-settings = {
+    systemd.services.seerr-users = ready.mkSettingsService {
       description = "Configure Seerr default user settings";
-      after = [ "seerr-api-ready.target" ];
-      requires = [ "seerr-api-ready.target" ];
-      before = [ "seerr-ready.target" ];
-      requiredBy = [ "seerr-ready.target" ];
+      aliases = [ "seerr-user-settings.service" ];
       wantedBy = [ "multi-user.target" ];
 
       serviceConfig = {

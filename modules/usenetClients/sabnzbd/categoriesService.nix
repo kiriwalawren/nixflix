@@ -6,15 +6,14 @@
 }:
 with lib;
 let
+  ready = import ../../../lib/readyTargets.nix { app = "sabnzbd"; };
   secrets = import ../../../lib/secrets { inherit lib; };
   cfg = config.nixflix.usenetClients.sabnzbd;
 in
 {
   config = mkIf (config.nixflix.enable && cfg.enable && cfg.settings.categories != [ ]) {
-    systemd.services.sabnzbd-categories = {
+    systemd.services.sabnzbd-categories = ready.mkSettingsService {
       description = "Configure SABnzbd categories";
-      after = [ "sabnzbd.service" ];
-      requires = [ "sabnzbd.service" ];
       wantedBy = [ "multi-user.target" ];
 
       path = with pkgs; [
@@ -45,20 +44,6 @@ in
         url = $url
         CONFIG
         }
-
-        # Wait for SABnzbd API to be ready
-        echo "Waiting for SABnzbd API..."
-        for i in {1..30}; do
-          if api_call "version" >/dev/null 2>&1; then
-            echo "SABnzbd API is ready"
-            break
-          fi
-          if [ $i -eq 30 ]; then
-            echo "Timeout waiting for SABnzbd API"
-            exit 1
-          fi
-          sleep 2
-        done
 
         # Configure categories
         echo "Configuring categories..."

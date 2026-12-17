@@ -62,7 +62,7 @@ pkgsUnfree.testers.runNixOSTest {
 
     RADARR_KEY = "abcd1234abcd1234abcd1234abcd1234"
 
-    machine.wait_for_unit("radarr-config.service", timeout=180)
+    machine.wait_for_unit("radarr-setup.service", timeout=180)
     machine.wait_for_unit("radarr.service", timeout=60)
     machine.wait_for_open_port(7878, timeout=60)
 

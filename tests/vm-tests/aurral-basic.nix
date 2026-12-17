@@ -114,7 +114,7 @@ pkgs.testers.runNixOSTest {
     machine.wait_for_unit("aurral.service", timeout=180)
     machine.wait_for_open_port(port, timeout=180)
     machine.wait_for_unit("aurral-setup.service", timeout=180)
-    machine.wait_for_unit("aurral-users-config.service", timeout=180)
+    machine.wait_for_unit("aurral-users.service", timeout=180)
     machine.wait_for_unit("aurral-prowlarr.service", timeout=180)
     machine.wait_for_unit("aurral-sabnzbd.service", timeout=180)
     machine.wait_for_unit("aurral-slskd.service", timeout=180)
@@ -168,7 +168,7 @@ pkgs.testers.runNixOSTest {
     for path in ("/data/downloads/slskd/complete", "/data/downloads/usenet/complete"):
         assert path in bind_paths, f"{path} missing from Aurral BindPaths: {bind_paths}"
 
-    print("Checking aurral-users-config created the declared listener user...")
+    print("Checking aurral-users created the declared listener user...")
     def get_listener():
         users = json.loads(machine.succeed(
             f"curl -sf -H 'X-Api-Key: ${testApiKey}' {base_url}/api/users"
@@ -192,7 +192,7 @@ pkgs.testers.runNixOSTest {
         f"-d '{drift}' {base_url}/api/users/{listener['id']}"
     )
     assert get_listener()["role"] == "admin", "PATCH did not change the listener"
-    machine.succeed("systemctl restart aurral-users-config.service")
+    machine.succeed("systemctl restart aurral-users.service")
     listener = get_listener()
     assert listener["role"] == "user", f"Listener role was not restored: {listener}"
     assert listener["permissions"]["accessFlow"] is True, f"Listener permissions were not restored: {listener}"
@@ -232,6 +232,8 @@ pkgs.testers.runNixOSTest {
     )
     wait_for_jellyfin("Nixflix%20Seed%20Track")
     wait_for_navidrome("Nixflix%20Seed%20Track")
+    # Jellyfin starts watching when the scan ends, which is after it lists the track
+    machine.wait_until_succeeds("journalctl -u jellyfin | grep 'Watching directory /data/media/music'", timeout=300)
 
     add_track("${mkTrack "Nixflix Scan Probe"}", "02 - Nixflix Scan Probe")
     wait_for_navidrome("Nixflix%20Scan%20Probe")

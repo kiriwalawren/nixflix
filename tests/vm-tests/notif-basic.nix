@@ -111,9 +111,9 @@ pkgsUnfree.testers.runNixOSTest {
     machine.wait_for_open_port(8686, timeout=180)
 
     # Wait for the config services (which restart each Starr app)
-    machine.wait_for_unit("sonarr-config.service", timeout=180)
-    machine.wait_for_unit("radarr-config.service", timeout=180)
-    machine.wait_for_unit("lidarr-config.service", timeout=180)
+    machine.wait_for_unit("sonarr-setup.service", timeout=180)
+    machine.wait_for_unit("radarr-setup.service", timeout=180)
+    machine.wait_for_unit("lidarr-setup.service", timeout=180)
 
     # Wait for each Starr app to come back up after restart
     machine.wait_for_unit("sonarr.service", timeout=60)

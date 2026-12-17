@@ -139,7 +139,7 @@ in
           };
         }
       ];
-      script = config.config.systemd.services.sonarr-config.script;
+      script = config.config.systemd.services.sonarr-setup.script;
     in
     pkgs.runCommand "unit-test-hostconfig-oidc" { } ''
       ${check "OIDC authentication is reflected in service environment" (

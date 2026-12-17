@@ -6,6 +6,7 @@
 }:
 with lib;
 let
+  ready = import ../readyTargets.nix;
   inherit (config) nixflix;
   cfg = config.nixflix.jellyfin;
 
@@ -47,26 +48,21 @@ let
     else
       "http://${cfg.connectionAddress}:${toString cfg.network.internalHttpPort}/${cfg.network.baseUrl}";
 
-  waitForApiScript = import ../waitForApiScript.nix {
-    inherit pkgs;
-    jellyfinCfg = cfg;
-  };
 in
 {
   imports = [ ./options.nix ];
 
   config = mkIf (nixflix.enable && cfg.enable && libraries != { }) {
-    systemd.services.jellyfin-libraries = {
+    systemd.services.jellyfin-libraries = ready.mkSettingsService {
       description = "Configure Jellyfin Libraries via API";
-      after = [ "jellyfin-plugins.service" ] ++ config.nixflix.serviceDependencies;
-      requires = [ "jellyfin-plugins.service" ] ++ config.nixflix.serviceDependencies;
+      after = config.nixflix.serviceDependencies;
+      requires = config.nixflix.serviceDependencies;
       wantedBy = [ "multi-user.target" ];
 
       serviceConfig = {
         Type = "oneshot";
         RemainAfterExit = true;
         TimeoutStartSec = 300;
-        ExecStartPre = waitForApiScript;
       };
 
       script = ''

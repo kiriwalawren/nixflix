@@ -6,6 +6,7 @@
 }:
 with lib;
 let
+  ready = import ./readyTargets.nix;
   secrets = import ../../lib/secrets { inherit lib; };
   mkSecureCurl = import ../../lib/mk-secure-curl.nix { inherit lib pkgs; };
   getFirstAdmin = import ../../lib/getFirstAdmin.nix { inherit lib; };
@@ -29,14 +30,10 @@ let
     else
       "http://${cfg.connectionAddress}:${toString cfg.network.internalHttpPort}/${cfg.network.baseUrl}";
 
-  waitForApiScript = import ./waitForApiScript.nix {
-    inherit pkgs;
-    jellyfinCfg = cfg;
-  };
 in
 {
   config = mkIf (nixflix.enable && cfg.enable) {
-    systemd.services.jellyfin-setup-wizard = {
+    systemd.services.jellyfin-setup-wizard = ready.mkSetupService {
       description = "Complete Jellyfin Setup Wizard";
       after = [ "jellyfin-api-key.service" ];
       requires = [ "jellyfin-api-key.service" ];
@@ -45,7 +42,6 @@ in
       serviceConfig = {
         Type = "oneshot";
         RemainAfterExit = true;
-        ExecStartPre = waitForApiScript;
       };
 
       script = ''
@@ -162,7 +158,7 @@ in
 
         echo "Waiting 3 seconds for database to stabilize after wizard completion..."
         sleep 3
-        echo "Waiting for Jellyfin to be ready for authenticated requests..."
+        echo "Checking that Jellyfin accepts authenticated requests..."
         source ${authUtil.authScript}
         echo "Waiting 2 seconds for Jellyfin to fully stabilize..."
         sleep 2

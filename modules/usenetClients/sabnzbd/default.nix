@@ -6,6 +6,7 @@
 }:
 with lib;
 let
+  ready = import ../../../lib/readyTargets.nix { app = "sabnzbd"; };
   inherit (import ../../../lib/mkVirtualHosts.nix { inherit lib config; }) mkVirtualHost;
   network = import ../../../lib/network.nix {
     inherit lib config;
@@ -164,6 +165,8 @@ in
 
       environment.etc."sabnzbd/sabnzbd.ini.template".text = templateIni;
 
+      systemd.targets = ready.mkTargets "SABnzbd";
+
       systemd.services.sabnzbd = {
         description = "SABnzbd Usenet Downloader";
         after = [
@@ -198,6 +201,13 @@ in
             '';
 
           ExecStart = "${getExe cfg.package} -f ${configFile} -s ${cfg.settings.misc.host}:${toString cfg.settings.misc.port} -b 0";
+
+          ExecStartPost = import ../../../lib/mkWaitForApi.nix { inherit pkgs; } {
+            app = "sabnzbd";
+            name = "SABnzbd";
+            url = "http://${cfg.connectionAddress}:${toString cfg.settings.misc.port}${cfg.settings.misc.url_base}/api?mode=version";
+          };
+          TimeoutStartSec = 180;
 
           Restart = "on-failure";
           RestartSec = "5s";

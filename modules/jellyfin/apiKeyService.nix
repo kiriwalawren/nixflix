@@ -6,28 +6,22 @@
 }:
 with lib;
 let
+  ready = import ./readyTargets.nix;
   secrets = import ../../lib/secrets { inherit lib; };
   inherit (config) nixflix;
   cfg = config.nixflix.jellyfin;
 
-  waitForApiScript = import ./waitForApiScript.nix {
-    inherit pkgs;
-    jellyfinCfg = cfg;
-  };
 in
 {
   config = mkIf (nixflix.enable && cfg.enable) {
-    systemd.services.jellyfin-api-key = {
+    systemd.services.jellyfin-api-key = ready.mkSetupService {
       description = "Inject Jellyfin API key into database";
-      after = [ "jellyfin.service" ];
       wantedBy = [ "multi-user.target" ];
 
       serviceConfig = {
         Type = "oneshot";
         RemainAfterExit = true;
         User = "root";
-        ExecStartPre = waitForApiScript;
-        ExecStartPost = waitForApiScript;
       };
 
       path = [

@@ -1,6 +1,14 @@
 { config, lib, ... }:
 with lib;
 let
+  arrTargets = map (app: "${app}-ready.target") (
+    filter (app: config.nixflix.${app}.enable) [
+      "radarr"
+      "radarr-anime"
+      "sonarr"
+      "sonarr-anime"
+    ]
+  );
   cfg = config.nixflix.recyclarr;
 
   removeNulls =
@@ -206,46 +214,22 @@ in
       schedule = "daily";
     };
 
+    systemd.targets.recyclarr-ready = {
+      description = "Recyclarr has synced its settings";
+      wantedBy = [ "multi-user.target" ];
+    };
+
     systemd.services = {
       recyclarr = {
-        after = [
-          "network-online.target"
-        ]
-        ++ optionals config.nixflix.radarr.enable [
-          "radarr.service"
-          "radarr-config.service"
-        ]
-        ++ optionals config.nixflix.radarr-anime.enable [
-          "radarr-anime.service"
-          "radarr-anime-config.service"
-        ]
-        ++ optionals config.nixflix.sonarr.enable [
-          "sonarr.service"
-          "sonarr-config.service"
-        ]
-        ++ optionals config.nixflix.sonarr-anime.enable [
-          "sonarr-anime.service"
-          "sonarr-anime-config.service"
-        ];
-        requires =
-          optionals config.nixflix.radarr.enable [
-            "radarr.service"
-            "radarr-config.service"
-          ]
-          ++ optionals config.nixflix.radarr-anime.enable [
-            "radarr-anime.service"
-            "radarr-anime-config.service"
-          ]
-          ++ optionals config.nixflix.sonarr.enable [
-            "sonarr.service"
-            "sonarr-config.service"
-          ]
-          ++ optionals config.nixflix.sonarr-anime.enable [
-            "sonarr-anime.service"
-            "sonarr-anime-config.service"
-          ];
+        after = [ "network-online.target" ] ++ arrTargets;
+        requires = arrTargets;
+        before = [ "recyclarr-ready.target" ];
         wants = [ "network-online.target" ];
-        wantedBy = mkForce [ "multi-user.target" ];
+        # Not requiredBy: it needs the internet, and apps that wait for it must start without
+        wantedBy = mkForce [
+          "multi-user.target"
+          "recyclarr-ready.target"
+        ];
       };
     };
   };
