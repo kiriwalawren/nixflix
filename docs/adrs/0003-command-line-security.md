@@ -43,7 +43,7 @@ In Nixflix, use the helpers instead of writing this by hand:
 
 `printf` and `echo` may be given a secret, because they are part of the shell and do not start a program. `mkSecureCurl` protects the API key and the body, but its `url`, `headers` and `extraArgs` are ordinary arguments.
 
-Request bodies that can contain a secret are not written to the log.
+Request bodies, and responses that can repeat a secret, are not written to the log. Print only the error message, without the path and query of any URL in it.
 
 Plain-string secrets are not covered. They are in the store, where every user can already read them.
 

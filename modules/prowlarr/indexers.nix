@@ -11,6 +11,7 @@ let
   secrets = import ../../lib/secrets { inherit lib; };
 
   mkSecureCurl = import ../../lib/mk-secure-curl.nix { inherit lib pkgs; };
+  printError = import ./printError.nix { inherit pkgs; };
 in
 {
   options.nixflix.prowlarr.config.indexers = mkOption {
@@ -261,7 +262,7 @@ in
                   )
                   if [ "$HTTP_CODE" -ge 400 ]; then
                     echo "Error updating indexer ${indexerName} (HTTP $HTTP_CODE):"
-                    cat "$RESPONSE_FILE"
+                    ${printError} "$RESPONSE_FILE"
                     rm -f "$RESPONSE_FILE"
                     exit 1
                   fi
@@ -309,7 +310,7 @@ in
                   )
                   if [ "$HTTP_CODE" -ge 400 ]; then
                     echo "Error creating indexer ${indexerName} (HTTP $HTTP_CODE):"
-                    cat "$RESPONSE_FILE"
+                    ${printError} "$RESPONSE_FILE"
                     rm -f "$RESPONSE_FILE"
                     exit 1
                   fi

@@ -19,6 +19,7 @@ let
   );
   secrets = import ../../lib/secrets { inherit lib; };
   mkSecureCurl = import ../../lib/mk-secure-curl.nix { inherit lib pkgs; };
+  printError = import ./printError.nix { inherit pkgs; };
 in
 {
   options.nixflix.prowlarr.config.applications = mkOption {
@@ -194,7 +195,7 @@ in
                     echo "Request body (secrets redacted):"
                     echo "$UPDATED_APPLICATION" | ${pkgs.jq}/bin/jq '(.fields[]? | select(.name == "apiKey") | .value) = "***"'
                     echo "Response:"
-                    cat "$RESPONSE_FILE"
+                    ${printError} "$RESPONSE_FILE"
                     rm -f "$RESPONSE_FILE"
                     exit 1
                   fi
@@ -233,7 +234,7 @@ in
                     echo "Request body (secrets redacted):"
                     echo "$NEW_APPLICATION" | ${pkgs.jq}/bin/jq '(.fields[]? | select(.name == "apiKey") | .value) = "***"'
                     echo "Response:"
-                    cat "$RESPONSE_FILE"
+                    ${printError} "$RESPONSE_FILE"
                     rm -f "$RESPONSE_FILE"
                     exit 1
                   fi
