@@ -408,7 +408,6 @@ in
     in
     assertTest "pinchflat-jellyfin-youtube-library-removable" (
       config.config.nixflix.jellyfin.libraries.YouTube == null
-      # YouTube was the only library, so nothing is left to configure
-      && !(config.config.systemd.services ? jellyfin-libraries)
+      && !(lib.hasInfix "YouTube" config.config.systemd.services.jellyfin-libraries.script)
     );
 }

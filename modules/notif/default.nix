@@ -304,7 +304,6 @@ let
   enabledArrServices = filter (
     serviceName:
     config.nixflix.enable
-    && notificationsFor serviceName != [ ]
     && (config.nixflix.${serviceName}.enable or false)
     && (config.nixflix.${serviceName}.config.apiKey or null) != null
   ) arrServices;

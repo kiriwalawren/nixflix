@@ -15,8 +15,6 @@ let
   jq = "${pkgs.jq}/bin/jq";
 
   configuredPaths = builtins.toJSON (mapAttrsToList (_: library: library.path) cfg.libraries);
-
-  stateFile = "${cfg.settings.DataFolder}/nixflix-managed-libraries.json";
 in
 {
   config = mkIf (nixflix.enable && cfg.enable) {
@@ -69,21 +67,12 @@ in
         CREATED=0
 
         CONFIGURED_PATHS=${escapeShellArg configuredPaths}
-        STATE_FILE=${escapeShellArg stateFile}
-        if [ -f "$STATE_FILE" ]; then
-          PREVIOUS_PATHS=$(cat "$STATE_FILE")
-        else
-          PREVIOUS_PATHS="[]"
-        fi
 
-        echo "Checking for removed libraries to delete..."
-        echo "$PREVIOUS_PATHS" | ${jq} -r --argjson configured "$CONFIGURED_PATHS" \
-          '.[] | select(. as $p | $configured | index($p) | not)' | while IFS= read -r path; do
-          LIBRARY_ID=$(library_by_path "$path" | ${jq} -r '.id // empty')
-          if [ -z "$LIBRARY_ID" ] || [ "$LIBRARY_ID" = "1" ]; then
-            continue
-          fi
-          echo "Deleting removed library $LIBRARY_ID ($path)"
+        echo "Removing libraries not in configuration..."
+        # Library 1 is settings.MusicFolder, and Navidrome creates it
+        for LIBRARY_ID in $(echo "$LIBRARIES_JSON" | ${jq} -r --argjson configured "$CONFIGURED_PATHS" \
+          '.[] | select(.id != 1) | select(.path as $p | $configured | index($p) | not) | .id'); do
+          echo "Deleting library not in config: $LIBRARY_ID"
           nd_request DELETE "/api/library/$LIBRARY_ID"
           if [ "$ND_HTTP_CODE" -lt 200 ] || [ "$ND_HTTP_CODE" -ge 300 ]; then
             echo "Warning: failed to delete library $LIBRARY_ID (HTTP $ND_HTTP_CODE): $ND_BODY" >&2
@@ -138,8 +127,6 @@ in
             fi
           '') cfg.libraries
         )}
-
-        echo "$CONFIGURED_PATHS" > "$STATE_FILE"
 
         # Navidrome skips a new library's scan while another scan runs, and scheduled scans are off by default
         if [ "$CREATED" = "1" ]; then

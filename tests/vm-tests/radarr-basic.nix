@@ -290,6 +290,20 @@ pkgsUnfree.testers.runNixOSTest {
 
     machine.succeed("pgrep -u testuser Radarr")
 
+    print("Checking a notification added in the app is deleted when none are declared...")
+    notifications = "http://127.0.0.1:7878/api/v3/notification"
+    key = "-H 'X-Api-Key: abcd1234abcd1234abcd1234abcd1234'"
+    webhook = json.dumps({
+        "name": "By hand",
+        "implementation": "Webhook",
+        "configContract": "WebhookSettings",
+        "fields": [{"name": "url", "value": "http://127.0.0.1:9"}, {"name": "method", "value": 1}],
+    })
+    machine.succeed(f"curl -sf {key} -H 'Content-Type: application/json' -d '{webhook}' {notifications}")
+    assert len(json.loads(machine.succeed(f"curl -sf {key} {notifications}"))) == 1
+    machine.succeed("systemctl restart radarr-notifications.service")
+    assert json.loads(machine.succeed(f"curl -sf {key} {notifications}")) == []
+
     # config.xml holds the API key. The service runs with UMask 0002 (for
     # media hardlinks), so the data dir itself must keep other users out.
     print(machine.succeed("stat -c '%a %U:%G %n' /var/lib/radarr /var/lib/radarr/config.xml"))

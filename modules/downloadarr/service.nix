@@ -282,13 +282,12 @@ let
   enabledArrServices = filter (
     serviceName:
     config.nixflix.enable
-    && allClients != [ ]
     && (config.nixflix.${serviceName}.enable or false)
     && (config.nixflix.${serviceName}.config.apiKey or null) != null
   ) arrServices;
 in
 {
-  config = mkIf (config.nixflix.enable && cfg.enable && allClients != [ ]) {
+  config = mkIf (config.nixflix.enable && cfg.enable) {
     systemd.services = mkMerge (map mkDownloadClientsService enabledArrServices);
   };
 }

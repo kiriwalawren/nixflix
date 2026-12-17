@@ -351,6 +351,16 @@ in
       )
     );
 
+  adr-0006-no-state-files = rule "adr-0006-no-state-files" "0006-undeclared-items.md" (
+    map (name: "${name}.service records what it created, delete every undeclared item instead") (
+      lib.attrNames (
+        lib.filterAttrs (
+          name: unit: name != "jellyfin-plugins" && lib.any (lib.hasInfix "nixflix-managed") (scriptsOf unit)
+        ) services
+      )
+    )
+  );
+
   adr-0005-service-names = rule "adr-0005-service-names" "0005-app-structure.md" (
     map (name: "${name}.service ends in -config or -settings, name it after what it configures") (
       lib.filter (name: lib.hasSuffix "-config" name || lib.hasSuffix "-settings" name) (

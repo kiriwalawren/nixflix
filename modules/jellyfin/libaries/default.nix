@@ -52,7 +52,7 @@ in
 {
   imports = [ ./options.nix ];
 
-  config = mkIf (nixflix.enable && cfg.enable && libraries != { }) {
+  config = mkIf (nixflix.enable && cfg.enable) {
     systemd.services.jellyfin-libraries = ready.mkSettingsService {
       description = "Configure Jellyfin Libraries via API";
       after = config.nixflix.serviceDependencies;
@@ -109,40 +109,29 @@ in
         EOF
         )
 
-        STATE_FILE="${cfg.dataDir}/nixflix-managed-libraries.json"
+        echo "Removing libraries not in configuration..."
+        # Jellyfin creates the box set library itself
+        echo "$LIBRARIES_JSON" | ${pkgs.jq}/bin/jq -r --argjson configured "$CONFIGURED_NAMES" \
+          '.[] | select(.CollectionType != "boxsets") | .Name | select(. as $name | $configured | index($name) | not)' |
+          while IFS= read -r lib_name; do
+            echo "Deleting library not in config: $lib_name"
+            DELETE_RESPONSE=$(${
+              mkSecureCurl authUtil.token {
+                method = "DELETE";
+                url = "$BASE_URL/Library/VirtualFolders?name=$(${pkgs.jq}/bin/jq -rn --arg n \"$lib_name\" '\$n|@uri')";
+                apiKeyHeader = "Authorization";
+                extraArgs = "-w \"\\n%{http_code}\"";
+              }
+            })
 
-        if [ -f "$STATE_FILE" ]; then
-          PREVIOUS_MANAGED=$(cat "$STATE_FILE")
-        else
-          PREVIOUS_MANAGED="[]"
-        fi
+            DELETE_HTTP_CODE=$(echo "$DELETE_RESPONSE" | tail -n1)
 
-        echo "Checking for removed libraries to delete..."
-        EXISTING_NAMES=$(echo "$LIBRARIES_JSON" | ${pkgs.jq}/bin/jq -c '[.[].Name]')
-
-        echo "$PREVIOUS_MANAGED" | ${pkgs.jq}/bin/jq -r '.[]' | while IFS= read -r lib_name; do
-          if ! echo "$CONFIGURED_NAMES" | ${pkgs.jq}/bin/jq -e --arg name "$lib_name" 'index($name)' >/dev/null 2>&1; then
-            if echo "$EXISTING_NAMES" | ${pkgs.jq}/bin/jq -e --arg name "$lib_name" 'index($name)' >/dev/null 2>&1; then
-              echo "Deleting removed library: $lib_name"
-              DELETE_RESPONSE=$(${
-                mkSecureCurl authUtil.token {
-                  method = "DELETE";
-                  url = "$BASE_URL/Library/VirtualFolders?name=$(${pkgs.jq}/bin/jq -rn --arg n \"$lib_name\" '\$n|@uri')";
-                  apiKeyHeader = "Authorization";
-                  extraArgs = "-w \"\\n%{http_code}\"";
-                }
-              })
-
-              DELETE_HTTP_CODE=$(echo "$DELETE_RESPONSE" | tail -n1)
-
-              if [ "$DELETE_HTTP_CODE" -lt 200 ] || [ "$DELETE_HTTP_CODE" -ge 300 ]; then
-                echo "Warning: Failed to delete library $lib_name (HTTP $DELETE_HTTP_CODE)" >&2
-              else
-                echo "Successfully deleted library: $lib_name"
-              fi
+            if [ "$DELETE_HTTP_CODE" -lt 200 ] || [ "$DELETE_HTTP_CODE" -ge 300 ]; then
+              echo "Warning: Failed to delete library $lib_name (HTTP $DELETE_HTTP_CODE)" >&2
+            else
+              echo "Successfully deleted library: $lib_name"
             fi
-          fi
-        done
+          done
 
         echo "Refreshing library list..."
         LIBRARIES_JSON=$(${
@@ -333,7 +322,6 @@ in
           '') libraries
         )}
 
-        echo "$CONFIGURED_NAMES" > "$STATE_FILE"
         echo "Library configuration completed successfully"
       '';
     };

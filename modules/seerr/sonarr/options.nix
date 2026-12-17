@@ -159,6 +159,8 @@ in
       Sonarr instances to configure. Automatically configured from `config.nixflix.sonarr` and `config.nixflix.sonarr-anime` when enabled, otherwise `{}`.
 
       Default instances can be overridden with `lib.mkForce {}`.
+
+      Sonarr servers in Seerr that are not declared here are deleted, also when this is empty.
     '';
     example = {
       Sonarr = {

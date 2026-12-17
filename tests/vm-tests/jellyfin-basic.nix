@@ -986,5 +986,18 @@ pkgs.testers.runNixOSTest {
             f"Repo-resolved plugins must not auto-update, got meta.json: {lapse_meta}"
 
         print("All plugin management assertions passed!")
+
+    with subtest("A library added in the app is deleted, but not a box set library"):
+        for query in ["name=By%20hand&collectionType=movies", "name=Collections&collectionType=boxsets"]:
+            machine.succeed(
+                f"curl -sf -X POST -H {auth_header} -H 'Content-Type: application/json' -d '{{}}' "
+                f"'{base_url}/Library/VirtualFolders?{query}'"
+            )
+        names = "curl -sf -H " + auth_header + f" {base_url}/Library/VirtualFolders"
+        before = {lib['Name'] for lib in json.loads(machine.succeed(names))}
+        assert before == {"Test Movies", "Test Music", "By hand", "Collections"}, before
+        machine.succeed("systemctl restart jellyfin-libraries.service")
+        after = {lib['Name'] for lib in json.loads(machine.succeed(names))}
+        assert after == {"Test Movies", "Test Music", "Collections"}, after
   '';
 }
