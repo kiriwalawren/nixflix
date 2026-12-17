@@ -118,6 +118,8 @@ All Arr services (Sonarr, Radarr, Lidarr, Prowlarr) support:
 
 ## Development
 
+Read the [contributing guide](https://github.com/kiriwalawren/nixflix/blob/main/CONTRIBUTING.md) before opening a pull request.
+
 Enter development shell:
 
 ```bash
