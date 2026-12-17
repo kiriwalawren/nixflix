@@ -67,6 +67,7 @@ mkConnectorOption {
       ];
       fields.includeArtistPoster = field types.bool "Include the artist poster in the message.";
     };
+    prowlarr = { };
   };
   fields = {
     server = field types.str "Gotify server URL, including http(s):// and port if needed.";

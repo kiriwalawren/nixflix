@@ -80,6 +80,7 @@ mkConnectorOption {
       ];
       fields.requireEncryption = field types.bool "Require SSL (port 465 only) or StartTLS (any other port).";
     };
+    prowlarr.fields = { inherit useEncryption; };
   };
   fields = {
     server = field types.str "Hostname or IP of the email server.";

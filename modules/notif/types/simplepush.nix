@@ -11,6 +11,7 @@ mkConnectorOption {
       "onRename"
       "onTrackRetag"
     ];
+    prowlarr = { };
   };
   fields = {
     key = secretField "Simplepush key.";

@@ -37,6 +37,7 @@ mkConnectorOption {
       "onRename"
       "onTrackRetag"
     ];
+    prowlarr = { };
   };
   fields = {
     apiKey = secretField "Pushbullet access token.";

@@ -75,6 +75,10 @@ mkConnectorOption {
       grabFields = selectList 12 "Fields passed in an on-grab notification: 0 Overview, 1 Rating, 2 Genres, 3 Quality, 4 Group, 5 Size, 6 Links, 7 Release, 8 Poster, 9 Fanart, 10 Indexer, 11 CustomFormats, 12 CustomFormatScore.";
       importFields = selectList 9 "Fields passed in an on-import notification: 0 Overview, 1 Rating, 2 Genres, 3 Quality, 4 Group, 5 Size, 6 Links, 7 Release, 8 Poster, 9 Fanart.";
     };
+    prowlarr.fields = config: {
+      username = username "Prowlarr" config;
+      grabFields = selectList 5 "Fields passed in an on-grab notification: 0 Release, 1 Indexer, 2 DownloadClient, 3 GrabTrigger, 4 Source, 5 Host.";
+    };
   };
   fields = {
     webHookUrl = secretField "Discord channel webhook URL.";

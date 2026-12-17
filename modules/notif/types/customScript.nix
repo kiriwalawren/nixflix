@@ -11,6 +11,7 @@ mkConnectorOption {
       "onDownloadFailure"
       "onImportFailure"
     ];
+    prowlarr = { };
   };
   fields = {
     path = field types.str "Path to the script to execute.";

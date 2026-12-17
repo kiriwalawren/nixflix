@@ -318,26 +318,40 @@
               enable = true;
               config.apiKey._secret = "/run/secrets/lidarr-api";
             };
+            prowlarr = {
+              enable = true;
+              config.apiKey._secret = "/run/secrets/prowlarr-api";
+            };
             notif = lib.mapAttrs (
               name: c:
-              lib.genAttrs
-                (lib.filter (expectedOn name) [
-                  "sonarr"
-                  "radarr"
-                  "lidarr"
-                ])
-                (_: {
-                  enable = true;
-                })
+              lib.genAttrs (lib.filter (expectedOn name) services) (_: {
+                enable = true;
+              })
               // lib.optionalAttrs (c.secret != null) { ${c.secret}._secret = secretPath name; }
             ) connectors;
           };
         }
       ];
-      scripts = lib.genAttrs [ "sonarr" "radarr" "lidarr" ] (
-        s: config.config.systemd.services."${s}-notifications".script
-      );
-      expectedOn = name: service: name != "pushsafer" || service == "radarr";
+      services = [
+        "sonarr"
+        "radarr"
+        "lidarr"
+        "prowlarr"
+      ];
+      scripts = lib.genAttrs services (s: config.config.systemd.services."${s}-notifications".script);
+      # Prowlarr has no media server, Pushsafer or Synology Indexer connections
+      notOnProwlarr = [
+        "kodi"
+        "plex"
+        "pushsafer"
+        "synologyIndexer"
+      ];
+      expectedOn =
+        name: service:
+        if service == "prowlarr" then
+          !lib.elem name notOnProwlarr
+        else
+          name != "pushsafer" || service == "radarr";
       checks = lib.concatLists (
         lib.mapAttrsToList (
           name: c:
@@ -1357,5 +1371,76 @@
         ]
       )}
       echo 'PASS: notif-default-triggers-unchanged' > $out
+    '';
+
+  notif-prowlarr =
+    let
+      base = {
+        enable = true;
+        sonarr = {
+          enable = true;
+          config.apiKey._secret = "/run/secrets/sonarr-api";
+        };
+        prowlarr = {
+          enable = true;
+          config.apiKey._secret = "/run/secrets/prowlarr-api";
+        };
+      };
+      config = evalConfig [
+        {
+          nixflix = base // {
+            notif = {
+              webhook = {
+                url = "http://hooks.example/prowlarr";
+                prowlarr = {
+                  enable = true;
+                  includeManualGrabs = true;
+                };
+              };
+              mailgun = {
+                apiKey._secret = "/run/secrets/mailgun";
+                prowlarr.enable = true;
+              };
+              discord = {
+                webHookUrl._secret = "/run/secrets/discord";
+                prowlarr.enable = true;
+              };
+            };
+          };
+        }
+      ];
+      services = config.config.systemd.services;
+      prowlarr = services."prowlarr-notifications".script;
+      sonarr = services."sonarr-notifications".script;
+      manualGrabsOnSonarr = builtins.tryEval (
+        builtins.deepSeq
+          (evalConfig [
+            {
+              nixflix = base // {
+                notif.webhook.sonarr = {
+                  enable = true;
+                  includeManualGrabs = true;
+                };
+              };
+            }
+          ]).config.systemd.services."sonarr-notifications".script
+          true
+      );
+    in
+    pkgs.runCommand "unit-test-notif-prowlarr" { } ''
+      ${check "prowlarr-notifications talks to the v1 API" (lib.hasInfix "/api/v1" prowlarr)}
+      ${check "the webhook gets the triggers the Prowlarr UI turns on" (
+        lib.hasInfix ''["onGrab","onApplicationUpdate"]'' prowlarr
+      )}
+      ${check "Mailgun on Prowlarr has no onGrab" (lib.hasInfix ''["onApplicationUpdate"]'' prowlarr)}
+      ${check "includeManualGrabs is sent to Prowlarr" (
+        lib.hasInfix ''"includeManualGrabs":true'' prowlarr
+      )}
+      ${check "Discord posts as Prowlarr" (lib.hasInfix ''"username":"Prowlarr"'' prowlarr)}
+      ${check "connections only enabled on Prowlarr stay off Sonarr" (
+        !lib.hasInfix "Processing notification:" sonarr
+      )}
+      ${check "includeManualGrabs is a Prowlarr-only option" (!manualGrabsOnSonarr.success)}
+      echo 'PASS: notif-prowlarr' > $out
     '';
 }

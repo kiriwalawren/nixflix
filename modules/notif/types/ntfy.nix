@@ -87,6 +87,18 @@ let
         "onApplicationUpdate"
       ];
     };
+    prowlarr = {
+      valid = [
+        "onGrab"
+        "onHealthIssue"
+        "onHealthRestored"
+        "onApplicationUpdate"
+      ];
+      default = [
+        "onGrab"
+        "onApplicationUpdate"
+      ];
+    };
   };
 in
 mkOption {

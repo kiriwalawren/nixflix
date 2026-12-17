@@ -27,6 +27,7 @@ let
     "radarr"
     "radarr-anime"
     "lidarr"
+    "prowlarr"
   ];
 
   notificationsFor = serviceName: filter (n: n.${serviceName}.enable or false) allNotifications;

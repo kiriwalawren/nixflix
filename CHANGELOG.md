@@ -4,6 +4,12 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+### Added
+
+- `nixflix.notif` can target Prowlarr, with a `prowlarr` block in every connection Prowlarr supports and its `onGrab`, `onHealthIssue`, `onHealthRestored`, `onApplicationUpdate` and `includeManualGrabs` options. Notifications added in Prowlarr's UI are now deleted unless they are declared, like those of the other Starr apps. `nixflix.notif.enable = false` keeps them
+
 ## [7.0.0] - 2026-12-17
 
 ### Breaking

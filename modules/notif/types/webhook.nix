@@ -52,6 +52,7 @@ mkConnectorOption {
     sonarr.unsupportedTriggers = [ ];
     radarr.unsupportedTriggers = [ ];
     lidarr.unsupportedTriggers = [ ];
+    prowlarr = { };
   };
   fields = {
     url = secretField "Webhook URL.";

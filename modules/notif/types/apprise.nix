@@ -14,6 +14,7 @@ mkConnectorOption {
       "onRename"
       "onTrackRetag"
     ];
+    prowlarr = { };
   };
   fieldRenames.appriseTags = "tags";
   fields = {
