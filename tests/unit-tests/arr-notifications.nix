@@ -583,43 +583,99 @@
 
   notif-webhook-headers =
     let
-      config = evalConfig [
+      headers = [
         {
-          nixflix = {
-            enable = true;
-            sonarr = {
-              enable = true;
-              config.apiKey._secret = "/run/secrets/sonarr-api";
-            };
-            notif.webhook = {
-              sonarr.enable = true;
-              url = "https://hooks.example/notify";
-              headers = [
-                {
-                  key = "Authorization";
-                  value._secret = "/run/secrets/webhook-auth";
-                }
-                {
-                  key = "X-Plain";
-                  value = "plain-value";
-                }
-              ];
-            };
-          };
+          key = "Authorization";
+          value._secret = "/run/secrets/webhook-auth";
+        }
+        {
+          key = "X-Plain";
+          value = "plain-value";
         }
       ];
-      script = config.config.systemd.services."sonarr-notifications".script;
+      eval =
+        webhook:
+        (evalConfig [
+          {
+            nixflix = {
+              enable = true;
+              sonarr = {
+                enable = true;
+                config.apiKey._secret = "/run/secrets/sonarr-api";
+              };
+              prowlarr = {
+                enable = true;
+                config.apiKey._secret = "/run/secrets/prowlarr-api";
+              };
+              notif.webhook = {
+                url = "https://hooks.example/notify";
+              }
+              // webhook;
+            };
+          }
+        ]).config;
+      scriptOf = c: service: c.systemd.services."${service}-notifications".script;
+      headersWarnings =
+        c: lib.filter (lib.hasInfix "nixflix.notif.webhook.headers is deprecated") c.warnings;
+      prowlarrFailures =
+        c:
+        map (a: a.message) (
+          lib.filter (a: !a.assertion && lib.hasInfix "whose webhook has no headers" a.message) c.assertions
+        );
+
+      perService = eval {
+        sonarr = {
+          enable = true;
+          inherit headers;
+        };
+        prowlarr.enable = true;
+      };
+      connectorLevel = eval {
+        inherit headers;
+        sonarr.enable = true;
+      };
+      connectorLevelOnProwlarr = eval {
+        inherit headers;
+        prowlarr.enable = true;
+      };
+      prowlarrOverride = eval {
+        prowlarr = {
+          enable = true;
+          inherit headers;
+        };
+      };
+      sentHeaders = ''"headers":[{"key":"Authorization"},{"key":"X-Plain","value":"plain-value"}]'';
     in
     pkgs.runCommand "unit-test-notif-webhook-headers" { } ''
       ${check "headers are sent as a key/value list with the secret value stripped" (
-        lib.hasInfix ''"headers":[{"key":"Authorization"},{"key":"X-Plain","value":"plain-value"}]'' script
+        lib.hasInfix sentHeaders (scriptOf perService "sonarr")
       )}
       ${check "secret header value is read from its file" (
-        lib.hasInfix "/run/secrets/webhook-auth" script
+        lib.hasInfix "/run/secrets/webhook-auth" (scriptOf perService "sonarr")
       )}
       ${check "secret header value is assigned into the first header" (
-        lib.hasInfix ''.["headers"][0]["value"] = ($nixflixSecret0Content'' script
+        lib.hasInfix ''.["headers"][0]["value"] = ($nixflixSecret0Content'' (scriptOf perService "sonarr")
       )}
+      ${check "headers in the sonarr block are not sent to Prowlarr" (
+        !lib.hasInfix "headers" (scriptOf perService "prowlarr")
+      )}
+      ${check "per-service headers neither warn nor fail" (
+        headersWarnings perService == [ ] && prowlarrFailures perService == [ ]
+      )}
+      ${check "connector-level headers still reach the service blocks" (
+        lib.hasInfix sentHeaders (scriptOf connectorLevel "sonarr")
+      )}
+      ${check "connector-level headers print a deprecation warning" (
+        lib.length (headersWarnings connectorLevel) == 1
+        && lib.hasInfix "nixflix.notif.webhook.sonarr.headers" (lib.head (headersWarnings connectorLevel))
+      )}
+      ${check "connector-level headers do not fail while Prowlarr is not targeted" (
+        prowlarrFailures connectorLevel == [ ]
+      )}
+      ${check "connector-level headers fail when the webhook targets Prowlarr" (
+        lib.length (prowlarrFailures connectorLevelOnProwlarr) == 1
+      )}
+      ${check "headers in the prowlarr block fail" (lib.length (prowlarrFailures prowlarrOverride) == 1)}
       echo 'PASS: notif-webhook-headers' > $out
     '';
 

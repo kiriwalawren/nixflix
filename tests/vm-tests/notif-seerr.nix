@@ -146,14 +146,14 @@ pkgs.testers.runNixOSTest {
           url = "https://webhook.example.com/seerr";
           username = "bob";
           password = secret "webhook-password" s.webhookPassword;
-          headers = [
-            {
-              key = "X-Test";
-              value = secret "webhook-header" s.webhookHeader;
-            }
-          ];
           seerr = {
             enable = true;
+            headers = [
+              {
+                key = "X-Test";
+                value = secret "webhook-header" s.webhookHeader;
+              }
+            ];
             inherit jsonPayload;
             supportVariables = true;
           };
