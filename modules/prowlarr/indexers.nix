@@ -180,9 +180,8 @@ in
               fi
             done
 
-            # Run each indexer in its own subshell and fold its exit status into RC, so a
-            # single failing indexer doesn't abort the rest of the batch; exit non-zero at
-            # the end if any failed, so Restart=on-failure can retry the stragglers.
+            # Each indexer runs in its own subshell, so one failing indexer does not stop the
+            # rest; the service still fails at the end if any of them failed.
             RC=0
             set +e
 

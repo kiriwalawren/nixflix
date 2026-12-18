@@ -83,12 +83,16 @@ in
           ]
           ++ optional config.nixflix.flaresolverr.enable "flaresolverr-ready.target";
           wantedBy = [ "multi-user.target" ];
+          startLimitBurst = 2;
+          startLimitIntervalSec = 90;
 
           serviceConfig = {
             Type = "oneshot";
             RemainAfterExit = true;
             Restart = "on-failure";
-            RestartSec = 30;
+            RestartSec = 5;
+            RestartMode = "direct";
+            TimeoutStartSec = 25;
           };
 
           script = ''
