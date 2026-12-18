@@ -7,6 +7,45 @@
   ...
 }:
 {
+  arr-service-hardening =
+    let
+      names = [
+        "sonarr"
+        "sonarr-anime"
+        "radarr"
+        "radarr-anime"
+        "prowlarr"
+        "lidarr"
+      ];
+      config = evalConfig [
+        {
+          nixflix = {
+            enable = true;
+          }
+          // lib.genAttrs names (name: {
+            enable = true;
+            config.apiKey._secret = "/run/${name}-api";
+          });
+        }
+      ];
+      hardened =
+        name:
+        let
+          cfg = config.config.systemd.services.${name}.serviceConfig;
+        in
+        cfg.NoNewPrivileges
+        && cfg.CapabilityBoundingSet == ""
+        && cfg.AmbientCapabilities == ""
+        && cfg.PrivateDevices
+        && cfg.ProtectSystem == "full"
+        && cfg.ProtectControlGroups
+        && cfg.ProtectKernelTunables
+        && cfg.ProtectKernelModules
+        && cfg.ProtectKernelLogs
+        && cfg.UMask == "0002";
+    in
+    assertTest "arr-service-hardening" (lib.all hardened names);
+
   # Test that nixflix.sonarr options generate correct systemd units
   sonarr-service-generation =
     let
