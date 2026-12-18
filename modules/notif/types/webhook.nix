@@ -6,6 +6,30 @@
 }:
 with lib;
 with notifLib;
+let
+  headersType = types.listOf (
+    types.submodule {
+      options = {
+        key = mkOption {
+          type = types.str;
+          description = "Header name.";
+        };
+        value = secrets.mkSecretOption { description = "Header value."; };
+      };
+    }
+  );
+
+  headers =
+    config:
+    mkOption {
+      type = types.nullOr headersType;
+      default = config.headers;
+      defaultText = literalExpression "config.nixflix.notif.webhook.headers";
+      description = "HTTP headers to send with each request.";
+    };
+
+  headersField.fields = config: { headers = headers config; };
+in
 mkConnectorOption {
   implementationName = "Webhook";
   description = "Webhook notification definition for Starr services.";
@@ -14,11 +38,11 @@ mkConnectorOption {
       agent = "webhook";
       mappedFields = [
         "url"
-        "headers"
         "username"
         "password"
       ];
-      fields = {
+      fields = config: {
+        headers = headers config;
         authHeader = secretField "Authorization header value Seerr sends with each request. Conflicts with `username`/`password`, which Seerr sends as a Basic authorization header.";
         jsonPayload = field types.str "JSON payload template Seerr sends. Null keeps Seerr's current template, which defaults to Seerr's built-in one.";
         supportVariables = field types.bool "Whether Seerr substitutes template variables in the webhook URL.";
@@ -49,9 +73,10 @@ mkConnectorOption {
         }
       ];
     };
-    sonarr.unsupportedTriggers = [ ];
-    radarr.unsupportedTriggers = [ ];
-    lidarr.unsupportedTriggers = [ ];
+    sonarr = headersField;
+    radarr = headersField;
+    lidarr = headersField;
+    prowlarr = { };
   };
   fields = {
     url = secretField "Webhook URL.";
@@ -61,16 +86,6 @@ mkConnectorOption {
     ]) "HTTP method: 1 = POST, 2 = PUT.";
     username = secretField "Username for the webhook.";
     password = secretField "Password for the webhook.";
-    headers = field (types.listOf (
-      types.submodule {
-        options = {
-          key = mkOption {
-            type = types.str;
-            description = "Header name.";
-          };
-          value = secrets.mkSecretOption { description = "Header value."; };
-        };
-      }
-    )) "HTTP headers to send with each request.";
+    headers = field headersType "Deprecated, set `headers` in each service block instead, because Prowlarr's webhook has no headers. Headers set here are the default for those blocks.";
   };
 }

@@ -23,6 +23,7 @@ mkConnectorOption {
       "onRename"
       "onTrackRetag"
     ];
+    prowlarr = { };
   };
   fields = {
     notificationName = field types.str "Notification name from the Notifications tab of the Pushcut app.";

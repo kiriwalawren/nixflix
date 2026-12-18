@@ -11,6 +11,7 @@ mkConnectorOption {
       "onRename"
       "onTrackRetag"
     ];
+    prowlarr = { };
   };
   fields = {
     host = field types.str "Host of the signal-api server.";

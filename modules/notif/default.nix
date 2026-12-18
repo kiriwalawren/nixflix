@@ -27,6 +27,7 @@ let
     "radarr"
     "radarr-anime"
     "lidarr"
+    "prowlarr"
   ];
 
   notificationsFor = serviceName: filter (n: n.${serviceName}.enable or false) allNotifications;
@@ -316,6 +317,10 @@ in
 
   config = mkMerge [
     {
+      warnings =
+        optional (cfg.webhook.headers != null)
+          "nixflix.notif.webhook.headers is deprecated; set `headers` in each service block instead, for example `nixflix.notif.webhook.sonarr.headers`. It will be removed in a future version.";
+
       assertions =
         concatMap (
           n:
@@ -367,6 +372,11 @@ in
         {
           assertion = !any (s: cfg.ntfy.${s}.enable) arrServices || cfg.ntfy.topics != [ ];
           message = "nixflix.notif.ntfy needs at least one nixflix.notif.ntfy.topics entry when a Starr service block is enabled.";
+        }
+        {
+          assertion =
+            !cfg.webhook.prowlarr.enable || (resolveFor "prowlarr" cfg.webhook).headers or null == null;
+          message = "nixflix.notif.webhook targets Prowlarr, whose webhook has no headers. Set `headers` in the blocks of the other services instead of `nixflix.notif.webhook.headers`, and leave `nixflix.notif.webhook.prowlarr.headers` unset.";
         }
       ];
 

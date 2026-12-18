@@ -59,6 +59,7 @@ mkConnectorOption {
       "onRename"
       "onTrackRetag"
     ];
+    prowlarr = { };
   };
   fields = {
     botToken = secretField "Telegram bot token.";

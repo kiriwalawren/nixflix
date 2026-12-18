@@ -6,6 +6,7 @@ rec {
     "radarr"
     "radarr-anime"
     "lidarr"
+    "prowlarr"
     "seerr"
   ];
 
@@ -54,6 +55,12 @@ rec {
       "onTrackRetag"
       "onApplicationUpdate"
     ];
+    prowlarr = [
+      "onGrab"
+      "onHealthIssue"
+      "onHealthRestored"
+      "onApplicationUpdate"
+    ];
   };
 
   # Triggers the Starr UI leaves unchecked when a connection is added
@@ -69,6 +76,10 @@ rec {
     ];
     lidarr = [
       "onAlbumDelete"
+      "onHealthRestored"
+    ];
+    prowlarr = [
+      "onHealthIssue"
       "onHealthRestored"
     ];
   };
@@ -301,6 +312,9 @@ rec {
               )
               // optionalAttrs (elem "onHealthIssue" spec.triggers.valid) {
                 includeHealthWarnings = field types.bool "Include health warnings, not only errors, in health notifications from ${svc}.";
+              }
+              // optionalAttrs (svc == "prowlarr" && elem "onGrab" spec.triggers.valid) {
+                includeManualGrabs = field types.bool "Include grabs made in Prowlarr's own search, not only those from other apps, in grab notifications.";
               }
               // resolve (spec.fields or { }) config;
             overrides = mapAttrs (overrideOption svc) fieldOptions;

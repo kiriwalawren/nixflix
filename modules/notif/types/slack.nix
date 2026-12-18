@@ -20,6 +20,7 @@ mkConnectorOption {
     sonarr.unsupportedTriggers = [ ];
     radarr.unsupportedTriggers = [ "onMovieAdded" ];
     lidarr.unsupportedTriggers = [ ];
+    prowlarr.unsupportedTriggers = [ "onGrab" ];
   };
   fields = {
     webHookUrl = secretField "Slack channel webhook URL.";

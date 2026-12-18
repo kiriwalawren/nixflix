@@ -13,6 +13,7 @@ mkConnectorOption {
       "onImportFailure"
       "onTrackRetag"
     ];
+    prowlarr = { };
   };
   fields = {
     apiKey = secretField "The API key from your Join account settings.";

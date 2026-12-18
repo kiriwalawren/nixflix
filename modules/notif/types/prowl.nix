@@ -13,6 +13,7 @@ mkConnectorOption {
       "onImportFailure"
       "onTrackRetag"
     ];
+    prowlarr = { };
   };
   fields = {
     apiKey = secretField "Prowl API key.";

@@ -33,6 +33,7 @@ mkConnectorOption {
       "onRename"
       "onTrackRetag"
     ];
+    prowlarr = { };
   };
   fields = {
     apiKey = secretField "Pushover API key.";

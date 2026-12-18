@@ -291,6 +291,7 @@ in
       ]) arrs
       ++ [
         "prowlarr-downloadclients"
+        "prowlarr-notifications"
         "seerr-sonarr"
       ]
     )

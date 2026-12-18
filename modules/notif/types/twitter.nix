@@ -11,6 +11,7 @@ mkConnectorOption {
       "onRename"
       "onTrackRetag"
     ];
+    prowlarr = { };
   };
   fields = {
     consumerKey = secretField "Consumer key from a Twitter application.";

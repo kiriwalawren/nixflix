@@ -318,26 +318,40 @@
               enable = true;
               config.apiKey._secret = "/run/secrets/lidarr-api";
             };
+            prowlarr = {
+              enable = true;
+              config.apiKey._secret = "/run/secrets/prowlarr-api";
+            };
             notif = lib.mapAttrs (
               name: c:
-              lib.genAttrs
-                (lib.filter (expectedOn name) [
-                  "sonarr"
-                  "radarr"
-                  "lidarr"
-                ])
-                (_: {
-                  enable = true;
-                })
+              lib.genAttrs (lib.filter (expectedOn name) services) (_: {
+                enable = true;
+              })
               // lib.optionalAttrs (c.secret != null) { ${c.secret}._secret = secretPath name; }
             ) connectors;
           };
         }
       ];
-      scripts = lib.genAttrs [ "sonarr" "radarr" "lidarr" ] (
-        s: config.config.systemd.services."${s}-notifications".script
-      );
-      expectedOn = name: service: name != "pushsafer" || service == "radarr";
+      services = [
+        "sonarr"
+        "radarr"
+        "lidarr"
+        "prowlarr"
+      ];
+      scripts = lib.genAttrs services (s: config.config.systemd.services."${s}-notifications".script);
+      # Prowlarr has no media server, Pushsafer or Synology Indexer connections
+      notOnProwlarr = [
+        "kodi"
+        "plex"
+        "pushsafer"
+        "synologyIndexer"
+      ];
+      expectedOn =
+        name: service:
+        if service == "prowlarr" then
+          !lib.elem name notOnProwlarr
+        else
+          name != "pushsafer" || service == "radarr";
       checks = lib.concatLists (
         lib.mapAttrsToList (
           name: c:
@@ -569,43 +583,99 @@
 
   notif-webhook-headers =
     let
-      config = evalConfig [
+      headers = [
         {
-          nixflix = {
-            enable = true;
-            sonarr = {
-              enable = true;
-              config.apiKey._secret = "/run/secrets/sonarr-api";
-            };
-            notif.webhook = {
-              sonarr.enable = true;
-              url = "https://hooks.example/notify";
-              headers = [
-                {
-                  key = "Authorization";
-                  value._secret = "/run/secrets/webhook-auth";
-                }
-                {
-                  key = "X-Plain";
-                  value = "plain-value";
-                }
-              ];
-            };
-          };
+          key = "Authorization";
+          value._secret = "/run/secrets/webhook-auth";
+        }
+        {
+          key = "X-Plain";
+          value = "plain-value";
         }
       ];
-      script = config.config.systemd.services."sonarr-notifications".script;
+      eval =
+        webhook:
+        (evalConfig [
+          {
+            nixflix = {
+              enable = true;
+              sonarr = {
+                enable = true;
+                config.apiKey._secret = "/run/secrets/sonarr-api";
+              };
+              prowlarr = {
+                enable = true;
+                config.apiKey._secret = "/run/secrets/prowlarr-api";
+              };
+              notif.webhook = {
+                url = "https://hooks.example/notify";
+              }
+              // webhook;
+            };
+          }
+        ]).config;
+      scriptOf = c: service: c.systemd.services."${service}-notifications".script;
+      headersWarnings =
+        c: lib.filter (lib.hasInfix "nixflix.notif.webhook.headers is deprecated") c.warnings;
+      prowlarrFailures =
+        c:
+        map (a: a.message) (
+          lib.filter (a: !a.assertion && lib.hasInfix "whose webhook has no headers" a.message) c.assertions
+        );
+
+      perService = eval {
+        sonarr = {
+          enable = true;
+          inherit headers;
+        };
+        prowlarr.enable = true;
+      };
+      connectorLevel = eval {
+        inherit headers;
+        sonarr.enable = true;
+      };
+      connectorLevelOnProwlarr = eval {
+        inherit headers;
+        prowlarr.enable = true;
+      };
+      prowlarrOverride = eval {
+        prowlarr = {
+          enable = true;
+          inherit headers;
+        };
+      };
+      sentHeaders = ''"headers":[{"key":"Authorization"},{"key":"X-Plain","value":"plain-value"}]'';
     in
     pkgs.runCommand "unit-test-notif-webhook-headers" { } ''
       ${check "headers are sent as a key/value list with the secret value stripped" (
-        lib.hasInfix ''"headers":[{"key":"Authorization"},{"key":"X-Plain","value":"plain-value"}]'' script
+        lib.hasInfix sentHeaders (scriptOf perService "sonarr")
       )}
       ${check "secret header value is read from its file" (
-        lib.hasInfix "/run/secrets/webhook-auth" script
+        lib.hasInfix "/run/secrets/webhook-auth" (scriptOf perService "sonarr")
       )}
       ${check "secret header value is assigned into the first header" (
-        lib.hasInfix ''.["headers"][0]["value"] = ($nixflixSecret0Content'' script
+        lib.hasInfix ''.["headers"][0]["value"] = ($nixflixSecret0Content'' (scriptOf perService "sonarr")
       )}
+      ${check "headers in the sonarr block are not sent to Prowlarr" (
+        !lib.hasInfix "headers" (scriptOf perService "prowlarr")
+      )}
+      ${check "per-service headers neither warn nor fail" (
+        headersWarnings perService == [ ] && prowlarrFailures perService == [ ]
+      )}
+      ${check "connector-level headers still reach the service blocks" (
+        lib.hasInfix sentHeaders (scriptOf connectorLevel "sonarr")
+      )}
+      ${check "connector-level headers print a deprecation warning" (
+        lib.length (headersWarnings connectorLevel) == 1
+        && lib.hasInfix "nixflix.notif.webhook.sonarr.headers" (lib.head (headersWarnings connectorLevel))
+      )}
+      ${check "connector-level headers do not fail while Prowlarr is not targeted" (
+        prowlarrFailures connectorLevel == [ ]
+      )}
+      ${check "connector-level headers fail when the webhook targets Prowlarr" (
+        lib.length (prowlarrFailures connectorLevelOnProwlarr) == 1
+      )}
+      ${check "headers in the prowlarr block fail" (lib.length (prowlarrFailures prowlarrOverride) == 1)}
       echo 'PASS: notif-webhook-headers' > $out
     '';
 
@@ -1357,5 +1427,76 @@
         ]
       )}
       echo 'PASS: notif-default-triggers-unchanged' > $out
+    '';
+
+  notif-prowlarr =
+    let
+      base = {
+        enable = true;
+        sonarr = {
+          enable = true;
+          config.apiKey._secret = "/run/secrets/sonarr-api";
+        };
+        prowlarr = {
+          enable = true;
+          config.apiKey._secret = "/run/secrets/prowlarr-api";
+        };
+      };
+      config = evalConfig [
+        {
+          nixflix = base // {
+            notif = {
+              webhook = {
+                url = "http://hooks.example/prowlarr";
+                prowlarr = {
+                  enable = true;
+                  includeManualGrabs = true;
+                };
+              };
+              mailgun = {
+                apiKey._secret = "/run/secrets/mailgun";
+                prowlarr.enable = true;
+              };
+              discord = {
+                webHookUrl._secret = "/run/secrets/discord";
+                prowlarr.enable = true;
+              };
+            };
+          };
+        }
+      ];
+      services = config.config.systemd.services;
+      prowlarr = services."prowlarr-notifications".script;
+      sonarr = services."sonarr-notifications".script;
+      manualGrabsOnSonarr = builtins.tryEval (
+        builtins.deepSeq
+          (evalConfig [
+            {
+              nixflix = base // {
+                notif.webhook.sonarr = {
+                  enable = true;
+                  includeManualGrabs = true;
+                };
+              };
+            }
+          ]).config.systemd.services."sonarr-notifications".script
+          true
+      );
+    in
+    pkgs.runCommand "unit-test-notif-prowlarr" { } ''
+      ${check "prowlarr-notifications talks to the v1 API" (lib.hasInfix "/api/v1" prowlarr)}
+      ${check "the webhook gets the triggers the Prowlarr UI turns on" (
+        lib.hasInfix ''["onGrab","onApplicationUpdate"]'' prowlarr
+      )}
+      ${check "Mailgun on Prowlarr has no onGrab" (lib.hasInfix ''["onApplicationUpdate"]'' prowlarr)}
+      ${check "includeManualGrabs is sent to Prowlarr" (
+        lib.hasInfix ''"includeManualGrabs":true'' prowlarr
+      )}
+      ${check "Discord posts as Prowlarr" (lib.hasInfix ''"username":"Prowlarr"'' prowlarr)}
+      ${check "connections only enabled on Prowlarr stay off Sonarr" (
+        !lib.hasInfix "Processing notification:" sonarr
+      )}
+      ${check "includeManualGrabs is a Prowlarr-only option" (!manualGrabsOnSonarr.success)}
+      echo 'PASS: notif-prowlarr' > $out
     '';
 }

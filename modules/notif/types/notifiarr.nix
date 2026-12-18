@@ -18,6 +18,7 @@ mkConnectorOption {
     sonarr = { };
     radarr.fields = aPIKey;
     lidarr.fields = aPIKey;
+    prowlarr.fields = aPIKey;
   };
   fields = {
     apiKey = secretField "Your API key from your Notifiarr profile.";
