@@ -46,10 +46,16 @@ in
     systemd.services.seerr-metadata = ready.mkSettingsService {
       description = "Configure Seerr metadata providers";
       wantedBy = [ "multi-user.target" ];
+      startLimitBurst = 2;
+      startLimitIntervalSec = 90;
 
       serviceConfig = {
         Type = "oneshot";
         RemainAfterExit = true;
+        Restart = "on-failure";
+        RestartSec = 5;
+        RestartMode = "direct";
+        TimeoutStartSec = 25;
       };
 
       script = ''
@@ -71,19 +77,24 @@ in
 
         echo "Configuring metadata providers..."
 
-        RESPONSE=$(printf '%s' "$DESIRED" | ${
+        PROVIDER_TEST="Seerr tests each provider over the internet before it saves them"
+
+        if ! RESPONSE=$(printf '%s' "$DESIRED" | ${
           mkSecureCurl cfg.apiKey {
             url = metadataUrl;
             method = "PUT";
             headers."Content-Type" = "application/json";
             data = "@-";
-            extraArgs = ''-S -w "\n%{http_code}"'';
+            extraArgs = ''-S --max-time 20 -w "\n%{http_code}"'';
           }
-        })
+        }); then
+          echo "Failed to configure metadata providers: Seerr did not answer. $PROVIDER_TEST, which can take long when one is slow or unreachable." >&2
+          exit 1
+        fi
 
         HTTP_CODE=$(echo "$RESPONSE" | tail -n1)
         if [ "$HTTP_CODE" != "200" ]; then
-          echo "Failed to configure metadata providers (HTTP $HTTP_CODE). Seerr tests each provider before it saves them, so it needs to reach them over the internet:" >&2
+          echo "Failed to configure metadata providers (HTTP $HTTP_CODE). $PROVIDER_TEST:" >&2
           echo "$RESPONSE" | head -n-1 >&2
           exit 1
         fi

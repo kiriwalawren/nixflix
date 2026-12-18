@@ -9,6 +9,9 @@ pkgs.testers.runNixOSTest {
   nodes.machine = { lib, ... }: {
     imports = [ nixosModules ];
 
+    # Seerr tests a metadata provider over the internet before it saves it
+    networking.useDHCP = true;
+
     virtualisation = {
       cores = 4;
       memorySize = 4096;
@@ -77,6 +80,10 @@ pkgs.testers.runNixOSTest {
       seerr = {
         enable = true;
         apiKey._secret = pkgs.writeText "seerr-apikey" "seerr555555555555555555";
+        settings.metadata = {
+          tv = "tvdb";
+          anime = "tvdb";
+        };
         settings.network = {
           trustProxy = true;
           apiRequestTimeout = 20000;
@@ -213,13 +220,36 @@ pkgs.testers.runNixOSTest {
     machine.succeed("systemctl start seerr-sonarr.service")
     machine.wait_for_unit("seerr-sonarr.service", timeout=300)
 
-    # The VM has no internet, so Seerr would reject any change because it cannot test the provider.
-    # The defaults are Seerr's own, so nothing is sent.
+    def metadata():
+        return json.loads(machine.succeed(f"curl -sf -b {cookie_file} {base_url}/settings/metadatas"))
+
+    def metadata_log(text):
+        return int(machine.succeed(f"journalctl -u seerr-metadata.service | grep -cF '{text}' || true"))
+
     machine.succeed("systemctl start seerr-metadata.service")
     machine.wait_for_unit("seerr-metadata.service", timeout=300)
-    metadata = json.loads(machine.succeed(f"curl -sf -b {cookie_file} {base_url}/settings/metadatas"))
-    assert metadata == {"tv": "tmdb", "anime": "tmdb"}, f"Expected Seerr's default providers, got {metadata}"
-    machine.succeed("journalctl -u seerr-metadata.service | grep -F 'Metadata providers are already up to date'")
+    assert metadata() == {"tv": "tvdb", "anime": "tvdb"}, f"Expected the declared providers, got {metadata()}"
+    assert metadata_log("Metadata providers configured") == 1
+
+    # The retry limit of ADR 0007 also counts these manual restarts, so reset it first
+    def restart_metadata():
+        machine.succeed("systemctl reset-failed seerr-metadata.service")
+        machine.succeed("systemctl restart seerr-metadata.service")
+
+    # Declared providers that Seerr already has are not sent again
+    restart_metadata()
+    assert metadata_log("Metadata providers configured") == 1, "Unchanged providers were sent again"
+    assert metadata_log("Metadata providers are already up to date") == 1
+
+    # Providers changed in the UI are restored
+    machine.succeed(
+        f"curl -sf -b {cookie_file} -X PUT -H 'Content-Type: application/json' "
+        f"-d '{{\"tv\": \"tmdb\", \"anime\": \"tmdb\"}}' {base_url}/settings/metadatas"
+    )
+    assert metadata() == {"tv": "tmdb", "anime": "tmdb"}
+    restart_metadata()
+    assert metadata() == {"tv": "tvdb", "anime": "tvdb"}, f"Expected the declared providers back, got {metadata()}"
+    assert metadata_log("Metadata providers configured") == 2
 
     # Test API connectivity
     machine.succeed(f'curl -f -b {cookie_file} -H "Content-Type: application/json" {base_url}/settings/main')

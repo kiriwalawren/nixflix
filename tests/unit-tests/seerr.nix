@@ -379,6 +379,7 @@ in
         if [ "$method" = PUT ]; then
           cat >> "$PUTS"
           echo
+          [ -n "''${PUT_TIMES_OUT:-}" ] && exit 28
           echo '{"success": false, "tests": {"tvdb": "failed", "tmdb": "not tested"}}'
           echo "$PUT_CODE"
         else
@@ -392,11 +393,12 @@ in
           metadata,
           current,
           putCode ? 200,
+          putTimesOut ? false,
           succeeds ? true,
           puts,
         }:
         ''
-          export CURRENT=${lib.escapeShellArg (builtins.toJSON current)} PUT_CODE=${toString putCode}
+          export CURRENT=${lib.escapeShellArg (builtins.toJSON current)} PUT_CODE=${toString putCode} PUT_TIMES_OUT=${lib.optionalString putTimesOut "1"}
           export PUTS=$PWD/${name}.puts
           touch "$PUTS"
           sed "s|/nix/store/[^ \"']*/bin/curl|${fakeCurl}|g" ${scriptFor metadata} > ${name}.sh
@@ -462,6 +464,21 @@ in
         cat provider-unreachable.log
         exit 1
       }
+      ${run "seerr-times-out" {
+        metadata = tvdb;
+        current = tmdb;
+        putTimesOut = true;
+        succeeds = false;
+        puts = [ tvdb ];
+      }}
+      grep -q 'Seerr did not answer' seerr-times-out.log || {
+        echo "FAIL: seerr-times-out: the reason is not shown when curl fails"
+        cat seerr-times-out.log
+        exit 1
+      }
+      ${check "seerr-metadata retries a failed attempt" (
+        (seerrWith { }).config.systemd.services.seerr-metadata.serviceConfig.Restart == "on-failure"
+      )}
       echo 'PASS: seerr-metadata' > $out
     '';
 }
