@@ -18,9 +18,13 @@ The README says that the configuration is the source of truth, but the modules d
 
 A contributor could not tell which one to follow, and the wrong choice can delete something a user wanted to keep.
 
+Settings that are not lists, such as a port, a naming format or whether a feature is on, have the same question: what
+does the app get when the user does not set them? Each option has a default, and a contributor has to pick it.
+
 ## Decision
 
-We will delete every item that is not declared, except for users and plugins.
+We will delete every item that is not declared, except for users and plugins. Settings that are not declared get the
+app's own default, except for the few kinds where Nixflix has an opinion.
 
 | Items           | When not declared                      |
 | --------------- | -------------------------------------- |
@@ -52,7 +56,7 @@ not from a list in Nixflix.
 ### Users
 
 An account holds personal data, such as watch history and playlists, and people add family and friends in the app.
-Nixflix therefore never deletes one, also not when it is removed from the configuration.
+Nixflix therefore never deletes one, not even when it is removed from the configuration.
 
 Every declared user has a `mutable` option. When it is `true`, which is the default, the configuration is only used to
 create the user and later changes in the app are kept. When it is `false`, the configuration is applied every time.
@@ -62,10 +66,30 @@ create the user and later changes in the app are kept. When it is `false`, the c
 Users often want to try a plugin before they add it to their configuration. Nixflix records the plugins it installed in
 a file, and only deletes those when they are no longer declared. No other service keeps such a file.
 
+### Settings that are not lists
+
+The configuration is the source of truth for settings too. Nixflix applies every setting it has an option for, so a
+change made in the app is undone the next time the service runs.
+
+The default of each option is the app's own default. A user who sets nothing gets the app as its developers ship it.
+
+Nixflix is opinionated, but only in a few kinds of settings. Their default may differ from the app's:
+
+- Settings that follow the [TRaSH Guides](https://trash-guides.info/), such as the quality profiles from Recyclarr.
+- Metadata maintenance for music, such as Lidarr renaming tracks, writing tags and embedding cover art, because Jellyfin
+  and Navidrome need it to group tracks into albums.
+- How the apps connect to each other, such as libraries that get created automatically based on enabled apps.
+
+All other options use the app's default, even when we think a different value would be better. Users who want a
+different value must set the option themselves.
+
 ### Documentation
 
 The description of every list says that items which are not declared are deleted, and whether that is also true when the
 list is empty.
+
+The description of an option whose default differs from the app's says what the app's default is and why Nixflix changes
+it, as `nixflix.lidarr.config.naming.renameTracks` does.
 
 ## Considered Options
 
@@ -77,6 +101,8 @@ list is empty.
 - Delete users that are not declared. This would delete personal data that cannot be restored from the configuration.
 - Let the user choose for each list, as [#421](https://github.com/kiriwalawren/nixflix/pull/421) proposed. It adds an
   option and three behaviors to test for every list.
+- Default each setting to the value we think is best. Users would have to compare every option with the app to know what
+  Nixflix changed, and the defaults would depend on who wrote each module.
 
 ## Consequences
 
@@ -85,6 +111,7 @@ Better:
 - The configuration describes everything in the app, except for users, plugins and the items above.
 - Removing an item from the configuration always removes it from the app.
 - New services do not need to record what they created.
+- A setting that is not declared behaves as the app's documentation says, except for the few kinds listed above.
 
 Worse:
 
@@ -93,3 +120,6 @@ Worse:
 - A mistake in the configuration, such as an empty list, deletes items. Media files are not affected, but settings made
   in the app are lost.
 - For most lists, there is no way to keep items that were added in the app.
+- Settings changed in the app are overwritten, so a user who prefers the app's UI still has to make the change in the
+  configuration.
+- Some defaults are not the best choice for most users, and they have to set those themselves.
