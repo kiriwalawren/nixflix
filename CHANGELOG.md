@@ -10,6 +10,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - `nixflix.notif` can target Prowlarr, with a `prowlarr` block in every connection Prowlarr supports and its `onGrab`, `onHealthIssue`, `onHealthRestored`, `onApplicationUpdate` and `includeManualGrabs` options. Notifications added in Prowlarr's UI are now deleted unless they are declared, like those of the other Starr apps. `nixflix.notif.enable = false` keeps them
 
+### Changed
+
+- Sonarr, Radarr, Lidarr, Prowlarr and the Sonarr and Radarr anime instances now run with stricter systemd defaults. You can override individual settings under `systemd.services.<name>.serviceConfig`.
+
 ## [7.0.0] - 2026-12-17
 
 ### Breaking

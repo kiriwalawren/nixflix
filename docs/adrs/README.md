@@ -32,9 +32,9 @@ left to the author and reviewer.
 
 ## Decisions
 
-- [0001: Two ready targets per app](0001-two-ready-targets-per-app.md)
-- [0002: Secret options accept a value or a file](0002-secret-options.md)
-- [0003: Secrets never appear in command arguments](0003-command-line-security.md)
-- [0004: How apps listen, connect and are reached](0004-app-networking.md)
-- [0005: How an app and its services are structured](0005-app-structure.md)
-- [0006: What happens to items that are not declared](0006-undeclared-items.md)
+- [0001: Two ready targets per app](0001-two-ready-targets-per-app.md) - Relevant for service ordering
+- [0002: Secret options accept a value or a file](0002-secret-options.md) - For when you want to declare secrets
+- [0003: Secrets never appear in command arguments](0003-command-line-security.md) - For when you want to access secrets
+- [0004: How apps listen, connect and are reached](0004-app-networking.md) - When creating a new app
+- [0005: How an app and its services are structured](0005-app-structure.md) - When creating a new app
+- [0006: What happens to items that are not declared](0006-undeclared-items.md) - Relevant for all services of all apps
