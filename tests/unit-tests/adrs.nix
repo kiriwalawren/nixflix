@@ -368,4 +368,68 @@ in
       )
     )
   );
+
+  adr-0007-bounded-retry =
+    let
+      seconds =
+        value:
+        let
+          match = builtins.match "([0-9]+)s?" (toString value);
+        in
+        if value == null || match == null then null else lib.toInt (lib.head match);
+
+      violations =
+        name: unit:
+        let
+          timeout = seconds (unit.serviceConfig.TimeoutStartSec or null);
+          restartSec = seconds (unit.serviceConfig.RestartSec or 0);
+          burst = seconds (unit.unitConfig.StartLimitBurst or null);
+          interval = seconds (unit.unitConfig.StartLimitIntervalSec or null);
+          longest = burst * (timeout + restartSec);
+          unset = lib.filter (setting: setting.value == null) [
+            {
+              name = "TimeoutStartSec";
+              value = timeout;
+            }
+            {
+              name = "RestartSec";
+              value = restartSec;
+            }
+            {
+              name = "startLimitBurst";
+              value = burst;
+            }
+            {
+              name = "startLimitIntervalSec";
+              value = interval;
+            }
+          ];
+        in
+        lib.optional (
+          unit.serviceConfig.RestartMode or "normal" != "direct"
+        ) "${name}.service retries with Restart, set RestartMode = \"direct\""
+        ++ map (setting: "${name}.service retries with Restart, set ${setting.name} in seconds") unset
+        ++ lib.optionals (unset == [ ]) (
+          lib.optional (
+            longest > 120
+          ) "${name}.service can block its target for ${toString longest}s, at most 120s is allowed"
+          ++ lib.optional (
+            interval <= longest
+          ) "${name}.service retries forever, startLimitIntervalSec must be longer than ${toString longest}s"
+        );
+    in
+    rule "adr-0007-bounded-retry" "0007-bounded-retries.md" (
+      lib.concatLists (
+        lib.mapAttrsToList violations (
+          lib.filterAttrs (
+            name: unit:
+            lib.any (target: lib.elem target unit.requiredBy) [
+              "${appOf name}-api-ready.target"
+              "${appOf name}-ready.target"
+            ]
+            && unit.serviceConfig.Restart or "no" != "no"
+          ) helpers
+        )
+      )
+    );
 }

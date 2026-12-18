@@ -18,6 +18,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - `nixflix.notif.webhook.headers`, because Prowlarr's webhook has no headers. Set `headers` in the `sonarr`, `sonarr-anime`, `radarr`, `radarr-anime`, `lidarr` and `seerr` blocks instead, which default to it until it is removed. Enabling `nixflix.notif.webhook.prowlarr` while it is set fails the build
 
+### Fixed
+
+- Fix a retried `prowlarr-indexer-proxies.service` failing `prowlarr-ready.target` ([#480](https://github.com/kiriwalawren/nixflix/issues/480))
+
 ## [7.0.0] - 2026-12-17
 
 ### Breaking
