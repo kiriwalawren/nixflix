@@ -108,6 +108,7 @@ pkgs.testers.runNixOSTest {
     systemd.services.seerr-radarr.wantedBy = lib.mkForce [ ];
     systemd.services.seerr-sonarr.wantedBy = lib.mkForce [ ];
     systemd.services.seerr-notifications.wantedBy = lib.mkForce [ ];
+    systemd.services.seerr-metadata.wantedBy = lib.mkForce [ ];
   };
 
   testScript = ''
@@ -211,6 +212,14 @@ pkgs.testers.runNixOSTest {
     machine.wait_for_unit("seerr-radarr.service", timeout=300)
     machine.succeed("systemctl start seerr-sonarr.service")
     machine.wait_for_unit("seerr-sonarr.service", timeout=300)
+
+    # The VM has no internet, so Seerr would reject any change because it cannot test the provider.
+    # The defaults are Seerr's own, so nothing is sent.
+    machine.succeed("systemctl start seerr-metadata.service")
+    machine.wait_for_unit("seerr-metadata.service", timeout=300)
+    metadata = json.loads(machine.succeed(f"curl -sf -b {cookie_file} {base_url}/settings/metadatas"))
+    assert metadata == {"tv": "tmdb", "anime": "tmdb"}, f"Expected Seerr's default providers, got {metadata}"
+    machine.succeed("journalctl -u seerr-metadata.service | grep -F 'Metadata providers are already up to date'")
 
     # Test API connectivity
     machine.succeed(f'curl -f -b {cookie_file} -H "Content-Type: application/json" {base_url}/settings/main')

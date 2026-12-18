@@ -35,6 +35,7 @@ in
   imports = [
     ./jellyfin
     ./librarySyncService.nix
+    ./metadata.nix
     ./network
     ./options.nix
     ./radarr
