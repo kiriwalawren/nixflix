@@ -10,6 +10,7 @@ let
   inherit (config) nixflix;
   cfg = nixflix.seerr;
   mkSecureCurl = import ../../lib/mk-secure-curl.nix { inherit lib pkgs; };
+  mkRetry = import ../../lib/mkRetry.nix { inherit lib; };
   metadataUrl = "http://${cfg.connectionAddress}:${toString cfg.port}/api/v1/settings/metadatas";
 
   provider =
@@ -46,19 +47,14 @@ in
     systemd.services.seerr-metadata = ready.mkSettingsService {
       description = "Configure Seerr metadata providers";
       wantedBy = [ "multi-user.target" ];
-      startLimitBurst = 2;
-      startLimitIntervalSec = 90;
 
       serviceConfig = {
         Type = "oneshot";
         RemainAfterExit = true;
-        Restart = "on-failure";
-        RestartSec = 5;
-        RestartMode = "direct";
-        TimeoutStartSec = 25;
+        TimeoutStartSec = 90;
       };
 
-      script = ''
+      script = mkRetry { what = "configure Seerr metadata providers"; } ''
         set -euo pipefail
 
         DESIRED=${escapeShellArg (builtins.toJSON cfg.settings.metadata)}
@@ -66,7 +62,7 @@ in
         CURRENT=$(${
           mkSecureCurl cfg.apiKey {
             url = metadataUrl;
-            extraArgs = "-fS";
+            extraArgs = "-fS --max-time 10";
           }
         })
 
@@ -85,7 +81,7 @@ in
             method = "PUT";
             headers."Content-Type" = "application/json";
             data = "@-";
-            extraArgs = ''-S --max-time 20 -w "\n%{http_code}"'';
+            extraArgs = ''-S --max-time 25 -w "\n%{http_code}"'';
           }
         }); then
           echo "Failed to configure metadata providers: Seerr did not answer. $PROVIDER_TEST, which can take long when one is slow or unreachable." >&2

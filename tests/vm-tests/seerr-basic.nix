@@ -231,13 +231,8 @@ pkgs.testers.runNixOSTest {
     assert metadata() == {"tv": "tvdb", "anime": "tvdb"}, f"Expected the declared providers, got {metadata()}"
     assert metadata_log("Metadata providers configured") == 1
 
-    # The retry limit of ADR 0007 also counts these manual restarts, so reset it first
-    def restart_metadata():
-        machine.succeed("systemctl reset-failed seerr-metadata.service")
-        machine.succeed("systemctl restart seerr-metadata.service")
-
     # Declared providers that Seerr already has are not sent again
-    restart_metadata()
+    machine.succeed("systemctl restart seerr-metadata.service")
     assert metadata_log("Metadata providers configured") == 1, "Unchanged providers were sent again"
     assert metadata_log("Metadata providers are already up to date") == 1
 
@@ -247,7 +242,7 @@ pkgs.testers.runNixOSTest {
         f"-d '{{\"tv\": \"tmdb\", \"anime\": \"tmdb\"}}' {base_url}/settings/metadatas"
     )
     assert metadata() == {"tv": "tmdb", "anime": "tmdb"}
-    restart_metadata()
+    machine.succeed("systemctl restart seerr-metadata.service")
     assert metadata() == {"tv": "tvdb", "anime": "tvdb"}, f"Expected the declared providers back, got {metadata()}"
     assert metadata_log("Metadata providers configured") == 2
 
