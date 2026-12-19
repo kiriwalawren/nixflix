@@ -65,7 +65,11 @@ in
             "::"
           ]
         then
-          "127.0.0.1"
+          # listening on every address: loopback, or the VPN namespace's address when confined to it
+          if config.nixflix.vpn.enable && config.nixflix.jellyfin.vpn.enable then
+            config.vpnNamespaces.${config.nixflix.jellyfin.vpn.namespace}.namespaceAddress
+          else
+            "127.0.0.1"
         else
           builtins.head addresses;
       description = "Address for connecting to this service.";

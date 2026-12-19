@@ -23,11 +23,7 @@ in
       inherit hostname;
       inherit (cfg.reverseProxy) expose;
       port = cfg.network.internalHttpPort;
-      upstreamHost =
-        if config.nixflix.vpn.enable && cfg.vpn.enable then
-          config.vpnNamespaces.${cfg.vpn.namespace}.namespaceAddress
-        else
-          "127.0.0.1";
+      upstreamHost = cfg.connectionAddress;
       disableBuffering = true;
       websocketUpgrade = true;
     })
