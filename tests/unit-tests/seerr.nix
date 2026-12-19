@@ -305,7 +305,7 @@ in
       ${lib.concatMapStringsSep "\n" (
         name: check "${name} is part of seerr-ready" (isPartOf "seerr-ready" services.${name})
       ) settingsServices}
-      ${check "all settings services are covered" (lib.length settingsServices == 6)}
+      ${check "all settings services are covered" (lib.length settingsServices == 7)}
       ${check "seerr-ready follows seerr-api-ready" (waitsFor "seerr-api-ready" targets.seerr-ready)}
       ${lib.concatMapStringsSep "\n"
         (name: check "${name} waits for seerr-api-ready" (waitsFor "seerr-api-ready" services.${name}))
@@ -359,4 +359,147 @@ in
       && lib.hasInfix ''.["proxy"]["password"] = ($nixflixSecret0Content'' script
       && lib.hasInfix ''.["proxy"]["user"] = ($nixflixSecret1Content'' script
     );
+
+  seerr-metadata =
+    let
+      metadataOf = extra: (seerrWith extra).config.nixflix.seerr.settings.metadata;
+      scriptFor =
+        metadata:
+        pkgs.writeText "seerr-metadata-script"
+          (seerrWith { nixflix.seerr.settings = { inherit metadata; }; })
+          .config.systemd.services.seerr-metadata.script;
+
+      # Answers GET with $CURRENT and the nth PUT with the nth of $PUT_CODES (or the last), and writes each PUT body to $PUTS
+      fakeCurl = pkgs.writeShellScript "fake-curl" ''
+        method=GET
+        for arg in "$@"; do
+          [ "''${previous:-}" = -X ] && method=$arg
+          previous=$arg
+        done
+        if [ "$method" = PUT ]; then
+          cat >> "$PUTS"
+          echo >> "$PUTS"
+          [ -n "''${PUT_TIMES_OUT:-}" ] && exit 28
+          n=$(wc -l < "$PUTS")
+          echo '{"success": false, "tests": {"tvdb": "failed", "tmdb": "not tested"}}'
+          echo "$PUT_CODES" | ${pkgs.gawk}/bin/awk -v n="$n" '{ print (n <= NF ? $n : $NF) }'
+        else
+          echo "$CURRENT"
+        fi
+      '';
+
+      run =
+        name:
+        {
+          metadata,
+          current,
+          putCodes ? [ 200 ],
+          putTimesOut ? false,
+          succeeds ? true,
+          puts,
+        }:
+        ''
+          export CURRENT=${lib.escapeShellArg (builtins.toJSON current)} PUT_CODES=${lib.escapeShellArg (toString putCodes)} PUT_TIMES_OUT=${lib.optionalString putTimesOut "1"}
+          export PUTS=$PWD/${name}.puts
+          touch "$PUTS"
+          sed "s|/nix/store/[^ \"']*/bin/curl|${fakeCurl}|g" ${scriptFor metadata} > ${name}.sh
+          if ${pkgs.bash}/bin/bash ${name}.sh > ${name}.log 2>&1; then status=0; else status=1; fi
+          if [ "$status" != ${if succeeds then "0" else "1"} ]; then
+            echo "FAIL: ${name}: expected the script to ${if succeeds then "succeed" else "fail"}"
+            cat ${name}.log
+            exit 1
+          fi
+          expected=${lib.escapeShellArg (builtins.toJSON puts)}
+          actual=$(${pkgs.jq}/bin/jq -cs . "$PUTS")
+          if [ "$actual" != "$expected" ]; then
+            echo "FAIL: ${name}: expected the PUTs $expected, got $actual"
+            cat ${name}.log
+            exit 1
+          fi
+          echo "PASS: ${name}"
+        '';
+
+      tmdb = {
+        tv = "tmdb";
+        anime = "tmdb";
+      };
+      tvdb = {
+        tv = "tvdb";
+        anime = "tvdb";
+      };
+    in
+    pkgs.runCommand "unit-test-seerr-metadata" { } ''
+      ${check "both providers default to The Movie Database, as in Seerr" (metadataOf { } == tmdb)}
+      ${check "seerr-metadata is a settings service" (
+        lib.elem "seerr-ready.target" (seerrWith { }).config.systemd.services.seerr-metadata.requiredBy
+      )}
+      ${run "unchanged" {
+        metadata = { };
+        current = tmdb;
+        puts = [ ];
+      }}
+      ${run "changed" {
+        metadata = tvdb;
+        current = tmdb;
+        puts = [ tvdb ];
+      }}
+      ${run "only-anime" {
+        metadata.anime = "tvdb";
+        current = tmdb;
+        puts = [
+          {
+            tv = "tmdb";
+            anime = "tvdb";
+          }
+        ];
+      }}
+      ${run "provider-blip" {
+        metadata = tvdb;
+        current = tmdb;
+        putCodes = [
+          500
+          200
+        ];
+        puts = [
+          tvdb
+          tvdb
+        ];
+      }}
+      ${run "provider-unreachable" {
+        metadata = tvdb;
+        current = tmdb;
+        putCodes = [ 500 ];
+        succeeds = false;
+        puts = [
+          tvdb
+          tvdb
+        ];
+      }}
+      grep -q '"tvdb": "failed"' provider-unreachable.log || {
+        echo "FAIL: provider-unreachable: Seerr's test results are not shown"
+        cat provider-unreachable.log
+        exit 1
+      }
+      grep -q 'after 2 attempts' provider-unreachable.log || {
+        echo "FAIL: provider-unreachable: giving up is not shown"
+        cat provider-unreachable.log
+        exit 1
+      }
+      ${run "seerr-times-out" {
+        metadata = tvdb;
+        current = tmdb;
+        putTimesOut = true;
+        succeeds = false;
+        puts = [
+          tvdb
+          tvdb
+        ];
+      }}
+      grep -q 'Seerr did not answer' seerr-times-out.log || {
+        echo "FAIL: seerr-times-out: the reason is not shown when curl fails"
+        cat seerr-times-out.log
+        exit 1
+      }
+      echo 'PASS: seerr-metadata' > $out
+    '';
 }
