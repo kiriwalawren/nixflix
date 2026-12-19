@@ -382,40 +382,14 @@ in
         name: unit:
         let
           timeout = seconds (unit.serviceConfig.TimeoutStartSec or null);
-          restartSec = seconds (unit.serviceConfig.RestartSec or 0);
-          burst = seconds (unit.unitConfig.StartLimitBurst or null);
-          interval = seconds (unit.unitConfig.StartLimitIntervalSec or null);
-          longest = burst * (timeout + restartSec);
-          unset = lib.filter (setting: setting.value == null) [
-            {
-              name = "TimeoutStartSec";
-              value = timeout;
-            }
-            {
-              name = "RestartSec";
-              value = restartSec;
-            }
-            {
-              name = "startLimitBurst";
-              value = burst;
-            }
-            {
-              name = "startLimitIntervalSec";
-              value = interval;
-            }
-          ];
         in
-        lib.optional (
-          unit.serviceConfig.RestartMode or "normal" != "direct"
-        ) "${name}.service retries with Restart, set RestartMode = \"direct\""
-        ++ map (setting: "${name}.service retries with Restart, set ${setting.name} in seconds") unset
-        ++ lib.optionals (unset == [ ]) (
-          lib.optional (
-            longest > 120
-          ) "${name}.service can block its target for ${toString longest}s, at most 120s is allowed"
+        lib.optional (unit.serviceConfig.Restart or "no" != "no")
+          "${name}.service retries with Restart, which every start of the unit counts against; use lib/mkRetry.nix"
+        ++ lib.optionals (lib.hasInfix "_nixflix_retry" unit.script) (
+          lib.optional (timeout == null) "${name}.service retries, set TimeoutStartSec in seconds"
           ++ lib.optional (
-            interval <= longest
-          ) "${name}.service retries forever, startLimitIntervalSec must be longer than ${toString longest}s"
+            timeout != null && timeout > 120
+          ) "${name}.service can block its target for ${toString timeout}s, at most 120s is allowed"
         );
     in
     rule "adr-0007-bounded-retry" "0007-bounded-retries.md" (
@@ -427,7 +401,6 @@ in
               "${appOf name}-api-ready.target"
               "${appOf name}-ready.target"
             ]
-            && unit.serviceConfig.Restart or "no" != "no"
           ) helpers
         )
       )

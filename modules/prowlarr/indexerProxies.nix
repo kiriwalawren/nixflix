@@ -11,6 +11,7 @@ let
   secrets = import ../../lib/secrets { inherit lib; };
 
   mkSecureCurl = import ../../lib/mk-secure-curl.nix { inherit lib pkgs; };
+  mkRetry = import ../../lib/mkRetry.nix { inherit lib; };
 in
 {
   options.nixflix.prowlarr.config.indexerProxies = mkOption {
@@ -83,19 +84,15 @@ in
           ]
           ++ optional config.nixflix.flaresolverr.enable "flaresolverr-ready.target";
           wantedBy = [ "multi-user.target" ];
-          startLimitBurst = 2;
-          startLimitIntervalSec = 90;
 
           serviceConfig = {
             Type = "oneshot";
             RemainAfterExit = true;
-            Restart = "on-failure";
-            RestartSec = 5;
-            RestartMode = "direct";
-            TimeoutStartSec = 25;
+            TimeoutStartSec = 90; # all attempts
           };
 
-          script = ''
+          # Prowlarr tests proxies over the network before saving. Retry it all, so a late save is updated, not duplicated.
+          script = mkRetry { what = "configure Prowlarr indexer proxies"; } ''
             set -eu
 
             BASE_URL="http://${cfg.connectionAddress}:${builtins.toString cfg.config.hostConfig.port}${cfg.config.hostConfig.urlBase}/api/${cfg.config.apiVersion}"
@@ -224,7 +221,7 @@ in
                         "Content-Type" = "application/json";
                       };
                       data = "$UPDATED_INDEXER";
-                      extraArgs = "-Sf";
+                      extraArgs = "-Sf --max-time 25";
                     }
                   } >/dev/null
 
@@ -253,7 +250,7 @@ in
                         "Content-Type" = "application/json";
                       };
                       data = "$NEW_INDEXER";
-                      extraArgs = "-Sf";
+                      extraArgs = "-Sf --max-time 25";
                     }
                   } >/dev/null
 

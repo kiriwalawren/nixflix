@@ -13,45 +13,44 @@ seconds later would succeed:
 - Prowlarr tests a FlareSolverr proxy over the internet before it creates it, also with `forceSave=true`.
 - Seerr tests TheTVDB or TMDB before it saves its metadata providers.
 
-`Restart=on-failure` retries them, but three systemd defaults make it unsafe on its own:
+systemd cannot retry these safely:
 
-- With the default `RestartMode=normal`, the service passes through the failed state between attempts. Its first failure
-  fails the target and every unit that requires it, and a later successful retry does not start them again.
-- `RestartMode=direct` hides those failures, so dependent units wait. Restarts only stop at the start limit, which
-  defaults to 5 starts in 10 seconds. With more than about two seconds between attempts it is never reached, and the
-  service retries forever. Dependent units, and `nixos-rebuild switch`, wait with it.
-- `Type=oneshot` has no start timeout by default, and our curl calls set none. A request that hangs makes one attempt
-  last forever, so the service never fails and never retries.
+- `Restart=` is bounded only by the start limit, and the start limit counts every start of the unit, not just retries:
+  manual `systemctl restart`s, and starts caused by restarting a unit it depends on
+  ([systemd.unit(5)](https://www.freedesktop.org/software/systemd/man/latest/systemd.unit.html#StartLimitIntervalSec=interval):
+  "they apply to all kinds of starts (including manual), not just those triggered by the Restart= logic"). Two restarts
+  of units Seerr depends on used up a limit of two attempts, and the next start failed Seerr's and Maintainerr's
+  targets.
+- `Type=oneshot` has no start timeout by default, and a curl call without `--max-time` can hang, so one attempt can last
+  forever.
 
 ## Decision
 
-We will let a service in a target retry, but give up within two minutes.
+We will retry in the script, and give up within two minutes.
 
-A service that is `requiredBy` `<app>-api-ready.target` or `<app>-ready.target` and sets `Restart=` also sets:
+A service that is `requiredBy` `<app>-api-ready.target` or `<app>-ready.target`:
 
-| Setting                  | Why                                                   |
-| ------------------------ | ----------------------------------------------------- |
-| `RestartMode = "direct"` | Units that require the target wait instead of failing |
-| `TimeoutStartSec`        | One attempt cannot hang                               |
-| `startLimitBurst`        | The number of attempts                                |
-| `startLimitIntervalSec`  | Longer than all attempts, so the limit is reached     |
+- Does not set `Restart=`.
+- Retries the part that can fail for outside reasons with `lib/mkRetry.nix`, and sets `TimeoutStartSec` to at most 120
+  seconds. It covers every attempt.
+- Sets `--max-time` on the calls it retries, less than `TimeoutStartSec`, so a stalled attempt fails with curl's error
+  in the log and leaves time for the next one.
 
-The longest a service can block its target is `startLimitBurst × (TimeoutStartSec + RestartSec)`. It must be at most 120
-seconds, and `startLimitIntervalSec` must be longer. Otherwise the interval expires before the last attempt and the
-count starts again, so the service retries forever.
+The service stays activating between attempts, so units that require its target wait instead of failing. Without
+`Restart=`, the start limit is systemd's default of 5 starts in 10 seconds, the same as every other service.
 
-`prowlarr-indexer-proxies` uses two attempts of at most 25 seconds, 5 seconds apart, and gives up after a minute:
+`prowlarr-indexer-proxies` retries its whole script twice, 5 seconds apart, with up to 25 seconds per request:
 
 ```nix
-startLimitBurst = 2;
-startLimitIntervalSec = 90;
-
 serviceConfig = {
-  Restart = "on-failure";
-  RestartSec = 5;
-  RestartMode = "direct";
-  TimeoutStartSec = 25;
+  Type = "oneshot";
+  RemainAfterExit = true;
+  TimeoutStartSec = 90;
 };
+
+script = mkRetry { what = "configure Prowlarr indexer proxies"; } ''
+  # ... curl -Sf --max-time 25 "$BASE_URL/indexerProxy?forceSave=true"
+'';
 ```
 
 Retry only services that can fail for reasons outside the host. A service that fails because of the configuration fails
@@ -60,20 +59,27 @@ again on every attempt.
 ## Considered Options
 
 - Do not retry. A short network outage during a rebuild then blocks dependent apps until someone restarts the service.
-- Retry with the default `RestartMode=normal`. Dependent units fail on the first attempt and stay failed.
-- Retry without a limit. A provider that stays unreachable blocks dependent apps and `nixos-rebuild switch` forever.
-- Set `--max-time` on each curl call instead of `TimeoutStartSec`. Every call needs it, and the longest attempt is then
-  the sum of all of them. `TimeoutStartSec` covers the whole attempt, including calls added later.
+- `Restart=on-failure` with `RestartMode=direct` and a start limit of a few starts. We used this first. Since the limit
+  counts every start, restarting the app or a unit it depends on uses up the attempts, and the next start fails the
+  target with `start-limit-hit`.
+- `Restart=` with `systemctl reset-failed` in `ExecStartPost`, so only failures in a row count. It calls back into
+  systemd while it starts the unit, and hides the rule in a side effect.
+- Retry only the request that fails. A request that times out may still be saved, and retrying a create then creates it
+  twice. Retrying from the start reads the current state again.
+- Run each attempt from a separate script file. The tests that check scripts against these ADRs would no longer see it.
+- `--max-time` alone, without `TimeoutStartSec`. Every call needs it, and the longest run is the sum of all of them.
 
 ## Consequences
 
 Better:
 
 - A short outage of an external provider does not block dependent apps.
+- Restarts of a service, or of units it depends on, no longer use up its retries.
 - A service that cannot succeed fails within two minutes, so `nixos-rebuild switch` reports it instead of hanging.
 
 Worse:
 
-- An attempt that would have succeeded slowly is killed. Prowlarr allows FlareSolverr's test up to 65 seconds, so a slow
-  FlareSolverr uses up an attempt.
-- A service killed by `TimeoutStartSec` stops halfway. Services that retry must reach the same result when run again.
+- An attempt that would have succeeded slowly is cut off. Prowlarr allows FlareSolverr's test up to 65 seconds, so a
+  slow FlareSolverr uses up an attempt.
+- `TimeoutStartSec` can kill a service halfway, after some changes and before others. Retried code must read the current
+  state and apply what is missing, so the next run finishes the job.

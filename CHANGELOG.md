@@ -21,6 +21,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Fixed
 
 - Fix a retried `prowlarr-indexer-proxies.service` failing `prowlarr-ready.target` ([#480](https://github.com/kiriwalawren/nixflix/issues/480))
+- Fix `prowlarr-indexer-proxies.service` failing with `start-limit-hit` after a few restarts of Prowlarr or the units it depends on
 
 ## [7.0.0] - 2026-12-17
 
