@@ -92,7 +92,6 @@ in
 
       serviceConfig = {
         Type = "oneshot";
-        RemainAfterExit = true;
         ExecStart = pkgs.writeShellScript "maintainerr-overlay-templates" ''
           set -euo pipefail
 

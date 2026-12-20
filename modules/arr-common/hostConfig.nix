@@ -7,7 +7,7 @@
 }:
 with lib;
 let
-  ready = import ./readyTargets.nix serviceName;
+  ready = import ../../lib/readyTargets.nix { app = serviceName; };
   network = import ../../lib/network.nix {
     inherit lib config;
     app = serviceName;
@@ -219,7 +219,7 @@ in
 
         sslCertPassword = secrets.mkSecretOption {
           default = "";
-          description = "SSL certificate password";
+          description = "SSL certificate password. Sonarr hides it in its API, so changing it from one non-empty value to another applies only on Sonarr's next restart.";
         };
 
         certificateValidation = mkOption {
@@ -354,7 +354,7 @@ in
 
           serviceConfig = {
             Type = "oneshot";
-            RemainAfterExit = true;
+            SuccessExitStatus = "SIGTERM";
           };
 
           script = ''
@@ -460,9 +460,24 @@ in
 
             echo "Configuration updated successfully"
 
+            AFTER=$(${
+              mkSecureCurl cfg.config.apiKey {
+                url = "$BASE_URL/config/host";
+                extraArgs = "-f";
+              }
+            })
+
+            # The settings that ${capitalizedName}'s UI marks as needing a restart
+            if printf '%s\n' "$HOST_CONFIG" "$AFTER" | ${pkgs.jq}/bin/jq -se '
+              map({bindAddress, port, urlBase, allowedHosts, trustedNetworks, instanceName,
+                   enableSsl, sslPort, sslCertPath, sslKeyPath, sslCertPassword}) | .[0] == .[1]
+            ' >/dev/null; then
+              echo "No setting that needs a restart changed"
+              exit 0
+            fi
+
             echo "Restarting ${serviceName} service..."
             systemctl restart ${serviceName}.service
-            echo "${capitalizedName} service restarted"
           '';
         };
     })

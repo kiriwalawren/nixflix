@@ -83,7 +83,7 @@ let
     serviceName:
     let
       serviceConfig = config.nixflix.${serviceName}.config;
-      ready = import ../arr-common/readyTargets.nix serviceName;
+      ready = import ../../lib/readyTargets.nix { app = serviceName; };
       capitalizedName =
         toUpper (builtins.substring 0 1 serviceName) + builtins.substring 1 (-1) serviceName;
 
@@ -98,7 +98,6 @@ let
 
         serviceConfig = {
           Type = "oneshot";
-          RemainAfterExit = true;
         };
 
         script = ''

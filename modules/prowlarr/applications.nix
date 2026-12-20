@@ -6,7 +6,7 @@
 }:
 with lib;
 let
-  ready = import ../arr-common/readyTargets.nix "prowlarr";
+  ready = import ../../lib/readyTargets.nix { app = "prowlarr"; };
   cfg = config.nixflix.prowlarr;
   arrTargets = map (app: "${app}-ready.target") (
     lib.filter (app: config.nixflix.${app}.enable) [
@@ -73,7 +73,6 @@ in
 
           serviceConfig = {
             Type = "oneshot";
-            RemainAfterExit = true;
           };
 
           script = ''

@@ -26,7 +26,6 @@ in
 
       serviceConfig = {
         Type = "oneshot";
-        RemainAfterExit = true;
       };
 
       script = ''

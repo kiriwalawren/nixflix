@@ -17,7 +17,15 @@ pkgs.writeShellScript "${serviceName}-wait-for-api" (
           url = "$BASE_URL/system/status";
           extraArgs = "-f";
         }
-      } >/dev/null 2>&1; then
+      } >/dev/null 2>&1${
+        lib.optionalString (cfg.waitForInitialUser or false)
+          " && ${
+             mkSecureCurl serviceConfig.apiKey {
+               url = "$BASE_URL/config/host";
+               extraArgs = "-f";
+             }
+           } 2>/dev/null | ${pkgs.jq}/bin/jq -e '.username != \"\"' >/dev/null"
+      }; then
         echo "${capitalizedName} API is available"
         exit 0
       fi

@@ -50,7 +50,6 @@ in
 
       serviceConfig = {
         Type = "oneshot";
-        RemainAfterExit = true;
         TimeoutStartSec = 90;
       };
 

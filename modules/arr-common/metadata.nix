@@ -7,7 +7,7 @@
 }:
 with lib;
 let
-  ready = import ./readyTargets.nix serviceName;
+  ready = import ../../lib/readyTargets.nix { app = serviceName; };
   cfg = config.nixflix.${serviceName};
   inherit (import ./utils.nix { inherit lib pkgs serviceName; })
     usesMediaDirs
@@ -123,7 +123,6 @@ lib.optionalAttrs (serviceName != "prowlarr") {
 
       serviceConfig = {
         Type = "oneshot";
-        RemainAfterExit = true;
       };
 
       script = ''

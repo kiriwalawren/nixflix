@@ -199,7 +199,6 @@ in
 
       serviceConfig = {
         Type = "oneshot";
-        RemainAfterExit = true;
         LoadCredential = mapAttrsToList (
           name: r:
           "radarr-${sanitizeName name}-apikey:${

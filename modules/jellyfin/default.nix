@@ -6,7 +6,7 @@
 }:
 with lib;
 let
-  ready = import ./readyTargets.nix;
+  ready = import ../../lib/readyTargets.nix { app = "jellyfin"; };
   inherit (config) nixflix;
   inherit (config.nixflix) globals;
   cfg = config.nixflix.jellyfin;

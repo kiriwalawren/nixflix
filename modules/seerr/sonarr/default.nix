@@ -228,7 +228,6 @@ in
 
       serviceConfig = {
         Type = "oneshot";
-        RemainAfterExit = true;
         LoadCredential = mapAttrsToList (
           name: s:
           "sonarr-${sanitizeName name}-apikey:${

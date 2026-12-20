@@ -392,29 +392,30 @@
         }
       ];
       pluginService = config.config.systemd.services.jellyfin-plugins;
+      startPreScripts = lib.concatMapStrings (
+        s: s.text or ""
+      ) config.config.systemd.services.jellyfin.serviceConfig.ExecStartPre;
       jellyfinCfg = config.config.nixflix.jellyfin;
     in
     pkgs.runCommand "unit-test-jellyfin-subtitles" { } ''
       ${check "jellyfin-plugins service exists" (config.config.systemd.services ? jellyfin-plugins)}
 
       ${check "Open Subtitles plugin sync command in service script" (
-        lib.hasInfix "Syncing packaged plugin: Open Subtitles" pluginService.script
+        lib.hasInfix "Syncing packaged plugin: Open Subtitles" startPreScripts
       )}
       ${check "subbuzz plugin sync command in service script" (
-        lib.hasInfix "Syncing packaged plugin: subbuzz" pluginService.script
+        lib.hasInfix "Syncing packaged plugin: subbuzz" startPreScripts
       )}
       ${check "Subtitle Extract plugin sync command in service script" (
-        lib.hasInfix "Syncing packaged plugin: Subtitle Extract" pluginService.script
+        lib.hasInfix "Syncing packaged plugin: Subtitle Extract" startPreScripts
       )}
 
       ${check "Open Subtitles plugin directory name in service script" (
-        lib.hasInfix "Open-Subtitles-" pluginService.script
+        lib.hasInfix "Open-Subtitles-" startPreScripts
       )}
-      ${check "subbuzz plugin directory name in service script" (
-        lib.hasInfix "subbuzz-" pluginService.script
-      )}
+      ${check "subbuzz plugin directory name in service script" (lib.hasInfix "subbuzz-" startPreScripts)}
       ${check "Subtitle Extract plugin directory name in service script" (
-        lib.hasInfix "Subtitle-Extract-" pluginService.script
+        lib.hasInfix "Subtitle-Extract-" startPreScripts
       )}
 
       ${check "subbuzz EnableOpenSubtitles config value" jellyfinCfg.plugins.subbuzz.config.EnableOpenSubtitles}

@@ -6,7 +6,7 @@
 }:
 with lib;
 let
-  ready = import ../arr-common/readyTargets.nix "lidarr";
+  ready = import ../../lib/readyTargets.nix { app = "lidarr"; };
   cfg = config.nixflix.lidarr;
   mkSecureCurl = import ../../lib/mk-secure-curl.nix { inherit lib pkgs; };
 
@@ -455,7 +455,6 @@ in
 
         serviceConfig = {
           Type = "oneshot";
-          RemainAfterExit = true;
         };
 
         script = ''

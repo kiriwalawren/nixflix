@@ -175,8 +175,40 @@ pkgsUnfree.testers.runNixOSTest {
     print(f"Root folders: {folders}")
     assert "/media/movies" in folders, "Root folder not created"
 
-    # Check that SABnzbd download client was configured
     import json
+    import shlex
+
+    api_key_header = "X-Api-Key: abcd1234abcd1234abcd1234abcd1234"
+    host_config_url = "http://127.0.0.1:7878/api/v3/config/host"
+
+    def radarr_pid():
+        return machine.succeed("systemctl show -P MainPID radarr.service").strip()
+
+    def host_config():
+        return json.loads(machine.succeed(f"curl -sf -H '{api_key_header}' {host_config_url}"))
+
+    # Unchanged host settings do not restart Radarr
+    pid = radarr_pid()
+    machine.succeed("systemctl restart radarr-setup.service")
+    assert radarr_pid() == pid, "Radarr restarted although its host settings were unchanged"
+
+    # A setting that needs a restart, changed in the UI, is restored and restarts Radarr
+    # (sslPort is set only through the API; instanceName, port and urlBase also come from environment variables)
+    changed = host_config()
+    changed["sslPort"] = 9899
+    machine.succeed(
+        f"curl -sf -X PUT -H '{api_key_header}' -H 'Content-Type: application/json' "
+        f"-d {shlex.quote(json.dumps(changed))} {host_config_url}/1"
+    )
+    assert host_config()["sslPort"] == 9899, "The UI change was not saved"
+    machine.succeed("systemctl restart radarr-setup.service")
+    assert radarr_pid() != pid, "Expected Radarr to restart for its changed SSL port"
+    assert host_config()["sslPort"] == 9898, f"SSL port not restored: {host_config()['sslPort']}"
+
+    # Restarting radarr-setup also restarts the targets, which run the settings services again
+    machine.wait_for_unit("radarr-ready.target", timeout=180)
+
+    # Check that SABnzbd download client was configured
     clients = machine.succeed(
         "curl -s -H 'X-Api-Key: abcd1234abcd1234abcd1234abcd1234' "
         "http://127.0.0.1:7878/api/v3/downloadclient"
