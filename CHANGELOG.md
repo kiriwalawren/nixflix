@@ -28,6 +28,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Fix `prowlarr-indexer-proxies.service` failing with `start-limit-hit` after a few restarts of Prowlarr or the units it depends on
 - Fix Sonarr's API failing with "Sequence contains more than one element" when it was configured while creating its first user
 - Fix `jellyfin-api-key.service` and `jellyfin-plugins.service` failing with "Job for jellyfin.service canceled"
+- Fix FlareSolverr, Recyclarr, Seerr, SABnzbd and Aurral not waiting for `nixflix.serviceDependencies`
 
 ## [7.0.0] - 2026-12-17
 
