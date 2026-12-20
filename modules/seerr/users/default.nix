@@ -14,7 +14,10 @@ let
   userSettings = cfg.settings.users;
 in
 {
-  imports = [ ./options.nix ];
+  imports = [
+    ./admins.nix
+    ./options.nix
+  ];
 
   config = mkIf (nixflix.enable && cfg.enable) {
     systemd.services.seerr-users = ready.mkSettingsService {
@@ -23,7 +26,7 @@ in
 
       script =
         let
-          userSettingsJson = builtins.toJSON userSettings;
+          userSettingsJson = builtins.toJSON (removeAttrs userSettings [ "syncJellyfinAdmins" ]);
         in
         ''
           set -euo pipefail

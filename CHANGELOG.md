@@ -10,6 +10,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - `nixflix.notif` can target Prowlarr, with a `prowlarr` block in every connection Prowlarr supports and its `onGrab`, `onHealthIssue`, `onHealthRestored`, `onApplicationUpdate` and `includeManualGrabs` options. Notifications added in Prowlarr's UI are now deleted unless they are declared, like those of the other Starr apps. `nixflix.notif.enable = false` keeps them
 - `nixflix.seerr.settings.metadata.tv` and `.anime` choose where Seerr gets TV and anime seasons and episodes, The Movie Database (`tmdb`, Seerr's default) or TheTVDB (`tvdb`). They are applied by the new `seerr-metadata` service, so a provider chosen in Seerr's UI is reset to the declared one. If you use TheTVDB, set these options before you update ([#477](https://github.com/kiriwalawren/nixflix/issues/477))
+- `nixflix.seerr.settings.users.syncJellyfinAdmins` makes Jellyfin's administrators Seerr admins. The new `seerr-admins` service, which also runs every hour, imports administrators that Seerr does not have yet and gives Jellyfin users that are no longer administrators the default permissions. It reads Jellyfin's users with the new `nixflix.seerr.jellyfin.apiKey`, which defaults to `nixflix.jellyfin.apiKey` ([#482](https://github.com/kiriwalawren/nixflix/issues/482))
 
 ### Changed
 

@@ -70,6 +70,13 @@ pkgs.testers.runNixOSTest {
             password._secret = pkgs.writeText "kiri_password" "321password";
             policy.isAdministrator = true;
           };
+          bob = {
+            password._secret = pkgs.writeText "bob_password" "bobpassword";
+            policy.isAdministrator = true;
+          };
+          carol = {
+            password._secret = pkgs.writeText "carol_password" "carolpassword";
+          };
         };
 
         # Disable AniDB to keep test pure
@@ -80,6 +87,7 @@ pkgs.testers.runNixOSTest {
       seerr = {
         enable = true;
         apiKey._secret = pkgs.writeText "seerr-apikey" "seerr555555555555555555";
+        settings.users.syncJellyfinAdmins = true;
         settings.metadata = {
           tv = "tvdb";
           anime = "tvdb";
@@ -116,6 +124,8 @@ pkgs.testers.runNixOSTest {
     systemd.services.seerr-sonarr.wantedBy = lib.mkForce [ ];
     systemd.services.seerr-notifications.wantedBy = lib.mkForce [ ];
     systemd.services.seerr-metadata.wantedBy = lib.mkForce [ ];
+    systemd.services.seerr-admins.wantedBy = lib.mkForce [ ];
+    systemd.timers.seerr-admins.wantedBy = lib.mkForce [ ];
   };
 
   testScript = ''
@@ -219,6 +229,42 @@ pkgs.testers.runNixOSTest {
     machine.wait_for_unit("seerr-radarr.service", timeout=300)
     machine.succeed("systemctl start seerr-sonarr.service")
     machine.wait_for_unit("seerr-sonarr.service", timeout=300)
+
+    def seerr_user(name):
+        users = json.loads(machine.succeed(f"curl -sf -b {cookie_file} '{base_url}/user?take=100'"))["results"]
+        return next((u for u in users if u.get("jellyfinUsername") == name), None)
+
+    def admins_log(text):
+        return int(machine.succeed(f"journalctl -u seerr-admins.service | grep -cF '{text}' || true"))
+
+    seerr_admin = 2
+
+    # Jellyfin administrators are imported and become Seerr admins, other Jellyfin users are not imported
+    machine.succeed("systemctl start seerr-admins.service")
+    bob = seerr_user("bob")
+    assert bob is not None, "Expected the Jellyfin administrator bob to be imported"
+    assert bob["permissions"] & seerr_admin, f"Expected bob to be a Seerr admin, got {bob}"
+    assert seerr_user("carol") is None, "Expected carol, who is no Jellyfin administrator, not to be imported"
+    assert seerr_user("admin")["id"] == 1, "Expected the owner to stay user 1"
+
+    # Nothing changed, so nothing is written
+    machine.succeed("systemctl start seerr-admins.service")
+    assert admins_log("Seerr admins are already up to date") == 1
+
+    # A Seerr admin who is no Jellyfin administrator falls back to the default permissions
+    jellyfin_users = json.loads(machine.succeed(f"curl -sf -b {cookie_file} {base_url}/settings/jellyfin/users"))
+    carol_jellyfin_id = next(u["id"] for u in jellyfin_users if u["username"] == "carol")
+    import_payload = json.dumps({"jellyfinUserIds": [carol_jellyfin_id]})
+    machine.succeed(
+        f"curl -sf -b {cookie_file} -X POST -H 'Content-Type: application/json' -d '{import_payload}' {base_url}/user/import-from-jellyfin"
+    )
+    carol = seerr_user("carol")
+    machine.succeed(
+        f"curl -sf -b {cookie_file} -X POST -H 'Content-Type: application/json' -d '{{\"permissions\": {seerr_admin}}}' {base_url}/user/{carol['id']}/settings/permissions"
+    )
+    machine.succeed("systemctl start seerr-admins.service")
+    assert seerr_user("carol")["permissions"] == 32, f"Expected carol back on the default permissions, got {seerr_user('carol')}"
+    assert seerr_user("bob")["permissions"] & seerr_admin, "Expected bob to stay a Seerr admin"
 
     def metadata():
         return json.loads(machine.succeed(f"curl -sf -b {cookie_file} {base_url}/settings/metadatas"))
