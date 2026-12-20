@@ -592,22 +592,25 @@ in
           defaultPermissions ? 32,
           posts,
         }:
+        let
+          file = lib.strings.sanitizeDerivationName name;
+        in
         ''
           export JELLYFIN=${lib.escapeShellArg (builtins.toJSON jellyfin)} DEFAULT=${toString defaultPermissions}
-          export STATE=$PWD/${name}.state POSTS=$PWD/${name}.posts
+          export STATE=$PWD/${file}.state POSTS=$PWD/${file}.posts
           echo ${lib.escapeShellArg (builtins.toJSON seerr)} > "$STATE"
           touch "$POSTS"
-          sed "s|/nix/store/[^ \"']*/bin/curl|${fakeCurl}|g" ${scriptFor defaultPermissions} > ${name}.sh
-          if ! ${pkgs.bash}/bin/bash ${name}.sh > ${name}.log 2>&1; then
+          sed "s|/nix/store/[^ \"']*/bin/curl|${fakeCurl}|g" ${scriptFor defaultPermissions} > ${file}.sh
+          if ! ${pkgs.bash}/bin/bash ${file}.sh > ${file}.log 2>&1; then
             echo "FAIL: ${name}: the script failed"
-            cat ${name}.log
+            cat ${file}.log
             exit 1
           fi
           expected=${lib.escapeShellArg (builtins.toJSON posts)}
           actual=$(${pkgs.jq}/bin/jq -cSs . "$POSTS")
           if [ "$actual" != "$expected" ]; then
             echo "FAIL: ${name}: expected the POSTs $expected, got $actual"
-            cat ${name}.log
+            cat ${file}.log
             exit 1
           fi
           echo "PASS: ${name}"
@@ -645,7 +648,7 @@ in
         lib.any (a: !a.assertion && lib.hasInfix "nixflix.seerr.jellyfin.apiKey" a.message)
           (configWith { nixflix.seerr.settings.users.syncJellyfinAdmins = true; }).assertions
       )}
-      ${run "unchanged" {
+      ${run "Seerr admins that match the Jellyfin administrators are left alone" {
         jellyfin = [
           (jellyfinUser "a" true)
           (jellyfinUser "b" true)
@@ -658,7 +661,7 @@ in
         ];
         posts = [ ];
       }}
-      ${run "sync" {
+      ${run "Jellyfin admins are imported and promoted, former ones demoted, the owner skipped" {
         jellyfin = [
           (jellyfinUser "a" false)
           (jellyfinUser "b" true)
@@ -688,7 +691,7 @@ in
           }
         ];
       }}
-      ${run "dashed-ids" {
+      ${run "a Jellyfin ID that Seerr stores in uppercase with dashes still matches" {
         jellyfin = [ (jellyfinUser "b" true) ];
         seerr = [
           (seerrUser 1 "a" 2)
@@ -705,7 +708,7 @@ in
           }
         ];
       }}
-      ${run "admin-default-permissions" {
+      ${run "a demoted user loses the admin bit even when the default permissions include it" {
         defaultPermissions = 34;
         jellyfin = [ (jellyfinUser "c" false) ];
         seerr = [

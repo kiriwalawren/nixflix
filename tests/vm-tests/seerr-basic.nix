@@ -251,7 +251,7 @@ pkgs.testers.runNixOSTest {
     machine.succeed("systemctl start seerr-admins.service")
     assert admins_log("Seerr admins are already up to date") == 1
 
-    # A Seerr admin who is no Jellyfin administrator falls back to the default permissions
+    # A Seerr admin who is no longer a Jellyfin administrator falls back to the default permissions
     jellyfin_users = json.loads(machine.succeed(f"curl -sf -b {cookie_file} {base_url}/settings/jellyfin/users"))
     carol_jellyfin_id = next(u["id"] for u in jellyfin_users if u["username"] == "carol")
     import_payload = json.dumps({"jellyfinUserIds": [carol_jellyfin_id]})
