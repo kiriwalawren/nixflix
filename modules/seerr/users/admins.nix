@@ -42,7 +42,6 @@ in
 
     systemd.services.seerr-admins = ready.mkSettingsService {
       description = "Give Jellyfin administrators admin permissions in Seerr";
-      wantedBy = [ "multi-user.target" ];
       after = [
         "seerr-users.service"
         "seerr-jellyfin.service"
