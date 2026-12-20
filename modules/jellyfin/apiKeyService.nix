@@ -63,10 +63,8 @@ in
 
     systemd.services.jellyfin-api-key = ready.mkSetupService {
       description = "Inject Jellyfin API key into database";
-      wantedBy = [ "multi-user.target" ];
 
       serviceConfig = {
-        Type = "oneshot";
         User = "root";
         SuccessExitStatus = "SIGTERM";
       };

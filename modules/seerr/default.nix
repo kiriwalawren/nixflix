@@ -217,7 +217,8 @@ in
           ++ optional needsEnvFile "seerr-env.service"
           ++ optional config.nixflix.jellyfin.enable "jellyfin-ready.target"
           ++ optional config.nixflix.postgres.enable "postgresql-ready.target"
-          ++ optional config.nixflix.recyclarr.enable "recyclarr-ready.target";
+          ++ optional config.nixflix.recyclarr.enable "recyclarr-ready.target"
+          ++ config.nixflix.serviceDependencies;
 
           wants = [ "network-online.target" ];
 
@@ -227,7 +228,8 @@ in
           ++ optional config.nixflix.jellyfin.enable "jellyfin-ready.target"
           ++ optional needsEnvFile "seerr-env.service"
           ++ optional config.nixflix.postgres.enable "postgresql-ready.target"
-          ++ optional config.nixflix.recyclarr.enable "recyclarr-ready.target";
+          ++ optional config.nixflix.recyclarr.enable "recyclarr-ready.target"
+          ++ config.nixflix.serviceDependencies;
 
           wantedBy = [ "multi-user.target" ];
 

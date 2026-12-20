@@ -33,6 +33,7 @@ let
             }
           ];
           navidrome.plugins.lyrics.enable = true;
+          serviceDependencies = [ "test-dependency.service" ];
         };
       }
     ])
@@ -234,6 +235,30 @@ in
       )
     );
 
+  adr-0001-app-unit = rule "adr-0001-app-unit" "0001-two-ready-targets-per-app.md" (
+    lib.concatMap (
+      app:
+      let
+        unit = services.${app};
+      in
+      lib.optional (
+        !lib.elem "multi-user.target" unit.wantedBy
+      ) "${app}.service is not wanted by multi-user.target"
+      ++ lib.optional (
+        !lib.all (
+          dep: lib.elem dep unit.after && lib.elem dep unit.requires
+        ) config.nixflix.serviceDependencies
+      ) "${app}.service does not require and run after nixflix.serviceDependencies"
+      ++ map (target: "${target}.target is not wanted by multi-user.target") (
+        lib.filter (target: targets ? ${target} && !lib.elem "multi-user.target" targets.${target}.wantedBy)
+          [
+            "${app}-api-ready"
+            "${app}-ready"
+          ]
+      )
+    ) (lib.filter (app: services ? ${app}) apps)
+  );
+
   adr-0001-wait-for-api = rule "adr-0001-wait-for-api" "0001-two-ready-targets-per-app.md" (
     map (app: "${app}.service does not wait for its API in ExecStartPost") (
       lib.filter (
@@ -400,7 +425,7 @@ in
       )
     );
 
-  adr-0008-restart-not-stop = rule "adr-0008-restart-not-stop" "0008-restarting-the-app.md" (
+  adr-0008-restart-not-stop = rule "adr-0008-restart-not-stop" "0008-restarts.md" (
     map
       (name: "${name}.service stops its app, restart it and move the work to an ExecStartPre of the app")
       (

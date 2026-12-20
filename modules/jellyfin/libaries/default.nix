@@ -55,12 +55,8 @@ in
   config = mkIf (nixflix.enable && cfg.enable) {
     systemd.services.jellyfin-libraries = ready.mkSettingsService {
       description = "Configure Jellyfin Libraries via API";
-      after = config.nixflix.serviceDependencies;
-      requires = config.nixflix.serviceDependencies;
-      wantedBy = [ "multi-user.target" ];
 
       serviceConfig = {
-        Type = "oneshot";
         TimeoutStartSec = 300;
       };
 

@@ -88,11 +88,6 @@ in
       description = "Configure Seerr notification agents via API";
       after = unique (concatMap (n: n.dependencies) (attrValues targets));
       requires = unique (concatMap (n: n.dependencies) (attrValues targets));
-      wantedBy = [ "multi-user.target" ];
-
-      serviceConfig = {
-        Type = "oneshot";
-      };
 
       script = ''
         set -euo pipefail

@@ -117,11 +117,6 @@ in
           description = "Configure Prowlarr indexers via API";
           after = [ "prowlarr-tags.service" ];
           requires = [ "prowlarr-tags.service" ];
-          wantedBy = [ "multi-user.target" ];
-
-          serviceConfig = {
-            Type = "oneshot";
-          };
 
           script = ''
             set -eu

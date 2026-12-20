@@ -85,9 +85,6 @@ in
 
     systemd.services.jellyfin-livetv = ready.mkSettingsService {
       description = "Configure Jellyfin Live TV tuners and guides via API";
-      after = config.nixflix.serviceDependencies;
-      requires = config.nixflix.serviceDependencies;
-      wantedBy = [ "multi-user.target" ];
 
       path = with pkgs; [
         coreutils
@@ -96,7 +93,6 @@ in
       ];
 
       serviceConfig = {
-        Type = "oneshot";
         TimeoutStartSec = 300;
       };
 

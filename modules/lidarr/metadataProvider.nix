@@ -53,13 +53,6 @@ in
   config = mkIf (config.nixflix.enable && cfg.enable && cfg.config.apiKey != null) {
     systemd.services."lidarr-metadataprovider" = ready.mkSettingsService {
       description = "Configure Lidarr metadata provider via API";
-      after = config.nixflix.serviceDependencies;
-      requires = config.nixflix.serviceDependencies;
-      wantedBy = [ "multi-user.target" ];
-
-      serviceConfig = {
-        Type = "oneshot";
-      };
 
       script = ''
         set -eu

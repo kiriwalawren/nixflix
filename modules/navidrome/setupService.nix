@@ -27,11 +27,6 @@ in
   config = mkIf (nixflix.enable && cfg.enable) {
     systemd.services.navidrome-create-admin = ready.mkSetupService {
       description = "Create first Navidrome admin user";
-      wantedBy = [ "multi-user.target" ];
-
-      serviceConfig = {
-        Type = "oneshot";
-      };
 
       script = ''
         set -eu

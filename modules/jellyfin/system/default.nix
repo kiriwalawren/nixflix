@@ -46,11 +46,6 @@ in
       aliases = [ "jellyfin-system-config.service" ];
       after = [ "jellyfin-setup-wizard.service" ];
       requires = [ "jellyfin-setup-wizard.service" ];
-      wantedBy = [ "multi-user.target" ];
-
-      serviceConfig = {
-        Type = "oneshot";
-      };
 
       script = ''
         set -eu

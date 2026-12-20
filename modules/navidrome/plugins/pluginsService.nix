@@ -39,11 +39,6 @@ in
     systemd.services.navidrome-plugins = ready.mkSettingsService {
       description = "Configure Navidrome plugins via API";
       aliases = [ "navidrome-plugins-config.service" ];
-      wantedBy = [ "multi-user.target" ];
-
-      serviceConfig = {
-        Type = "oneshot";
-      };
 
       script = ''
         set -eu

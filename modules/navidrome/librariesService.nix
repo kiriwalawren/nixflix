@@ -22,11 +22,6 @@ in
       description = "Configure Navidrome libraries via API";
       after = [ "navidrome-users.service" ];
       requires = [ "navidrome-users.service" ];
-      wantedBy = [ "multi-user.target" ];
-
-      serviceConfig = {
-        Type = "oneshot";
-      };
 
       script = ''
         set -eu

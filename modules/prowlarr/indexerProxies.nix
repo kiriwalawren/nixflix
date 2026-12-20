@@ -83,10 +83,8 @@ in
             "prowlarr-tags.service"
           ]
           ++ optional config.nixflix.flaresolverr.enable "flaresolverr-ready.target";
-          wantedBy = [ "multi-user.target" ];
 
           serviceConfig = {
-            Type = "oneshot";
             TimeoutStartSec = 90; # all attempts
           };
 

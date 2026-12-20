@@ -32,11 +32,6 @@ in
     systemd.services.jellyfin-metadata = ready.mkSettingsService {
       description = "Configure Jellyfin Metadata Settings via API";
       aliases = [ "jellyfin-metadata-config.service" ];
-      wantedBy = [ "multi-user.target" ];
-
-      serviceConfig = {
-        Type = "oneshot";
-      };
 
       script = ''
         set -eu

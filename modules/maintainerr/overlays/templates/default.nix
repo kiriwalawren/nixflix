@@ -88,10 +88,8 @@ in
       description = "Configure Maintainerr overlay templates via API";
       after = [ "maintainerr-overlays.service" ];
       requires = [ "maintainerr-overlays.service" ];
-      wantedBy = [ "multi-user.target" ];
 
       serviceConfig = {
-        Type = "oneshot";
         ExecStart = pkgs.writeShellScript "maintainerr-overlay-templates" ''
           set -euo pipefail
 

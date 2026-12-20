@@ -48,11 +48,6 @@ in
       description = "Configure Aurral's Prowlarr integration";
       after = prowlarrDeps;
       requires = prowlarrDeps;
-      wantedBy = [ "multi-user.target" ];
-
-      serviceConfig = {
-        Type = "oneshot";
-      };
 
       script = ''
         set -euo pipefail

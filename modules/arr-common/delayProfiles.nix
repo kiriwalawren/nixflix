@@ -176,11 +176,6 @@ in
       in
       ready.mkSettingsService {
         description = "Configure ${serviceName} delay profiles via API";
-        wantedBy = [ "multi-user.target" ];
-
-        serviceConfig = {
-          Type = "oneshot";
-        };
 
         script = ''
           set -eu

@@ -94,11 +94,6 @@ let
         description = "Configure ${serviceName} download clients via API";
         after = clientDependencies;
         requires = clientDependencies;
-        wantedBy = [ "multi-user.target" ];
-
-        serviceConfig = {
-          Type = "oneshot";
-        };
 
         script = ''
           set -eu

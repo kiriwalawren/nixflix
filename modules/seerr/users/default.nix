@@ -20,11 +20,6 @@ in
     systemd.services.seerr-users = ready.mkSettingsService {
       description = "Configure Seerr default user settings";
       aliases = [ "seerr-user-settings.service" ];
-      wantedBy = [ "multi-user.target" ];
-
-      serviceConfig = {
-        Type = "oneshot";
-      };
 
       script =
         let

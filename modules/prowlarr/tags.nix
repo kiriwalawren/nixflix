@@ -21,11 +21,6 @@ in
       (
         ready.mkSettingsService {
           description = "Ensure Prowlarr tags exist via API";
-          wantedBy = [ "multi-user.target" ];
-
-          serviceConfig = {
-            Type = "oneshot";
-          };
 
           script = ''
             set -eu

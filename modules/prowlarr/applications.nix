@@ -69,11 +69,6 @@ in
           description = "Configure Prowlarr applications via API";
           after = arrTargets;
           requires = arrTargets;
-          wantedBy = [ "multi-user.target" ];
-
-          serviceConfig = {
-            Type = "oneshot";
-          };
 
           script = ''
             set -eu

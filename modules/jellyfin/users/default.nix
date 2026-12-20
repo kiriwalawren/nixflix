@@ -45,11 +45,6 @@ in
       description = "Configure Jellyfin Users via API";
       aliases = [ "jellyfin-users-config.service" ];
       after = optional anyRestricted "jellyfin-libraries.service";
-      wantedBy = [ "multi-user.target" ];
-
-      serviceConfig = {
-        Type = "oneshot";
-      };
 
       script = ''
         set -eu

@@ -447,15 +447,8 @@ in
     (mkIf (cfg.config.apiKey != null) {
       systemd.services."lidarr-qualityprofiles" = ready.mkSettingsService {
         description = "Configure Lidarr quality profiles via API";
-        after = config.nixflix.serviceDependencies;
-        requires = config.nixflix.serviceDependencies;
         before = [ "lidarr-rootfolders.service" ];
         requiredBy = [ "lidarr-rootfolders.service" ];
-        wantedBy = [ "multi-user.target" ];
-
-        serviceConfig = {
-          Type = "oneshot";
-        };
 
         script = ''
           set -eu

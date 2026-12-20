@@ -14,17 +14,12 @@ in
   config = mkIf (config.nixflix.enable && cfg.enable) {
     systemd.services.sabnzbd-categories = ready.mkSettingsService {
       description = "Configure SABnzbd categories";
-      wantedBy = [ "multi-user.target" ];
 
       path = with pkgs; [
         curl
         jq
         coreutils
       ];
-
-      serviceConfig = {
-        Type = "oneshot";
-      };
 
       script = ''
         set -euo pipefail

@@ -18,11 +18,6 @@ in
     systemd.services.navidrome-users = ready.mkSettingsService {
       description = "Configure Navidrome Users via API";
       aliases = [ "navidrome-users-config.service" ];
-      wantedBy = [ "multi-user.target" ];
-
-      serviceConfig = {
-        Type = "oneshot";
-      };
 
       script = ''
         set -eu

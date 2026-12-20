@@ -28,7 +28,6 @@ in
       requires = [ "seerr-setup.service" ];
 
       serviceConfig = {
-        Type = "oneshot";
         SuccessExitStatus = "SIGTERM";
       };
 

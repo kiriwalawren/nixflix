@@ -12,17 +12,21 @@ let
   add =
     service: extra: service // builtins.mapAttrs (key: units: units ++ (service.${key} or [ ])) extra;
 
-  # lib.mkDefault true, without needing lib here. A service that a timer runs sets it to false
-  remainAfterExit =
+  # lib.mkDefault, without needing lib here
+  mkDefault = content: {
+    _type = "override";
+    priority = 1000;
+    inherit content;
+  };
+
+  # A service that a timer runs sets RemainAfterExit to false
+  oneshot =
     service:
     service
     // {
       serviceConfig = {
-        RemainAfterExit = {
-          _type = "override";
-          priority = 1000;
-          content = true;
-        };
+        Type = mkDefault "oneshot";
+        RemainAfterExit = mkDefault true;
       }
       // (service.serviceConfig or { });
     };
@@ -44,7 +48,7 @@ in
 
   mkSetupService =
     service:
-    add (remainAfterExit service) (
+    add (oneshot service) (
       followApp
       // {
         before = [ apiReady ];
@@ -55,7 +59,7 @@ in
   # Also follows the app: a target that is already active does not make it wait when both restart at once
   mkSettingsService =
     service:
-    add (add (remainAfterExit service) followApp) {
+    add (add (oneshot service) followApp) {
       after = [ apiReady ];
       requires = [ apiReady ];
       before = [ ready ];

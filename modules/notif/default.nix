@@ -56,11 +56,6 @@ let
         description = "Configure ${serviceName} notifications via API";
         after = notificationDependencies serviceName;
         requires = notificationDependencies serviceName;
-        wantedBy = [ "multi-user.target" ];
-
-        serviceConfig = {
-          Type = "oneshot";
-        };
 
         script = ''
           set -eu

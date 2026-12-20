@@ -22,11 +22,6 @@ in
   config = mkIf (nixflix.enable && cfg.enable) {
     systemd.services.seerr-setup = ready.mkSetupService {
       description = "Complete Seerr initial setup with Jellyfin";
-      wantedBy = [ "multi-user.target" ];
-
-      serviceConfig = {
-        Type = "oneshot";
-      };
 
       script = ''
         set -euo pipefail

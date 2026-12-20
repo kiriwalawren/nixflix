@@ -350,10 +350,8 @@ in
         ready.mkSetupService {
           description = "Configure ${serviceName} via API";
           aliases = [ "${serviceName}-config.service" ];
-          wantedBy = [ "multi-user.target" ];
 
           serviceConfig = {
-            Type = "oneshot";
             SuccessExitStatus = "SIGTERM";
           };
 

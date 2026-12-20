@@ -126,10 +126,8 @@ in
   config = mkIf (config.nixflix.enable && cfg.enable) {
     systemd.services.maintainerr-rules = ready.mkSettingsService {
       description = "Configure Maintainerr rule groups via API";
-      wantedBy = [ "multi-user.target" ];
 
       serviceConfig = {
-        Type = "oneshot";
         ExecStart = pkgs.writeShellScript "maintainerr-rules" ''
           set -euo pipefail
 

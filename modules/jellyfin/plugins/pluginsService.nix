@@ -149,12 +149,10 @@ in
 
     systemd.services.jellyfin-plugins = ready.mkSetupService {
       description = "Manage Jellyfin plugins";
-      after = [ "jellyfin-system.service" ] ++ config.nixflix.serviceDependencies;
-      requires = [ "jellyfin-system.service" ] ++ config.nixflix.serviceDependencies;
-      wantedBy = [ "multi-user.target" ];
+      after = [ "jellyfin-system.service" ];
+      requires = [ "jellyfin-system.service" ];
 
       serviceConfig = {
-        Type = "oneshot";
         TimeoutStartSec = 300;
         SuccessExitStatus = "SIGTERM";
       };

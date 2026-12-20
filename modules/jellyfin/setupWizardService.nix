@@ -37,11 +37,6 @@ in
       description = "Complete Jellyfin Setup Wizard";
       after = [ "jellyfin-api-key.service" ];
       requires = [ "jellyfin-api-key.service" ];
-      wantedBy = [ "multi-user.target" ];
-
-      serviceConfig = {
-        Type = "oneshot";
-      };
 
       script = ''
         set -eu

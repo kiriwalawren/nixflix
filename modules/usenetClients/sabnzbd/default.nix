@@ -172,8 +172,9 @@ in
         after = [
           "network-online.target"
           "nixflix-setup-dirs.service"
-        ];
-        requires = [ "nixflix-setup-dirs.service" ];
+        ]
+        ++ config.nixflix.serviceDependencies;
+        requires = [ "nixflix-setup-dirs.service" ] ++ config.nixflix.serviceDependencies;
         wants = [ "network-online.target" ];
         wantedBy = [ "multi-user.target" ];
         restartTriggers = [ config.environment.etc."sabnzbd/sabnzbd.ini.template".text ];

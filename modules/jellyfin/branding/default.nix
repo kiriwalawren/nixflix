@@ -34,11 +34,6 @@ in
     systemd.services.jellyfin-branding = ready.mkSettingsService {
       description = "Configure Jellyfin Branding via API";
       aliases = [ "jellyfin-branding-config.service" ];
-      wantedBy = [ "multi-user.target" ];
-
-      serviceConfig = {
-        Type = "oneshot";
-      };
 
       script = ''
         set -eu

@@ -326,8 +326,8 @@ in
       systemd.targets = ready.mkTargets "Aurral";
 
       systemd.services.aurral = {
-        after = [ "aurral-env.service" ];
-        requires = [ "aurral-env.service" ];
+        after = [ "aurral-env.service" ] ++ config.nixflix.serviceDependencies;
+        requires = [ "aurral-env.service" ] ++ config.nixflix.serviceDependencies;
         serviceConfig = {
           EnvironmentFile = [ "/run/aurral/api-key.env" ];
           ExecStartPost = import ../../lib/mkWaitForApi.nix { inherit pkgs; } {
