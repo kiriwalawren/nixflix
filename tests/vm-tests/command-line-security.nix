@@ -93,6 +93,7 @@ in
         seerr = {
           enable = true;
           apiKey = secret "SeerrKey";
+          settings.users.syncJellyfinAdmins = true;
           settings.network.proxy = {
             user = secret "ProxyUser";
             password = secret "ProxyPassword";

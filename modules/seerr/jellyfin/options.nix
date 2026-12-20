@@ -34,6 +34,18 @@ in
       '';
     };
 
+    apiKey = secrets.mkSecretOption {
+      nullable = true;
+      default = if jellyfinCfg.enable then jellyfinCfg.apiKey else null;
+      defaultText = literalExpression "config.nixflix.jellyfin.apiKey when Jellyfin is enabled locally, or null";
+      description = ''
+        Jellyfin API key, used by `nixflix.seerr.settings.users.syncJellyfinAdmins` to read which Jellyfin users
+        are administrators.
+
+        Must be set explicitly when using a remote Jellyfin instance.
+      '';
+    };
+
     hostname = mkOption {
       type = types.str;
       default = config.nixflix.jellyfin.connectionAddress;

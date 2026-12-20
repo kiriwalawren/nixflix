@@ -502,4 +502,226 @@ in
       }
       echo 'PASS: seerr-metadata' > $out
     '';
+
+  seerr-admins =
+    let
+      syncOn = extra: {
+        imports = [ extra ];
+        nixflix.seerr = {
+          jellyfin.apiKey._secret = "/run/secrets/jellyfin-api";
+          settings.users.syncJellyfinAdmins = true;
+        };
+      };
+      configWith = extra: (seerrWith extra).config;
+      on = configWith (syncOn { });
+      off = configWith { };
+      service = on.systemd.services.seerr-admins;
+
+      scriptFor =
+        defaultPermissions:
+        pkgs.writeText "seerr-admins-script"
+          (configWith (syncOn {
+            nixflix.seerr.settings.users = { inherit defaultPermissions; };
+          })).systemd.services.seerr-admins.script;
+
+      # Answers Jellyfin's /Users with $JELLYFIN and Seerr's users from $STATE, applies imports and permission
+      # changes to $STATE, and writes every POST to $POSTS
+      fakeCurl = pkgs.writeShellScript "fake-curl" ''
+        set -euo pipefail
+        jq=${pkgs.jq}/bin/jq
+        method=GET
+        for arg in "$@"; do
+          [ "''${previous:-}" = -X ] && method=$arg
+          previous=$arg
+        done
+        url=$previous
+        case "$method $url" in
+          "GET "*/Users)
+            [[ "$*" == *'Authorization: MediaBrowser Token="{{apiKey:trim}}"'* ]] || {
+              echo "Jellyfin was called without its API key" >&2
+              exit 2
+            }
+            echo "$JELLYFIN"
+            ;;
+          "GET "*"/user?take="*)
+            $jq '{ results: . }' "$STATE"
+            ;;
+          "POST "*/import-from-jellyfin)
+            body=$(cat)
+            echo "{\"import\": $body}" >> "$POSTS"
+            $jq --argjson body "$body" --argjson default "$DEFAULT" \
+              '. + [$body.jellyfinUserIds | to_entries[] | { id: (100 + .key), permissions: $default, jellyfinUserId: .value }]' \
+              "$STATE" > "$STATE.new"
+            mv "$STATE.new" "$STATE"
+            echo '[]'
+            ;;
+          "POST "*/settings/permissions)
+            id=''${url%/settings/permissions}
+            id=''${id##*/}
+            body=$(cat)
+            echo "{\"user\": $id, \"body\": $body}" >> "$POSTS"
+            $jq --argjson id "$id" --argjson body "$body" \
+              'map(if .id == $id then .permissions = $body.permissions else . end)' "$STATE" > "$STATE.new"
+            mv "$STATE.new" "$STATE"
+            echo "$body"
+            ;;
+          *)
+            echo "Unexpected request: $method $url" >&2
+            exit 3
+            ;;
+        esac
+      '';
+
+      id = c: lib.concatStrings (lib.genList (_: c) 32);
+      jellyfinUser = c: isAdministrator: {
+        Id = id c;
+        Name = "user-${c}";
+        Policy.IsAdministrator = isAdministrator;
+      };
+      seerrUser = userId: c: permissions: {
+        id = userId;
+        inherit permissions;
+        jellyfinUserId = if c == null then null else id c;
+      };
+
+      run =
+        name:
+        {
+          jellyfin,
+          seerr,
+          defaultPermissions ? 32,
+          posts,
+        }:
+        let
+          file = lib.strings.sanitizeDerivationName name;
+        in
+        ''
+          export JELLYFIN=${lib.escapeShellArg (builtins.toJSON jellyfin)} DEFAULT=${toString defaultPermissions}
+          export STATE=$PWD/${file}.state POSTS=$PWD/${file}.posts
+          echo ${lib.escapeShellArg (builtins.toJSON seerr)} > "$STATE"
+          touch "$POSTS"
+          sed "s|/nix/store/[^ \"']*/bin/curl|${fakeCurl}|g" ${scriptFor defaultPermissions} > ${file}.sh
+          if ! ${pkgs.bash}/bin/bash ${file}.sh > ${file}.log 2>&1; then
+            echo "FAIL: ${name}: the script failed"
+            cat ${file}.log
+            exit 1
+          fi
+          expected=${lib.escapeShellArg (builtins.toJSON posts)}
+          actual=$(${pkgs.jq}/bin/jq -cSs . "$POSTS")
+          if [ "$actual" != "$expected" ]; then
+            echo "FAIL: ${name}: expected the POSTs $expected, got $actual"
+            cat ${file}.log
+            exit 1
+          fi
+          echo "PASS: ${name}"
+        '';
+    in
+    pkgs.runCommand "unit-test-seerr-admins" { } ''
+      ${check "seerr-admins is off by default" (!(off.systemd.services ? seerr-admins))}
+      ${check "no timer without syncJellyfinAdmins" (!(off.systemd.timers ? seerr-admins))}
+      ${check "seerr-admins is a settings service" (lib.elem "seerr-ready.target" service.requiredBy)}
+      ${check "seerr-admins runs after the user and Jellyfin settings" (
+        lib.all (unit: lib.elem unit service.after && lib.elem unit service.requires) [
+          "seerr-users.service"
+          "seerr-jellyfin.service"
+        ]
+      )}
+      ${check "seerr-admins does not stay active, so its timer can start it again" (
+        !service.serviceConfig.RemainAfterExit
+      )}
+      ${check "a timer starts seerr-admins" (
+        on.systemd.timers.seerr-admins.timerConfig.OnCalendar == "hourly"
+        && lib.elem "timers.target" on.systemd.timers.seerr-admins.wantedBy
+      )}
+      ${check "syncJellyfinAdmins is not sent to the main settings of Seerr" (
+        !(lib.hasInfix "syncJellyfinAdmins" on.systemd.services.seerr-users.script)
+      )}
+      ${check "the Jellyfin API key defaults to the key of the local Jellyfin" (
+        (configWith {
+          nixflix.jellyfin = {
+            enable = true;
+            apiKey._secret = "/run/secrets/jellyfin-api";
+          };
+        }).nixflix.seerr.jellyfin.apiKey._secret == "/run/secrets/jellyfin-api"
+      )}
+      ${check "syncJellyfinAdmins needs a Jellyfin API key" (
+        lib.any (a: !a.assertion && lib.hasInfix "nixflix.seerr.jellyfin.apiKey" a.message)
+          (configWith { nixflix.seerr.settings.users.syncJellyfinAdmins = true; }).assertions
+      )}
+      ${run "Seerr admins that match the Jellyfin administrators are left alone" {
+        jellyfin = [
+          (jellyfinUser "a" true)
+          (jellyfinUser "b" true)
+          (jellyfinUser "c" false)
+        ];
+        seerr = [
+          (seerrUser 1 "a" 2)
+          (seerrUser 2 "b" 34)
+          (seerrUser 3 "c" 32)
+        ];
+        posts = [ ];
+      }}
+      ${run "Jellyfin admins are imported and promoted, former ones demoted, the owner skipped" {
+        jellyfin = [
+          (jellyfinUser "a" false)
+          (jellyfinUser "b" true)
+          (jellyfinUser "c" false)
+          (jellyfinUser "d" true)
+          (jellyfinUser "e" false)
+        ];
+        seerr = [
+          (seerrUser 1 "a" 2)
+          (seerrUser 2 "b" 32)
+          (seerrUser 3 "c" 34)
+          (seerrUser 4 null 2)
+        ];
+        posts = [
+          { import.jellyfinUserIds = [ (id "d") ]; }
+          {
+            user = 2;
+            body.permissions = 34;
+          }
+          {
+            user = 3;
+            body.permissions = 32;
+          }
+          {
+            user = 100;
+            body.permissions = 34;
+          }
+        ];
+      }}
+      ${run "a Jellyfin ID that Seerr stores in uppercase with dashes still matches" {
+        jellyfin = [ (jellyfinUser "b" true) ];
+        seerr = [
+          (seerrUser 1 "a" 2)
+          {
+            id = 2;
+            permissions = 32;
+            jellyfinUserId = "BBBBBBBB-BBBB-BBBB-BBBB-BBBBBBBBBBBB";
+          }
+        ];
+        posts = [
+          {
+            user = 2;
+            body.permissions = 34;
+          }
+        ];
+      }}
+      ${run "a demoted user loses the admin bit even when the default permissions include it" {
+        defaultPermissions = 34;
+        jellyfin = [ (jellyfinUser "c" false) ];
+        seerr = [
+          (seerrUser 1 "a" 2)
+          (seerrUser 3 "c" 2)
+        ];
+        posts = [
+          {
+            user = 3;
+            body.permissions = 32;
+          }
+        ];
+      }}
+      echo 'PASS: seerr-admins' > $out
+    '';
 }
