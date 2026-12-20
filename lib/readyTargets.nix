@@ -1,12 +1,17 @@
 # The two ready targets of an app and the services in them. See docs/adrs/0001-two-ready-targets-per-app.md.
-{ app }:
+{
+  app,
+  # Only needed by mkPrefixService
+  serviceDependencies ? throw "readyTargets.nix: pass serviceDependencies to use mkPrefixService",
+}:
 let
+  appService = "${app}.service";
   apiReady = "${app}-api-ready.target";
   ready = "${app}-ready.target";
 
   followApp = {
-    after = [ "${app}.service" ];
-    requires = [ "${app}.service" ];
+    after = [ appService ];
+    requires = [ appService ];
   };
 
   add =
@@ -45,6 +50,16 @@ in
       wantedBy = [ "multi-user.target" ];
     };
   };
+
+  # Runs before the app, such as writing its environment file
+  mkPrefixService =
+    service:
+    add (oneshot service) {
+      after = serviceDependencies;
+      requires = serviceDependencies;
+      before = [ appService ];
+      requiredBy = [ appService ];
+    };
 
   mkSetupService =
     service:

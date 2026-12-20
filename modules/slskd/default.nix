@@ -6,7 +6,10 @@
 }:
 with lib;
 let
-  ready = import ../../lib/readyTargets.nix { app = "slskd"; };
+  ready = import ../../lib/readyTargets.nix {
+    app = "slskd";
+    inherit (config.nixflix) serviceDependencies;
+  };
   inherit (import ../../lib/mkVirtualHosts.nix { inherit lib config; }) mkVirtualHost;
   network = import ../../lib/network.nix {
     inherit lib config;
@@ -289,17 +292,12 @@ in
         };
       };
 
-      systemd.services.slskd-env = {
+      systemd.services.slskd-env = ready.mkPrefixService {
         description = "Create slskd environment file";
         after = [ "nixflix-setup-dirs.service" ];
         requires = [ "nixflix-setup-dirs.service" ];
-        before = [ "slskd.service" ];
 
-        serviceConfig = {
-          Type = "oneshot";
-          RemainAfterExit = true;
-          UMask = "0077";
-        };
+        serviceConfig.UMask = "0077";
 
         script = ''
           set -euo pipefail
@@ -339,16 +337,8 @@ in
       systemd.targets = ready.mkTargets "slskd";
 
       systemd.services.slskd = {
-        after = [
-          "nixflix-setup-dirs.service"
-          "slskd-env.service"
-        ]
-        ++ config.nixflix.serviceDependencies;
-        requires = [
-          "nixflix-setup-dirs.service"
-          "slskd-env.service"
-        ]
-        ++ config.nixflix.serviceDependencies;
+        after = [ "nixflix-setup-dirs.service" ] ++ config.nixflix.serviceDependencies;
+        requires = [ "nixflix-setup-dirs.service" ] ++ config.nixflix.serviceDependencies;
 
         restartTriggers = [ (builtins.toJSON cfg.settings) ];
 

@@ -13,6 +13,10 @@ let
     app = "seerr";
     name = "Seerr";
   };
+  ready = import ../../lib/readyTargets.nix {
+    app = "seerr";
+    inherit (config.nixflix) serviceDependencies;
+  };
   cfg = config.nixflix.seerr;
   hostname = "${cfg.subdomain}.${config.nixflix.reverseProxy.domain}";
   pgCfg = config.nixflix.postgres;
@@ -141,31 +145,26 @@ in
       };
 
       systemd.services = {
-        seerr-env = mkIf needsEnvFile {
-          description = "Setup Seerr environment file";
-          wantedBy = [ "seerr.service" ];
-          before = [ "seerr.service" ];
+        seerr-env = mkIf needsEnvFile (
+          ready.mkPrefixService {
+            description = "Setup Seerr environment file";
 
-          serviceConfig = {
-            Type = "oneshot";
-            RemainAfterExit = true;
-          };
-
-          script = ''
-            mkdir -p /run/seerr
-            rm -f /run/seerr/env
-            umask 077
-            : > /run/seerr/env
-            ${optionalString (cfg.apiKey != null) ''
-              echo "API_KEY=${secrets.toShellValue cfg.apiKey}" >> /run/seerr/env
-            ''}
-            ${optionalString (dbPassword != null) ''
-              echo "DB_PASS=${secrets.toShellValue dbPassword}" >> /run/seerr/env
-            ''}
-            chown ${cfg.user}:${cfg.group} /run/seerr/env
-            chmod 0400 /run/seerr/env
-          '';
-        };
+            script = ''
+              mkdir -p /run/seerr
+              rm -f /run/seerr/env
+              umask 077
+              : > /run/seerr/env
+              ${optionalString (cfg.apiKey != null) ''
+                echo "API_KEY=${secrets.toShellValue cfg.apiKey}" >> /run/seerr/env
+              ''}
+              ${optionalString (dbPassword != null) ''
+                echo "DB_PASS=${secrets.toShellValue dbPassword}" >> /run/seerr/env
+              ''}
+              chown ${cfg.user}:${cfg.group} /run/seerr/env
+              chmod 0400 /run/seerr/env
+            '';
+          }
+        );
 
         seerr-wait-for-db = mkIf config.nixflix.postgres.enable {
           description = "Wait for Seerr PostgreSQL database to be ready";
@@ -214,7 +213,6 @@ in
             "network-online.target"
             "nixflix-setup-dirs.service"
           ]
-          ++ optional needsEnvFile "seerr-env.service"
           ++ optional config.nixflix.jellyfin.enable "jellyfin-ready.target"
           ++ optional config.nixflix.postgres.enable "postgresql-ready.target"
           ++ optional config.nixflix.recyclarr.enable "recyclarr-ready.target"
@@ -226,7 +224,6 @@ in
             "nixflix-setup-dirs.service"
           ]
           ++ optional config.nixflix.jellyfin.enable "jellyfin-ready.target"
-          ++ optional needsEnvFile "seerr-env.service"
           ++ optional config.nixflix.postgres.enable "postgresql-ready.target"
           ++ optional config.nixflix.recyclarr.enable "recyclarr-ready.target"
           ++ config.nixflix.serviceDependencies;

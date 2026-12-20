@@ -58,6 +58,10 @@ The app's own unit is `wantedBy` `multi-user.target`, and `requires` and runs `a
 supporting services set neither. Its targets are `wantedBy` `multi-user.target` and start the supporting services they
 require, and those run after the app, so they wait for the same dependencies.
 
+A prefix service runs before the app, such as one that writes the app's environment file. It is `before` and
+`requiredBy` `<app>.service`, and `requires` and runs `after` `nixflix.serviceDependencies` itself, because it does not
+run after the app. `mkPrefixService` adds these.
+
 When `nixos-rebuild switch` restarts Radarr and `radarr-rootfolders` together, only `after = [ "radarr.service" ]` makes
 `radarr-rootfolders` wait for Radarr's API.
 
