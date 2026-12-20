@@ -6,7 +6,7 @@
 }:
 with lib;
 let
-  ready = import ../arr-common/readyTargets.nix "prowlarr";
+  ready = import ../../lib/readyTargets.nix { app = "prowlarr"; };
   cfg = config.nixflix.prowlarr;
   secrets = import ../../lib/secrets { inherit lib; };
 
@@ -117,12 +117,6 @@ in
           description = "Configure Prowlarr indexers via API";
           after = [ "prowlarr-tags.service" ];
           requires = [ "prowlarr-tags.service" ];
-          wantedBy = [ "multi-user.target" ];
-
-          serviceConfig = {
-            Type = "oneshot";
-            RemainAfterExit = true;
-          };
 
           script = ''
             set -eu

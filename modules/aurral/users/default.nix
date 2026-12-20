@@ -72,12 +72,6 @@ in
     systemd.services.aurral-users = ready.mkSettingsService {
       description = "Configure Aurral users via API";
       aliases = [ "aurral-users-config.service" ];
-      wantedBy = [ "multi-user.target" ];
-
-      serviceConfig = {
-        Type = "oneshot";
-        RemainAfterExit = true;
-      };
 
       script = ''
         set -euo pipefail

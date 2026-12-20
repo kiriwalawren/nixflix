@@ -50,22 +50,24 @@ service. Otherwise it is a settings service.
 
 ### Depending on the app itself
 
-Setup services, settings services and `<app>-api-ready` also depend on `<app>.service` directly. The helpers add this
-too. They always run `after` the app. Whether they `require` or `want` it depends on the app's setup services:
+Setup services, settings services and `<app>-api-ready` also `require` `<app>.service` directly, and run `after` it. The
+helpers add this too. Nothing runs when the app fails to start, and a restart of the app restarts them, so they run
+again.
 
-| The app's setup services                            | Dependency | Reason                                                                                                           |
-| --------------------------------------------------- | ---------- | ---------------------------------------------------------------------------------------------------------------- |
-| Leave the app running                               | `requires` | Nothing runs when the app fails to start                                                                         |
-| Stop or restart the app, such as `jellyfin-api-key` | `wants`    | When an app stops, systemd also stops everything that `requires` it. `jellyfin-api-key` would be stopped halfway |
+The app's own unit is `wantedBy` `multi-user.target`, and `requires` and runs `after` `nixflix.serviceDependencies`, so
+supporting services set neither. Its targets are `wantedBy` `multi-user.target` and start the supporting services they
+require, and those run after the app, so they wait for the same dependencies.
 
-`setupRestartsApp = true` selects `wants`.
+A prefix service runs before the app, such as one that writes the app's environment file. It is `before` and
+`requiredBy` `<app>.service`, and `requires` and runs `after` `nixflix.serviceDependencies` itself, because it does not
+run after the app. `mkPrefixService` adds these.
 
-With `wants`, `<app>-api-ready` stays active when the app restarts, so waiting for the target is not enough. When
-`nixos-rebuild switch` restarts Radarr and `radarr-rootfolders` together, only `after = [ "radarr.service" ]` makes
+When `nixos-rebuild switch` restarts Radarr and `radarr-rootfolders` together, only `after = [ "radarr.service" ]` makes
 `radarr-rootfolders` wait for Radarr's API.
 
-Seerr uses `requires`, although `seerr-network` restarts it. The restart is the last thing `seerr-network` does, so
-being stopped by it counts as success.
+A setup service that restarts its app, such as `radarr-setup` or `jellyfin-api-key`, is stopped by that restart too, and
+started again once the app is back. It sets `SuccessExitStatus = "SIGTERM"`, so being stopped counts as success. The
+restart is the last thing it does, and its next run finds nothing to change ([0008](0008-restarts.md)).
 
 ### Recyclarr
 

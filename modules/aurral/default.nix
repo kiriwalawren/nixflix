@@ -7,7 +7,10 @@
 }:
 with lib;
 let
-  ready = import ../../lib/readyTargets.nix { app = "aurral"; };
+  ready = import ../../lib/readyTargets.nix {
+    app = "aurral";
+    inherit (config.nixflix) serviceDependencies;
+  };
   inherit (import ../../lib/mkVirtualHosts.nix { inherit lib config; }) mkVirtualHost;
   secrets = import ../../lib/secrets { inherit lib; };
   inherit (config.nixflix) lidarr prowlarr slskd;
@@ -301,15 +304,10 @@ in
         inherit (cfg) user group;
       };
 
-      systemd.services.aurral-env = {
+      systemd.services.aurral-env = ready.mkPrefixService {
         description = "Create Aurral API key environment file";
         after = [ "nixflix-setup-dirs.service" ];
         requires = [ "nixflix-setup-dirs.service" ];
-
-        serviceConfig = {
-          Type = "oneshot";
-          RemainAfterExit = true;
-        };
 
         script = ''
           set -euo pipefail
@@ -326,8 +324,8 @@ in
       systemd.targets = ready.mkTargets "Aurral";
 
       systemd.services.aurral = {
-        after = [ "aurral-env.service" ];
-        requires = [ "aurral-env.service" ];
+        after = config.nixflix.serviceDependencies;
+        requires = config.nixflix.serviceDependencies;
         serviceConfig = {
           EnvironmentFile = [ "/run/aurral/api-key.env" ];
           ExecStartPost = import ../../lib/mkWaitForApi.nix { inherit pkgs; } {

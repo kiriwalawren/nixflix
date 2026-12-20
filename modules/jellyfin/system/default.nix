@@ -6,7 +6,7 @@
 }:
 with lib;
 let
-  ready = import ../readyTargets.nix;
+  ready = import ../../../lib/readyTargets.nix { app = "jellyfin"; };
   inherit (config) nixflix;
   cfg = config.nixflix.jellyfin;
 
@@ -46,12 +46,6 @@ in
       aliases = [ "jellyfin-system-config.service" ];
       after = [ "jellyfin-setup-wizard.service" ];
       requires = [ "jellyfin-setup-wizard.service" ];
-      wantedBy = [ "multi-user.target" ];
-
-      serviceConfig = {
-        Type = "oneshot";
-        RemainAfterExit = true;
-      };
 
       script = ''
         set -eu

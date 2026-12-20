@@ -6,7 +6,7 @@
 }:
 with lib;
 let
-  ready = import ../readyTargets.nix;
+  ready = import ../../../lib/readyTargets.nix { app = "jellyfin"; };
   inherit (config) nixflix;
   cfg = config.nixflix.jellyfin;
 
@@ -32,12 +32,6 @@ in
     systemd.services.jellyfin-metadata = ready.mkSettingsService {
       description = "Configure Jellyfin Metadata Settings via API";
       aliases = [ "jellyfin-metadata-config.service" ];
-      wantedBy = [ "multi-user.target" ];
-
-      serviceConfig = {
-        Type = "oneshot";
-        RemainAfterExit = true;
-      };
 
       script = ''
         set -eu

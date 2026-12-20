@@ -224,11 +224,7 @@ in
       ++ optional nixflix.sonarr-anime.enable "sonarr-anime-ready.target"
       ++ optional nixflix.recyclarr.enable "recyclarr-ready.target";
 
-      wantedBy = [ "multi-user.target" ];
-
       serviceConfig = {
-        Type = "oneshot";
-        RemainAfterExit = true;
         LoadCredential = mapAttrsToList (
           name: s:
           "sonarr-${sanitizeName name}-apikey:${

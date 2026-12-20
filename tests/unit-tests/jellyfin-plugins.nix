@@ -108,6 +108,7 @@ in
 
             jellyfin = {
               enable = true;
+              apiKey = "test-api-key";
               system.pluginRepositories = lib.mkForce {
                 "Test Repo" = {
                   url = builtins.unsafeDiscardStringContext "file://${manifest}";
@@ -130,17 +131,19 @@ in
           };
         }
       ];
-      pluginService = config.config.systemd.services.jellyfin-plugins;
+      startPreScripts = lib.concatMapStrings (
+        s: s.text or ""
+      ) config.config.systemd.services.jellyfin.serviceConfig.ExecStartPre;
     in
     pkgs.runCommand "unit-test-jellyfin-plugin-repo-service-generation" { } ''
       ${check "plugin service exists for repo-managed plugin" (
         config.config.systemd.services ? jellyfin-plugins
       )}
       ${check "repo-managed plugins resolve to package sync commands" (
-        lib.hasInfix "Syncing packaged plugin: Intro Skipper" pluginService.script
+        lib.hasInfix "Syncing packaged plugin: Intro Skipper" startPreScripts
       )}
       ${check "resolved plugin directory name appears in service script" (
-        lib.hasInfix "Intro Skipper_12.0.8.0" pluginService.script
+        lib.hasInfix "Intro Skipper_12.0.8.0" startPreScripts
       )}
 
       echo 'PASS: jellyfin-plugin-repo-service-generation' > $out
@@ -170,6 +173,7 @@ in
 
             jellyfin = {
               enable = true;
+              apiKey = "test-api-key";
               system.pluginRepositories = lib.mkForce {
                 "LAPSE Repo" = {
                   url = builtins.unsafeDiscardStringContext "file://${manifest}";
@@ -192,11 +196,13 @@ in
           };
         }
       ];
-      pluginService = config.config.systemd.services.jellyfin-plugins;
+      startPreScripts = lib.concatMapStrings (
+        s: s.text or ""
+      ) config.config.systemd.services.jellyfin.serviceConfig.ExecStartPre;
     in
     pkgs.runCommand "unit-test-jellyfin-plugin-repo-relaxed-version-check" { } ''
       ${check "Plugin with incompatible target ABI installed with relaxed version check" (
-        lib.hasInfix "LAPSE_2.2.3.0" pluginService.script
+        lib.hasInfix "LAPSE_2.2.3.0" startPreScripts
       )}
 
       echo 'PASS: jellyfin-plugin-repo-relax-version-check' > $out

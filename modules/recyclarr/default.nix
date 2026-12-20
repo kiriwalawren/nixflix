@@ -221,8 +221,8 @@ in
 
     systemd.services = {
       recyclarr = {
-        after = [ "network-online.target" ] ++ arrTargets;
-        requires = arrTargets;
+        after = [ "network-online.target" ] ++ arrTargets ++ config.nixflix.serviceDependencies;
+        requires = arrTargets ++ config.nixflix.serviceDependencies;
         before = [ "recyclarr-ready.target" ];
         wants = [ "network-online.target" ];
         # Not requiredBy: it needs the internet, and apps that wait for it must start without

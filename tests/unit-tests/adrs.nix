@@ -33,6 +33,7 @@ let
             }
           ];
           navidrome.plugins.lyrics.enable = true;
+          serviceDependencies = [ "test-dependency.service" ];
         };
       }
     ])
@@ -210,23 +211,15 @@ in
             "restart"
           ]
         ) (scriptsOf inTargets.${name});
-      stoppedApps = map appOf (
-        lib.filter (
-          name: stops name && inTargets.${name}.serviceConfig.SuccessExitStatus or "" != "SIGTERM"
-        ) (lib.attrNames inTargets)
-      );
+      stoppedByRestart = lib.filter (
+        name: stops name && inTargets.${name}.serviceConfig.SuccessExitStatus or "" != "SIGTERM"
+      ) (lib.attrNames inTargets);
     in
     rule "adr-0001-services-follow-app" "0001-two-ready-targets-per-app.md" (
-      map
-        (
-          app:
-          "${app}-api-ready.target requires ${app}.service, but the setup of ${app} restarts it: set setupRestartsApp"
-        )
-        (
-          lib.filter (app: lib.elem "${app}.service" targets."${app}-api-ready".requires) (
-            lib.unique stoppedApps
-          )
-        )
+      map (
+        name:
+        "${name}.service restarts ${appOf name}, which also stops ${name}.service: set SuccessExitStatus = \"SIGTERM\""
+      ) stoppedByRestart
       ++ lib.concatLists (
         lib.mapAttrsToList (
           name: unit:
@@ -238,12 +231,33 @@ in
             !lib.elem app (unit.requires ++ unit.wants)
           ) "${name}.service does not start ${app}"
           ++ lib.optional (lib.any (lib.hasInfix "--no-block") (scriptsOf unit)) "${name}.service uses --no-block, so it does not wait until ${app} is ready again"
-          ++
-            lib.optional (lib.elem (appOf name) stoppedApps && lib.elem app unit.requires)
-              "${name}.service requires ${app}, but the setup of ${appOf name} restarts it: set setupRestartsApp"
         ) inTargets
       )
     );
+
+  adr-0001-app-unit = rule "adr-0001-app-unit" "0001-two-ready-targets-per-app.md" (
+    lib.concatMap (
+      app:
+      let
+        unit = services.${app};
+      in
+      lib.optional (
+        !lib.elem "multi-user.target" unit.wantedBy
+      ) "${app}.service is not wanted by multi-user.target"
+      ++ lib.optional (
+        !lib.all (
+          dep: lib.elem dep unit.after && lib.elem dep unit.requires
+        ) config.nixflix.serviceDependencies
+      ) "${app}.service does not require and run after nixflix.serviceDependencies"
+      ++ map (target: "${target}.target is not wanted by multi-user.target") (
+        lib.filter (target: targets ? ${target} && !lib.elem "multi-user.target" targets.${target}.wantedBy)
+          [
+            "${app}-api-ready"
+            "${app}-ready"
+          ]
+      )
+    ) (lib.filter (app: services ? ${app}) apps)
+  );
 
   adr-0001-wait-for-api = rule "adr-0001-wait-for-api" "0001-two-ready-targets-per-app.md" (
     map (app: "${app}.service does not wait for its API in ExecStartPost") (
@@ -355,7 +369,12 @@ in
     map (name: "${name}.service records what it created, delete every undeclared item instead") (
       lib.attrNames (
         lib.filterAttrs (
-          name: unit: name != "jellyfin-plugins" && lib.any (lib.hasInfix "nixflix-managed") (scriptsOf unit)
+          name: unit:
+          !(lib.elem name [
+            "jellyfin"
+            "jellyfin-plugins"
+          ])
+          && lib.any (lib.hasInfix "nixflix-managed") (scriptsOf unit)
         ) services
       )
     )
@@ -405,4 +424,14 @@ in
         )
       )
     );
+
+  adr-0008-restart-not-stop = rule "adr-0008-restart-not-stop" "0008-restarts.md" (
+    map
+      (name: "${name}.service stops its app, restart it and move the work to an ExecStartPre of the app")
+      (
+        lib.attrNames (
+          lib.filterAttrs (_: unit: lib.any (lib.hasInfix "systemctl stop") (scriptsOf unit)) helpers
+        )
+      )
+  );
 }

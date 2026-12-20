@@ -7,7 +7,7 @@
 }:
 with lib;
 let
-  ready = import ./readyTargets.nix serviceName;
+  ready = import ../../lib/readyTargets.nix { app = serviceName; };
   cfg = config.nixflix.${serviceName};
   secrets = import ../../lib/secrets { inherit lib; };
   inherit (import ../../lib/mkVirtualHosts.nix { inherit lib config; }) mkVirtualHost;
@@ -316,7 +316,14 @@ in
               ''
             else
               "${getExe cfg.package} -nobrowser -data='${cfg.dataDir}'";
-          ExecStartPost = mkWaitForApiScript serviceName (cfg // { config = waitConfig; });
+          ExecStartPost = mkWaitForApiScript serviceName (
+            cfg
+            // {
+              config = waitConfig;
+              # Sonarr creates its first user once it is started, and a host config written before that adds a second one
+              waitForInitialUser = serviceBase == "sonarr" && cfg.settings.auth.method == "Forms";
+            }
+          );
           Restart = "on-failure";
           UMask = "0002";
 

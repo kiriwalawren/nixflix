@@ -7,7 +7,7 @@
 }:
 with lib;
 let
-  ready = import ./readyTargets.nix serviceName;
+  ready = import ../../lib/readyTargets.nix { app = serviceName; };
   cfg = config.nixflix.${serviceName};
   inherit (import ./utils.nix { inherit lib pkgs serviceName; })
     usesMediaDirs
@@ -117,14 +117,6 @@ lib.optionalAttrs (serviceName != "prowlarr") {
   config = mkIf (usesMediaDirs && config.nixflix.enable && cfg.enable && cfg.config.apiKey != null) {
     systemd.services."${serviceName}-metadata" = ready.mkSettingsService {
       description = "Configure ${serviceName} metadata consumers via API";
-      after = config.nixflix.serviceDependencies;
-      requires = config.nixflix.serviceDependencies;
-      wantedBy = [ "multi-user.target" ];
-
-      serviceConfig = {
-        Type = "oneshot";
-        RemainAfterExit = true;
-      };
 
       script = ''
         set -eu

@@ -6,7 +6,7 @@
 }:
 with lib;
 let
-  ready = import ../readyTargets.nix;
+  ready = import ../../../lib/readyTargets.nix { app = "jellyfin"; };
   inherit (config) nixflix;
   cfg = config.nixflix.jellyfin;
 
@@ -34,12 +34,6 @@ in
     systemd.services.jellyfin-branding = ready.mkSettingsService {
       description = "Configure Jellyfin Branding via API";
       aliases = [ "jellyfin-branding-config.service" ];
-      wantedBy = [ "multi-user.target" ];
-
-      serviceConfig = {
-        Type = "oneshot";
-        RemainAfterExit = true;
-      };
 
       script = ''
         set -eu

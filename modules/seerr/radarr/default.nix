@@ -195,11 +195,7 @@ in
       ++ optional nixflix.radarr-anime.enable "radarr-anime-ready.target"
       ++ optional nixflix.recyclarr.enable "recyclarr-ready.target";
 
-      wantedBy = [ "multi-user.target" ];
-
       serviceConfig = {
-        Type = "oneshot";
-        RemainAfterExit = true;
         LoadCredential = mapAttrsToList (
           name: r:
           "radarr-${sanitizeName name}-apikey:${

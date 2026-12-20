@@ -39,3 +39,5 @@ left to the author and reviewer.
 - [0005: How an app and its services are structured](0005-app-structure.md) - When creating a new app
 - [0006: What happens to items that are not declared](0006-undeclared-items.md) - Relevant for all services of all apps
 - [0007: Services in a target retry for at most two minutes](0007-bounded-retries.md) - For services that retry
+- [0008: Restarting supporting services and their apps](0008-restarts.md) - For services that restart their app or run
+  on a timer

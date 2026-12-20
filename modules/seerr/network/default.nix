@@ -28,9 +28,6 @@ in
       requires = [ "seerr-setup.service" ];
 
       serviceConfig = {
-        Type = "oneshot";
-        RemainAfterExit = true;
-        # Restarting Seerr to apply changes also stops this service
         SuccessExitStatus = "SIGTERM";
       };
 

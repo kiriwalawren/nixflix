@@ -6,7 +6,7 @@
 }:
 with lib;
 let
-  ready = import ../arr-common/readyTargets.nix "prowlarr";
+  ready = import ../../lib/readyTargets.nix { app = "prowlarr"; };
   cfg = config.nixflix.prowlarr;
   secrets = import ../../lib/secrets { inherit lib; };
 
@@ -83,11 +83,8 @@ in
             "prowlarr-tags.service"
           ]
           ++ optional config.nixflix.flaresolverr.enable "flaresolverr-ready.target";
-          wantedBy = [ "multi-user.target" ];
 
           serviceConfig = {
-            Type = "oneshot";
-            RemainAfterExit = true;
             TimeoutStartSec = 90; # all attempts
           };
 

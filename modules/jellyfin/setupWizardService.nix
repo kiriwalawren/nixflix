@@ -6,7 +6,7 @@
 }:
 with lib;
 let
-  ready = import ./readyTargets.nix;
+  ready = import ../../lib/readyTargets.nix { app = "jellyfin"; };
   secrets = import ../../lib/secrets { inherit lib; };
   mkSecureCurl = import ../../lib/mk-secure-curl.nix { inherit lib pkgs; };
   getFirstAdmin = import ../../lib/getFirstAdmin.nix { inherit lib; };
@@ -37,12 +37,6 @@ in
       description = "Complete Jellyfin Setup Wizard";
       after = [ "jellyfin-api-key.service" ];
       requires = [ "jellyfin-api-key.service" ];
-      wantedBy = [ "multi-user.target" ];
-
-      serviceConfig = {
-        Type = "oneshot";
-        RemainAfterExit = true;
-      };
 
       script = ''
         set -eu

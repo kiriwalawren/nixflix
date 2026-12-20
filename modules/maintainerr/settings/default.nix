@@ -91,11 +91,8 @@ in
     systemd.services.maintainerr-setup = ready.mkSetupService {
       description = "Configure Maintainerr settings via API";
       aliases = [ "maintainerr-settings.service" ];
-      wantedBy = [ "multi-user.target" ];
 
       serviceConfig = {
-        Type = "oneshot";
-        RemainAfterExit = true;
         ExecStart = pkgs.writeShellScript "maintainerr-setup" (
           ''
             set -euo pipefail

@@ -51,12 +51,6 @@ in
       description = "Configure Aurral's SABnzbd integration";
       after = sabDeps;
       requires = sabDeps;
-      wantedBy = [ "multi-user.target" ];
-
-      serviceConfig = {
-        Type = "oneshot";
-        RemainAfterExit = true;
-      };
 
       script = ''
         set -euo pipefail

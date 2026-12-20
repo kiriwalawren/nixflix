@@ -18,12 +18,6 @@ in
       description = "Sync Seerr library selections";
       after = [ "seerr-jellyfin.service" ];
       requires = [ "seerr-jellyfin.service" ];
-      wantedBy = [ "multi-user.target" ];
-
-      serviceConfig = {
-        Type = "oneshot";
-        RemainAfterExit = true;
-      };
 
       script = ''
         set -euo pipefail

@@ -7,6 +7,10 @@
 with lib;
 let
   secrets = import ../../lib/secrets { inherit lib; };
+  ready = import ../../lib/readyTargets.nix {
+    app = "aurral";
+    inherit (config.nixflix) serviceDependencies;
+  };
   cfg = config.nixflix.aurral;
 in
 {
@@ -129,15 +133,10 @@ in
         inherit (cfg) user group;
       };
 
-      systemd.services.aurral-oidc-env = {
+      systemd.services.aurral-oidc-env = ready.mkPrefixService {
         description = "Create Aurral OIDC environment file";
         after = [ "nixflix-setup-dirs.service" ];
         requires = [ "nixflix-setup-dirs.service" ];
-
-        serviceConfig = {
-          Type = "oneshot";
-          RemainAfterExit = true;
-        };
 
         script = ''
           set -euo pipefail
@@ -150,11 +149,6 @@ in
           chown ${cfg.user}:${cfg.group} /run/aurral/env
           chmod 0400 /run/aurral/env
         '';
-      };
-
-      systemd.services.aurral = {
-        after = [ "aurral-oidc-env.service" ];
-        requires = [ "aurral-oidc-env.service" ];
       };
     }
     // optionalAttrs (options ? services.aurral) {

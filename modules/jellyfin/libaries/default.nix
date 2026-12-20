@@ -6,7 +6,7 @@
 }:
 with lib;
 let
-  ready = import ../readyTargets.nix;
+  ready = import ../../../lib/readyTargets.nix { app = "jellyfin"; };
   inherit (config) nixflix;
   cfg = config.nixflix.jellyfin;
 
@@ -55,13 +55,8 @@ in
   config = mkIf (nixflix.enable && cfg.enable) {
     systemd.services.jellyfin-libraries = ready.mkSettingsService {
       description = "Configure Jellyfin Libraries via API";
-      after = config.nixflix.serviceDependencies;
-      requires = config.nixflix.serviceDependencies;
-      wantedBy = [ "multi-user.target" ];
 
       serviceConfig = {
-        Type = "oneshot";
-        RemainAfterExit = true;
         TimeoutStartSec = 300;
       };
 

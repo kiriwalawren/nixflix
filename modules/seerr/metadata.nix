@@ -46,11 +46,8 @@ in
   config = mkIf (nixflix.enable && cfg.enable) {
     systemd.services.seerr-metadata = ready.mkSettingsService {
       description = "Configure Seerr metadata providers";
-      wantedBy = [ "multi-user.target" ];
 
       serviceConfig = {
-        Type = "oneshot";
-        RemainAfterExit = true;
         TimeoutStartSec = 90;
       };
 

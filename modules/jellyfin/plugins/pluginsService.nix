@@ -6,7 +6,7 @@
 }:
 with lib;
 let
-  ready = import ../readyTargets.nix;
+  ready = import ../../../lib/readyTargets.nix { app = "jellyfin"; };
   inherit (config) nixflix;
   cfg = config.nixflix.jellyfin;
 
@@ -40,6 +40,86 @@ let
     }) managedPlugins
   );
 
+  stateFunctions = ''
+    PLUGIN_DIR='${cfg.dataDir}/plugins'
+    STATE_FILE="${cfg.dataDir}/nixflix-managed-plugins.json"
+    LEGACY_MANIFEST="$PLUGIN_DIR/.nixflix-managed"
+    CONFIGURED_PLUGINS='${configuredManagedPluginsJson}'
+
+    load_previous_state() {
+      if [ -f "$STATE_FILE" ]; then
+        ${pkgs.jq}/bin/jq -c 'with_entries(.value |= if type == "string" then { dir: ., path: null } elif type == "object" then { dir: .dir // null, path: .path // null } else . end)' "$STATE_FILE"
+      else
+        printf '{}'
+      fi
+    }
+
+    plugins_changed() {
+      PREVIOUS_STATE=$(load_previous_state)
+      CURRENT_STATE=$(echo "$CONFIGURED_PLUGINS" | ${pkgs.jq}/bin/jq -cS .)
+      PREVIOUS_NORMALIZED=$(echo "$PREVIOUS_STATE" | ${pkgs.jq}/bin/jq -cS 'map_values({ dir: .dir // null, path: .path // null })')
+      [ "$PREVIOUS_NORMALIZED" != "$CURRENT_STATE" ] || [ -f "$LEGACY_MANIFEST" ]
+    }
+  '';
+
+  # Jellyfin must be stopped to change its plugin directories
+  syncPluginsScript = pkgs.writeShellScript "jellyfin-sync-plugins" ''
+    set -euo pipefail
+
+    ${stateFunctions}
+
+    previous_dirs() {
+      echo "$PREVIOUS_STATE" | ${pkgs.jq}/bin/jq -r 'to_entries[] | .value.dir // empty'
+
+      if [ -f "$LEGACY_MANIFEST" ]; then
+        ${pkgs.coreutils}/bin/cat "$LEGACY_MANIFEST"
+      fi
+    }
+
+    if ! plugins_changed; then
+      exit 0
+    fi
+
+    ${pkgs.coreutils}/bin/mkdir -p "$PLUGIN_DIR"
+
+    while IFS= read -r old_dir; do
+      [ -z "$old_dir" ] && continue
+
+      if ! echo "$CONFIGURED_PLUGINS" | ${pkgs.jq}/bin/jq -e --arg dir "$old_dir" \
+        'to_entries[] | select(.value.dir == $dir)' >/dev/null 2>&1; then
+        if [ -d "$PLUGIN_DIR/$old_dir" ]; then
+          ${pkgs.coreutils}/bin/rm -rf "$PLUGIN_DIR/$old_dir"
+          echo "Removed managed plugin directory: $old_dir"
+        fi
+      fi
+    done < <(previous_dirs | ${pkgs.gnused}/bin/sed '/^$/d' | ${pkgs.coreutils}/bin/sort -u)
+
+    ${concatStringsSep "\n" (
+      mapAttrsToList (
+        pluginName: pluginCfg:
+        let
+          dirName = pluginDirName pluginCfg.package;
+        in
+        ''
+          echo "Syncing packaged plugin: ${pluginName}"
+          TARGET="$PLUGIN_DIR/${dirName}"
+          ${pkgs.coreutils}/bin/rm -rf "$TARGET"
+          ${pkgs.coreutils}/bin/mkdir -p "$TARGET"
+          ${pkgs.coreutils}/bin/cp -R '${pluginCfg.package}'/. "$TARGET/"
+          ${pkgs.coreutils}/bin/chmod -R u+w "$TARGET"
+        ''
+      ) managedPlugins
+    )}
+
+    ${pkgs.coreutils}/bin/rm -f "$LEGACY_MANIFEST"
+
+    # Replaced rather than overwritten, since older versions wrote it as root
+    STATE_TMP=$(${pkgs.coreutils}/bin/mktemp "$STATE_FILE.XXXXXX")
+    echo "$CONFIGURED_PLUGINS" > "$STATE_TMP"
+    ${pkgs.coreutils}/bin/mv "$STATE_TMP" "$STATE_FILE"
+    echo "Plugin directories synced"
+  '';
+
   pluginsWithConfig = filterAttrs (_name: pluginCfg: pluginCfg.config != { }) managedPlugins;
 
   pluginConfigData = mapAttrs (
@@ -65,26 +145,23 @@ in
       inherit (cfg) group;
     };
 
+    systemd.services.jellyfin.serviceConfig.ExecStartPre = [ syncPluginsScript ];
+
     systemd.services.jellyfin-plugins = ready.mkSetupService {
       description = "Manage Jellyfin plugins";
-      after = [ "jellyfin-system.service" ] ++ config.nixflix.serviceDependencies;
-      requires = [ "jellyfin-system.service" ] ++ config.nixflix.serviceDependencies;
-      wantedBy = [ "multi-user.target" ];
+      after = [ "jellyfin-system.service" ];
+      requires = [ "jellyfin-system.service" ];
 
       serviceConfig = {
-        Type = "oneshot";
-        RemainAfterExit = true;
         TimeoutStartSec = 300;
+        SuccessExitStatus = "SIGTERM";
       };
 
       script = ''
         set -euo pipefail
 
         BASE_URL="${baseUrl}"
-        PLUGIN_DIR='${cfg.dataDir}/plugins'
-        STATE_FILE="${cfg.dataDir}/nixflix-managed-plugins.json"
-        LEGACY_MANIFEST="$PLUGIN_DIR/.nixflix-managed"
-        CONFIGURED_PLUGINS='${configuredManagedPluginsJson}'
+        ${stateFunctions}
 
         fetch_installed_plugins() {
           echo "Fetching installed plugins from $BASE_URL/Plugins..."
@@ -104,92 +181,21 @@ in
           fi
         }
 
-        start_jellyfin() {
-          echo "Starting Jellyfin after syncing plugins..."
-          systemctl start jellyfin
-          echo "Jellyfin is ready after plugin sync"
-        }
-
         ensure_jellyfin_ready() {
           if ! systemctl is-active --quiet jellyfin; then
-            start_jellyfin
+            systemctl start jellyfin
           fi
-        }
-
-        load_previous_state() {
-          if [ -f "$STATE_FILE" ]; then
-            ${pkgs.jq}/bin/jq -c 'with_entries(.value |= if type == "string" then { dir: ., path: null } elif type == "object" then { dir: .dir // null, path: .path // null } else . end)' "$STATE_FILE"
-          else
-            printf '{}'
-          fi
-        }
-
-        previous_dirs() {
-          echo "$PREVIOUS_STATE" | ${pkgs.jq}/bin/jq -r 'to_entries[] | .value.dir // empty'
-
-          if [ -f "$LEGACY_MANIFEST" ]; then
-            ${pkgs.coreutils}/bin/cat "$LEGACY_MANIFEST"
-          fi
-        }
-
-        sync_plugins() {
-          ${pkgs.coreutils}/bin/mkdir -p "$PLUGIN_DIR"
-          ${pkgs.coreutils}/bin/chown '${cfg.user}:${cfg.group}' "$PLUGIN_DIR"
-
-          while IFS= read -r old_dir; do
-            [ -z "$old_dir" ] && continue
-
-            if ! echo "$CONFIGURED_PLUGINS" | ${pkgs.jq}/bin/jq -e --arg dir "$old_dir" \
-              'to_entries[] | select(.value.dir == $dir)' >/dev/null 2>&1; then
-              if [ -d "$PLUGIN_DIR/$old_dir" ]; then
-                ${pkgs.coreutils}/bin/rm -rf "$PLUGIN_DIR/$old_dir"
-                echo "Removed managed plugin directory: $old_dir"
-              fi
-            fi
-          done < <(previous_dirs | sed '/^$/d' | sort -u)
-
-          ${concatStringsSep "\n" (
-            mapAttrsToList (
-              pluginName: pluginCfg:
-              let
-                dirName = pluginDirName pluginCfg.package;
-              in
-              ''
-                echo "Syncing packaged plugin: ${pluginName}"
-                TARGET="$PLUGIN_DIR/${dirName}"
-                ${pkgs.coreutils}/bin/rm -rf "$TARGET"
-                ${pkgs.coreutils}/bin/mkdir -p "$TARGET"
-                ${pkgs.coreutils}/bin/cp -a '${pluginCfg.package}'/. "$TARGET/"
-                ${pkgs.coreutils}/bin/chown -R '${cfg.user}:${cfg.group}' "$TARGET"
-                ${pkgs.coreutils}/bin/chmod -R u+w "$TARGET"
-              ''
-            ) managedPlugins
-          )}
-
-          ${pkgs.coreutils}/bin/rm -f "$LEGACY_MANIFEST"
         }
 
         echo "Managing Jellyfin plugins..."
 
-        PREVIOUS_STATE=$(load_previous_state)
-        CURRENT_STATE=$(echo "$CONFIGURED_PLUGINS" | ${pkgs.jq}/bin/jq -cS .)
-        PREVIOUS_NORMALIZED=$(echo "$PREVIOUS_STATE" | ${pkgs.jq}/bin/jq -cS 'map_values({ dir: .dir // null, path: .path // null })')
-
-        if [ "$PREVIOUS_NORMALIZED" != "$CURRENT_STATE" ] || [ -f "$LEGACY_MANIFEST" ]; then
-          echo "Plugin file changes detected, syncing plugin directories..."
-
-          if systemctl is-active --quiet jellyfin; then
-            systemctl stop jellyfin
-          fi
-
-          sync_plugins
-          start_jellyfin
+        if plugins_changed; then
+          # One restart job, which a start pulled in meanwhile merges into instead of cancelling
+          echo "Plugin file changes detected, restarting Jellyfin to sync plugin directories..."
+          systemctl restart jellyfin
         else
           echo "No plugin file changes detected"
         fi
-
-        echo "$CONFIGURED_PLUGINS" > "$STATE_FILE"
-        echo "State file updated: $STATE_FILE"
 
         ${
           if pluginsWithConfig != { } then

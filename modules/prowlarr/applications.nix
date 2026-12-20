@@ -6,7 +6,7 @@
 }:
 with lib;
 let
-  ready = import ../arr-common/readyTargets.nix "prowlarr";
+  ready = import ../../lib/readyTargets.nix { app = "prowlarr"; };
   cfg = config.nixflix.prowlarr;
   arrTargets = map (app: "${app}-ready.target") (
     lib.filter (app: config.nixflix.${app}.enable) [
@@ -69,12 +69,6 @@ in
           description = "Configure Prowlarr applications via API";
           after = arrTargets;
           requires = arrTargets;
-          wantedBy = [ "multi-user.target" ];
-
-          serviceConfig = {
-            Type = "oneshot";
-            RemainAfterExit = true;
-          };
 
           script = ''
             set -eu

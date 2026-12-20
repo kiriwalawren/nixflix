@@ -7,7 +7,7 @@
 }:
 with lib;
 let
-  ready = import ./readyTargets.nix serviceName;
+  ready = import ../../lib/readyTargets.nix { app = serviceName; };
   cfg = config.nixflix.${serviceName};
   inherit (import ./utils.nix { inherit lib pkgs serviceName; })
     usesMediaDirs
@@ -37,14 +37,6 @@ in
   config = mkIf (usesMediaDirs && config.nixflix.enable && cfg.enable && cfg.config.apiKey != null) {
     systemd.services."${serviceName}-rootfolders" = ready.mkSettingsService {
       description = "Configure ${serviceName} root folders via API";
-      after = config.nixflix.serviceDependencies;
-      requires = config.nixflix.serviceDependencies;
-      wantedBy = [ "multi-user.target" ];
-
-      serviceConfig = {
-        Type = "oneshot";
-        RemainAfterExit = true;
-      };
 
       script = ''
         set -eu

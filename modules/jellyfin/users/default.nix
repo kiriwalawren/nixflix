@@ -6,7 +6,7 @@
 }:
 with lib;
 let
-  ready = import ../readyTargets.nix;
+  ready = import ../../../lib/readyTargets.nix { app = "jellyfin"; };
   cfg = config.nixflix.jellyfin;
   secrets = import ../../../lib/secrets { inherit lib; };
   mkSecureCurl = import ../../../lib/mk-secure-curl.nix { inherit lib pkgs; };
@@ -45,12 +45,6 @@ in
       description = "Configure Jellyfin Users via API";
       aliases = [ "jellyfin-users-config.service" ];
       after = optional anyRestricted "jellyfin-libraries.service";
-      wantedBy = [ "multi-user.target" ];
-
-      serviceConfig = {
-        Type = "oneshot";
-        RemainAfterExit = true;
-      };
 
       script = ''
         set -eu

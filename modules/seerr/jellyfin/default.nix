@@ -20,12 +20,6 @@ in
       description = "Configure Jellyfin settings in Seerr";
       after = [ "seerr-users.service" ];
       requires = [ "seerr-users.service" ];
-      wantedBy = [ "multi-user.target" ];
-
-      serviceConfig = {
-        Type = "oneshot";
-        RemainAfterExit = true;
-      };
 
       script = ''
         set -euo pipefail

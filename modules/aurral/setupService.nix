@@ -45,12 +45,6 @@ in
 
     systemd.services.aurral-setup = ready.mkSetupService {
       description = "Complete Aurral onboarding";
-      wantedBy = [ "multi-user.target" ];
-
-      serviceConfig = {
-        Type = "oneshot";
-        RemainAfterExit = true;
-      };
 
       script = ''
         set -euo pipefail

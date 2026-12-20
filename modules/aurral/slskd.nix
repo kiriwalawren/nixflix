@@ -48,12 +48,6 @@ in
       description = "Configure Aurral's slskd integration";
       after = slskdDeps;
       requires = slskdDeps;
-      wantedBy = [ "multi-user.target" ];
-
-      serviceConfig = {
-        Type = "oneshot";
-        RemainAfterExit = true;
-      };
 
       script = ''
         set -euo pipefail

@@ -17,11 +17,8 @@ in
   config = mkIf (config.nixflix.enable && cfg.enable) {
     systemd.services.maintainerr-overlays = ready.mkSettingsService {
       description = "Configure Maintainerr overlay settings via API";
-      wantedBy = [ "multi-user.target" ];
 
       serviceConfig = {
-        Type = "oneshot";
-        RemainAfterExit = true;
         ExecStart = pkgs.writeShellScript "maintainerr-overlays" ''
           set -euo pipefail
 
