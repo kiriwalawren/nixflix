@@ -14,6 +14,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Changed
 
 - Sonarr, Radarr, Lidarr, Prowlarr and the Sonarr and Radarr anime instances now run with stricter systemd defaults. You can override individual settings under `systemd.services.<name>.serviceConfig`.
+- Restarting a Starr app or Jellyfin now reapplies its settings, so changes made in its UI last until its next restart
+- Starr apps restart after setup only when a setting that needs a restart changed. Changing Sonarr's SSL certificate password from one value to another applies on its next restart
+- Jellyfin's plugins are installed before it starts, so it no longer restarts for them on first boot
 
 ### Deprecated
 
@@ -23,6 +26,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - Fix a retried `prowlarr-indexer-proxies.service` failing `prowlarr-ready.target` ([#480](https://github.com/kiriwalawren/nixflix/issues/480))
 - Fix `prowlarr-indexer-proxies.service` failing with `start-limit-hit` after a few restarts of Prowlarr or the units it depends on
+- Fix Sonarr's API failing with "Sequence contains more than one element" when it was configured while creating its first user
+- Fix `jellyfin-api-key.service` and `jellyfin-plugins.service` failing with "Job for jellyfin.service canceled"
 
 ## [7.0.0] - 2026-12-17
 
