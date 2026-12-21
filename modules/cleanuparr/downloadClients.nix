@@ -172,11 +172,7 @@ in
 {
   options.nixflix.cleanuparr.downloadClients = mkOption {
     type = types.attrsOf clientModule;
-    default = defaultClients;
-    defaultText = literalMD ''
-      The SABnzbd, qBittorrent, rTorrent, Deluge and Transmission clients that are enabled in
-      `nixflix.downloadarr`, with the same names and connection settings
-    '';
+    default = { };
     example = literalExpression ''
       {
         qBittorrent = {
@@ -188,7 +184,10 @@ in
       }
     '';
     description = ''
-      Download clients that Cleanuparr cleans up, by name.
+      Download clients that Cleanuparr cleans up, by name. Nixflix adds the SABnzbd, qBittorrent,
+      rTorrent, Deluge and Transmission clients that are enabled in `nixflix.downloadarr`, with the same
+      names and connection settings, and settings declared for them are merged in. Use `lib.mkForce` to
+      leave them out.
 
       Download clients in Cleanuparr that are not declared here are deleted, also when this is empty.
       Deleting one also deletes its seeding rules and its other download cleaner settings.
@@ -196,6 +195,8 @@ in
   };
 
   config = mkIf (config.nixflix.enable && cfg.enable) {
+    nixflix.cleanuparr.downloadClients = mapAttrs (_: mapAttrs (_: mkDefault)) defaultClients;
+
     systemd.services.cleanuparr-download-clients = ready.mkSettingsService {
       description = "Configure Cleanuparr's download clients";
 
