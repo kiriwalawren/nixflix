@@ -38,8 +38,13 @@ in
   imports = [
     ./account.nix
     ./arrs.nix
+    ./blacklistSync.nix
+    ./downloadCleaner.nix
     ./downloadClients.nix
     ./general.nix
+    ./malwareBlocker.nix
+    ./queueCleaner.nix
+    ./seeker.nix
   ];
 
   options.nixflix.cleanuparr = {

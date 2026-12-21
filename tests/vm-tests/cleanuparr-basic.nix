@@ -53,7 +53,60 @@ pkgs.testers.runNixOSTest {
             dryRun = true;
             log.level = "Debug";
           };
-          arrs.sonarr.failedImportMaxStrikes = 5;
+          arrs.sonarr = {
+            failedImportMaxStrikes = 5;
+            instances.Sonarr.seeker.minCycleTimeDays = 2;
+          };
+
+          settings = {
+            queueCleaner = {
+              enabled = true;
+              failedImport = {
+                maxStrikes = 4;
+                patternMode = "Exclude";
+              };
+            };
+            downloadCleaner.enabled = true;
+            malwareBlocker.deleteIfAnyFileBlocked = true;
+            blacklistSync.blacklistPath = "https://example.com/blacklist";
+            seeker.searchInterval = 10;
+          };
+
+          queueRules.stall = {
+            Early = {
+              maxStrikes = 3;
+              minCompletionPercentage = 0;
+              maxCompletionPercentage = 50;
+            };
+            Late = {
+              maxStrikes = 6;
+              minCompletionPercentage = 51;
+              maxCompletionPercentage = 100;
+            };
+          };
+
+          downloadClients.qBittorrent = {
+            deadTorrent = {
+              enabled = true;
+              maxStrikes = 5;
+              categories = [
+                "sonarr"
+                "radarr"
+              ];
+            };
+            seedingRules = [
+              {
+                name = "TV";
+                categories = [ "sonarr" ];
+                maxRatio = 1;
+              }
+              {
+                name = "Movies";
+                categories = [ "radarr" ];
+                maxRatio = 2;
+              }
+            ];
+          };
         };
 
         sonarr = arr "sonarr" 8989;
@@ -153,6 +206,52 @@ pkgs.testers.runNixOSTest {
         machine.succeed("systemctl restart cleanuparr-arrs cleanuparr-download-clients")
         assert get(machine, "/api/configuration/lidarr")["instances"] == []
         assert names(get(machine, "/api/configuration/download_client")["clients"]) == ["SABnzbd", "qBittorrent"]
+
+    with subtest("Job settings are applied"):
+        queue = get(machine, "/api/configuration/queue_cleaner")
+        assert queue["enabled"] is True and queue["failedImport"]["maxStrikes"] == 4, queue
+        cleaner = get(machine, "/api/configuration/download_cleaner")
+        assert cleaner["enabled"] is True, cleaner
+        malware = get(machine, "/api/configuration/malware_blocker")
+        assert malware["deleteIfAnyFileBlocked"] is True, malware
+        blacklist = get(machine, "/api/configuration/blacklist_sync")
+        assert blacklist["blacklistPath"] == "https://example.com/blacklist", blacklist
+        seeker = get(machine, "/api/configuration/seeker")
+        assert seeker["searchInterval"] == 10, seeker
+        days = {i["instanceName"]: i["minCycleTimeDays"] for i in seeker["instances"]}
+        assert days == {"Sonarr": 2, "Radarr": 7}, days
+
+    with subtest("Queue rules are applied, also when their ranges swap"):
+        rules = {r["name"]: r for r in get(machine, "/api/queue-rules/stall")}
+        assert sorted(rules) == ["Early", "Late"] and all(r["enabled"] for r in rules.values()), rules
+        swapped = [("Early", 51, 100), ("Late", 0, 50)]
+        for enabled in [False, True]:
+            for name, low, high in swapped:
+                api(machine, "PUT", f"/api/queue-rules/stall/{rules[name]['id']}", dict(
+                    rules[name], enabled=enabled, minCompletionPercentage=low, maxCompletionPercentage=high,
+                ))
+        api(machine, "POST", "/api/queue-rules/stall", {"name": "Manual", "enabled": False, "maxStrikes": 3, "maxCompletionPercentage": 100})
+        machine.succeed("systemctl restart cleanuparr-queue-cleaner")
+        rules = {r["name"]: r for r in get(machine, "/api/queue-rules/stall")}
+        assert sorted(rules) == ["Early", "Late"], rules
+        assert rules["Early"]["maxCompletionPercentage"] == 50 and rules["Late"]["minCompletionPercentage"] == 51, rules
+        assert all(r["enabled"] for r in rules.values()), rules
+
+    with subtest("Seeding rules are applied in order, and undeclared ones are deleted"):
+        qbit = next(c["id"] for c in get(machine, "/api/configuration/download_client")["clients"] if c["name"] == "qBittorrent")
+        assert get(machine, f"/api/dead-torrent-config/{qbit}")["maxStrikes"] == 5
+        api(machine, "POST", f"/api/seeding-rules/{qbit}", {"name": "Manual", "categories": ["manual"], "maxRatio": 3})
+        machine.succeed("mkdir -p /data/downloads/orphaned")
+        api(machine, "PUT", f"/api/orphaned-files-config/{qbit}", {
+            "enabled": True, "scanDirectories": ["/data/downloads"], "orphanedDirectory": "/data/downloads/orphaned",
+        })
+        machine.succeed("systemctl restart cleanuparr-download-cleaner")
+        orphaned = next(
+            c["orphanedFilesConfig"] for c in get(machine, "/api/configuration/download_cleaner")["clients"] if c["downloadClientId"] == qbit
+        )
+        assert orphaned["enabled"] is False and orphaned["orphanedDirectory"] == "/data/downloads/orphaned", orphaned
+        seeding = sorted(get(machine, f"/api/seeding-rules/{qbit}"), key=lambda r: r["priority"])
+        assert [r["name"] for r in seeding] == ["TV", "Movies"], seeding
 
     with subtest("Restarting Cleanuparr keeps its account and applies the settings again"):
         api(machine, "PUT", "/api/configuration/general", {"dryRun": False})

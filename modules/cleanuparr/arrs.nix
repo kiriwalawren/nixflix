@@ -11,17 +11,7 @@ let
   cfg = config.nixflix.cleanuparr;
   api = import ./api.nix { inherit lib pkgs cfg; };
 
-  # The version Cleanuparr's UI offers for each type
-  types' = {
-    sonarr = 4;
-    radarr = 6;
-    lidarr = 3;
-    readarr = 0.4;
-    whisparr = 3;
-    sportarr = 3;
-    lazylibrarian = 1;
-    chaptarr = 0.9;
-  };
+  types' = api.arrVersions;
 
   fromNixflix =
     app: name:
