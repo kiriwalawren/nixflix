@@ -37,22 +37,29 @@ in
     warnings = pluginResolution.resolutionWarnings;
 
     nixflix.jellyfin = {
-      plugins.AniDB = mkIf (config.nixflix.sonarr-anime.enable || config.nixflix.radarr-anime.enable) {
-        enable = mkDefault true;
-        config = {
-          TitlePreference = mkDefault "Localized";
-          OriginalTitlePreference = mkDefault "JapaneseRomaji";
-          IgnoreSeason = mkDefault false;
-          TitleSimilarityThreshold = mkDefault "50";
-          MaxGenres = mkDefault "5";
-          TidyGenreList = mkDefault true;
-          TitleCaseGenres = mkDefault false;
-          AnimeDefaultGenre = mkDefault "Anime";
-          AniDbRateLimit = mkDefault "2000";
-          MaxCacheAge = mkDefault "7";
-          AniDbReplaceGraves = mkDefault true;
-        };
-      };
+      plugins.AniDB =
+        mkIf
+          (
+            config.nixflix.sonarr-anime.enable
+            || config.nixflix.radarr-anime.enable
+            || (config.nixflix.sonarr.enable && config.nixflix.sonarr.animeMediaDirs != [ ])
+          )
+          {
+            enable = mkDefault true;
+            config = {
+              TitlePreference = mkDefault "Localized";
+              OriginalTitlePreference = mkDefault "JapaneseRomaji";
+              IgnoreSeason = mkDefault false;
+              TitleSimilarityThreshold = mkDefault "50";
+              MaxGenres = mkDefault "5";
+              TidyGenreList = mkDefault true;
+              TitleCaseGenres = mkDefault false;
+              AnimeDefaultGenre = mkDefault "Anime";
+              AniDbRateLimit = mkDefault "2000";
+              MaxCacheAge = mkDefault "7";
+              AniDbReplaceGraves = mkDefault true;
+            };
+          };
     };
 
     assertions = [

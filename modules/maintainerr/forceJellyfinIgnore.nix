@@ -9,7 +9,9 @@ let
   cfg = config.nixflix.maintainerr;
 
   mediaDirsToScan =
-    optionals config.nixflix.sonarr.enable config.nixflix.sonarr.mediaDirs
+    optionals config.nixflix.sonarr.enable (
+      config.nixflix.sonarr.mediaDirs ++ config.nixflix.sonarr.animeMediaDirs
+    )
     ++ optionals config.nixflix.sonarr-anime.enable config.nixflix.sonarr-anime.mediaDirs;
 
   videoExtensions = [

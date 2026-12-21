@@ -101,6 +101,8 @@ in
         - 4k creates a quality profile named "WEB-2160p (Alternative)"
         - 1080p creates a quality profile named "WEB-1080p (Alternative)"
 
+        When `nixflix.sonarr.animeMediaDirs` is set, the sonarr instance also gets "[Anime] Remux-1080p".
+
         If you want Seerr to use these, you'll have to configure them manually.
 
         Complex configurations can be manually applied using `nixflix.recyclarr.config.sonarr.sonarr`.

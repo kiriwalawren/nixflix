@@ -24,6 +24,7 @@ pkgsUnfree.testers.runNixOSTest {
         enable = true;
         user = "testuser";
         mediaDirs = [ "/media/tv" ];
+        animeMediaDirs = [ "/media/anime" ];
         config = {
           hostConfig = {
             port = 8989;
@@ -205,6 +206,7 @@ pkgsUnfree.testers.runNixOSTest {
     )
     print(f"Root folders: {folders}")
     assert "/media/tv" in folders, "Root folder not created"
+    assert "/media/anime" in folders, "Anime root folder not created"
 
     # Check that SABnzbd download client was configured
     import json
