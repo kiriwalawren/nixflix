@@ -35,7 +35,7 @@ let
       activeProfileName = mkOption {
         type = types.nullOr types.str;
         default = null;
-        description = "Quality profile name. Defaults to first available quality profile in Seerr.";
+        description = "Quality profile name. Defaults to the first profile without `anime` in its name, preferring those Recyclarr manages, or the first profile if all of them have it.";
       };
 
       activeDirectory = mkOption {
@@ -48,7 +48,7 @@ let
       activeAnimeProfileName = mkOption {
         type = types.nullOr types.str;
         default = null;
-        description = "Anime quality profile name.";
+        description = "Anime quality profile name. Defaults to the first profile with `anime` in its name, preferring those Recyclarr manages, or the first profile if none has it.";
       };
 
       activeAnimeDirectory = mkOption {

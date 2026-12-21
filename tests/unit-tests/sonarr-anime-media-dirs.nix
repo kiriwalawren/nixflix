@@ -59,6 +59,12 @@ in
     ${check "Recyclarr adds the anime profile" (
       lib.elem "20e0fc959f1f1704bed501f23bdae76f" (profiles anime)
     )}
+    ${check "Recyclarr cleanup keeps the anime profile" (
+      lib.elem "[Anime] Remux-1080p" anime.nixflix.recyclarr.cleanupUnmanagedProfiles.managedProfiles
+    )}
+    ${check "Seerr prefers the profiles Recyclarr manages" (
+      lib.hasInfix "WEB-1080p (Alternative)" anime.systemd.services.seerr-sonarr.script
+    )}
     ${check "without anime folders there is no Anime library" (
       !none.nixflix.jellyfin.libraries ? Anime
     )}
@@ -66,6 +72,9 @@ in
       none.nixflix.seerr.sonarr.Sonarr.animeSeriesType == "standard"
     )}
     ${check "without anime folders Recyclarr keeps one profile" (lib.length (profiles none) == 1)}
+    ${check "without anime folders Recyclarr cleanup does not keep the anime profile" (
+      !lib.elem "[Anime] Remux-1080p" none.nixflix.recyclarr.cleanupUnmanagedProfiles.managedProfiles
+    )}
     echo 'PASS: sonarr-anime-media-dirs' > $out
   '';
 }
