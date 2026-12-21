@@ -42,6 +42,16 @@ pkgsUnfree.testers.runNixOSTest {
               tags = [ "anime" ];
             }
           ];
+          importLists = [
+            {
+              name = "This Sonarr";
+              implementationName = "Sonarr";
+              baseUrl = "http://127.0.0.1:8989";
+              apiKey._secret = pkgs.writeText "sonarr-list-apikey" "0123456789abcdef0123456789abcdef";
+              qualityProfile = "Any";
+              tags = [ "imported" ];
+            }
+          ];
           delayProfiles = [
             {
               enableUsenet = true;
@@ -198,6 +208,7 @@ pkgsUnfree.testers.runNixOSTest {
 
     # Check that SABnzbd download client was configured
     import json
+    import shlex
     clients = machine.succeed(
         "curl -s -H 'X-Api-Key: 0123456789abcdef0123456789abcdef' "
         "http://127.0.0.1:8989/api/v3/downloadclient"
@@ -347,6 +358,41 @@ pkgsUnfree.testers.runNixOSTest {
     )))
     assert names == ["Anime x265", "No cam rips"], f"Undeclared release profile not deleted: {names}"
     print("Release profiles configured successfully!")
+
+    # Check that the import list was created with its profile, root folder and tag
+    machine.wait_for_unit("sonarr-ready.target", timeout=120)
+    def sonarr(path):
+        return json.loads(machine.succeed(
+            "curl -s -H 'X-Api-Key: 0123456789abcdef0123456789abcdef' "
+            f"http://127.0.0.1:8989/api/v3/{path}"
+        ))
+    lists = {l["name"]: l for l in sonarr("importlist")}
+    print(f"Import lists: {lists}")
+    assert sorted(lists) == ["This Sonarr"], f"Unexpected import lists: {sorted(lists)}"
+    imported = lists["This Sonarr"]
+    any_profile = next(p["id"] for p in sonarr("qualityprofile") if p["name"] == "Any")
+    tags = {t["label"]: t["id"] for t in sonarr("tag")}
+    assert imported["qualityProfileId"] == any_profile, "quality profile not resolved by name"
+    assert imported["rootFolderPath"] == "/media/tv", "root folder not defaulted to the media dir"
+    assert imported["tags"] == [tags["imported"]], "imported tag not created and applied"
+    fields = {f["name"]: f.get("value") for f in imported["fields"]}
+    assert fields["baseUrl"] == "http://127.0.0.1:8989", "baseUrl field not set"
+
+    # A list added in Sonarr is deleted the next time the service runs
+    by_hand = json.loads(json.dumps(imported))
+    by_hand["name"] = "By hand"
+    by_hand.pop("id")
+    for list_field in by_hand["fields"]:
+        if list_field["name"] == "apiKey":
+            list_field["value"] = "0123456789abcdef0123456789abcdef"
+    machine.succeed(
+        "curl -sf -H 'X-Api-Key: 0123456789abcdef0123456789abcdef' -H 'Content-Type: application/json' "
+        f"-d {shlex.quote(json.dumps(by_hand))} http://127.0.0.1:8989/api/v3/importlist?forceSave=true"
+    )
+    machine.succeed("systemctl start sonarr-importlists.service")
+    names = sorted(l["name"] for l in sonarr("importlist"))
+    assert names == ["This Sonarr"], f"Undeclared import list not deleted: {names}"
+    print("Import lists configured successfully!")
 
     # Verify the service is running under the correct user
     machine.succeed("pgrep -u testuser Sonarr")

@@ -39,6 +39,16 @@ pkgsUnfree.testers.runNixOSTest {
               tags = [ "family" ];
             }
           ];
+          importLists = [
+            {
+              name = "This Radarr";
+              implementationName = "Radarr";
+              baseUrl = "http://127.0.0.1:7878";
+              apiKey._secret = pkgs.writeText "radarr-list-apikey" "abcd1234abcd1234abcd1234abcd1234";
+              qualityProfile = "Any";
+              enabled = true;
+            }
+          ];
           delayProfiles = [
             {
               enableUsenet = true;
@@ -207,6 +217,16 @@ pkgsUnfree.testers.runNixOSTest {
     assert [p["name"] for p in release_profiles] == ["No cam rips"], "Release profile not created"
     assert release_profiles[0]["ignored"] == ["CAM"], "ignored not set"
     assert release_profiles[0]["tags"] == [tags["family"]], "family tag not created and applied"
+
+    machine.wait_for_unit("radarr-ready.target", timeout=120)
+    import_lists = json.loads(machine.succeed(
+        "curl -s -H 'X-Api-Key: abcd1234abcd1234abcd1234abcd1234' "
+        "http://127.0.0.1:7878/api/v3/importlist"
+    ))
+    print(f"Import lists: {import_lists}")
+    assert [l["name"] for l in import_lists] == ["This Radarr"], "Import list not created"
+    assert import_lists[0]["enabled"] == True, "enabled property not set"
+    assert import_lists[0]["rootFolderPath"] == "/media/movies", "root folder not defaulted to the media dir"
 
     # Unchanged host settings do not restart Radarr
     pid = radarr_pid()

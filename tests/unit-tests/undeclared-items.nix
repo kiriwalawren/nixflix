@@ -49,6 +49,13 @@ let
     radarr.config = {
       rootFolders = lib.mkForce [ { path = "/declared"; } ];
       releaseProfiles = [ { name = "Declared"; } ];
+      importLists = [
+        {
+          name = "Declared";
+          implementationName = "Radarr";
+          qualityProfile = "Any";
+        }
+      ];
     };
     jellyfin = {
       libraries = lib.mkForce {
@@ -291,6 +298,7 @@ in
         "${arr}-rootfolders"
         "${arr}-downloadclients"
         "${arr}-notifications"
+        "${arr}-importlists"
       ]) arrs
       ++ map (arr: "${arr}-releaseprofiles") (lib.remove "lidarr" arrs)
       ++ [
@@ -349,6 +357,29 @@ in
     expected = [
       "/api/v3/releaseprofile/7"
       "/api/v3/releaseprofile/8"
+    ];
+  };
+  undeclared-import-lists = {
+    from = some;
+    unit = "radarr-importlists";
+    responses = arrResponses "importlist" // {
+      "/qualityprofile" = [
+        {
+          id = 1;
+          name = "Any";
+        }
+      ];
+      "/tag" = [ ];
+    };
+    expected = [ "/api/v3/importlist/7" ];
+  };
+  empty-import-lists = {
+    from = nothing;
+    unit = "sonarr-importlists";
+    responses = arrResponses "importlist";
+    expected = [
+      "/api/v3/importlist/7"
+      "/api/v3/importlist/8"
     ];
   };
   undeclared-jellyfin-libraries = {
