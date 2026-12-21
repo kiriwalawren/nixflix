@@ -18,46 +18,46 @@ let
   # Lidarr's release profiles have no name, so undeclared ones cannot be told apart
   hasReleaseProfiles = isSonarr || isRadarr;
   jq = "${pkgs.jq}/bin/jq";
-
-  profileType = types.submodule {
-    freeformType = types.attrsOf types.anything;
-    options = {
-      name = mkOption {
-        type = types.strMatching ".+";
-        description = "Name of the release profile. It identifies the profile, so it must be unique.";
-      };
-      enabled = mkOption {
-        type = types.bool;
-        default = true;
-        description = "Whether the release profile is applied.";
-      };
-      required = mkOption {
-        type = types.listOf types.str;
-        default = [ ];
-        example = [ "x265" ];
-        description = "Terms or `/regular expressions/` of which a release must contain at least one.";
-      };
-      ignored = mkOption {
-        type = types.listOf types.str;
-        default = [ ];
-        example = [ "/\\bCAM\\b/i" ];
-        description = "Terms or `/regular expressions/` that reject a release when it contains any of them.";
-      };
-      tags = mkOption {
-        type = types.listOf (types.strMatching "[a-z0-9-]+");
-        default = [ ];
-        description = ''
-          Tags (by label) that restrict the profile to items with one of them. An empty list applies it to every
-          item. Missing tags are created.
-        '';
-      };
-    };
-  };
 in
 {
   options.nixflix.${serviceName}.config = optionalAttrs hasReleaseProfiles {
     releaseProfiles = mkOption {
-      type = types.listOf profileType;
+      type = types.listOf (
+        types.submodule {
+          freeformType = types.attrsOf types.anything;
+          options = {
+            name = mkOption {
+              type = types.strMatching ".+";
+              description = "Name of the release profile. It identifies the profile, so it must be unique.";
+            };
+            enabled = mkOption {
+              type = types.bool;
+              default = true;
+              description = "Whether the release profile is applied.";
+            };
+            required = mkOption {
+              type = types.listOf types.str;
+              default = [ ];
+              example = [ "x265" ];
+              description = "Terms or `/regular expressions/` of which a release must contain at least one.";
+            };
+            ignored = mkOption {
+              type = types.listOf types.str;
+              default = [ ];
+              example = [ "/\\bCAM\\b/i" ];
+              description = "Terms or `/regular expressions/` that reject a release when it contains any of them.";
+            };
+            tags = mkOption {
+              type = types.listOf (types.strMatching "[a-z0-9-]+");
+              default = [ ];
+              description = ''
+                Tags (by label) that restrict the profile to items with one of them. An empty list applies it to every
+                item. Missing tags are created.
+              '';
+            };
+          };
+        }
+      );
       default = [ ];
       example = literalExpression ''
         [
