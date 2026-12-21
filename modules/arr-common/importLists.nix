@@ -28,52 +28,52 @@ let
     "metadataProfile"
     "tags"
   ];
-
-  listType = types.submodule {
-    freeformType = types.attrsOf types.anything;
-    options = {
-      name = mkOption {
-        type = types.strMatching ".+";
-        description = "Name of the import list. It identifies the list, so it must be unique.";
-      };
-      implementationName = mkOption {
-        type = types.str;
-        example = "Plex Watchlist";
-        description = "The type of import list, as `implementationName` in the /importlist/schema endpoint.";
-      };
-      qualityProfile = mkOption {
-        type = types.str;
-        example = "HD-1080p";
-        description = ''
-          Name of the quality profile for items the list adds. A list whose profile does not exist yet, such as one
-          that Recyclarr creates later, is skipped with a warning and applied on a later run.
-        '';
-      };
-      rootFolderPath = mkOption {
-        type = types.nullOr types.str;
-        default = if cfg.mediaDirs == [ ] then null else head cfg.mediaDirs;
-        defaultText = literalExpression "head nixflix.${serviceName}.mediaDirs";
-        description = "Root folder for items the list adds.";
-      };
-      tags = mkOption {
-        type = types.listOf (types.strMatching "[a-z0-9-]+");
-        default = [ ];
-        description = "Tags (by label) that the list gives to the items it adds. Missing tags are created.";
-      };
-    }
-    // optionalAttrs isLidarr {
-      metadataProfile = mkOption {
-        type = types.str;
-        default = "Standard";
-        description = "Name of the metadata profile for artists the list adds.";
-      };
-    };
-  };
 in
 {
   options.nixflix.${serviceName}.config = optionalAttrs usesMediaDirs {
     importLists = mkOption {
-      type = types.listOf listType;
+      type = types.listOf (
+        types.submodule {
+          freeformType = types.attrsOf types.anything;
+          options = {
+            name = mkOption {
+              type = types.strMatching ".+";
+              description = "Name of the import list. It identifies the list, so it must be unique.";
+            };
+            implementationName = mkOption {
+              type = types.str;
+              example = "Plex Watchlist";
+              description = "The type of import list, as `implementationName` in the /importlist/schema endpoint.";
+            };
+            qualityProfile = mkOption {
+              type = types.str;
+              example = "HD-1080p";
+              description = ''
+                Name of the quality profile for items the list adds. A list whose profile does not exist yet, such as one
+                that Recyclarr creates later, is skipped with a warning and applied on a later run.
+              '';
+            };
+            rootFolderPath = mkOption {
+              type = types.nullOr types.str;
+              default = if cfg.mediaDirs == [ ] then null else head cfg.mediaDirs;
+              defaultText = literalExpression "head nixflix.${serviceName}.mediaDirs";
+              description = "Root folder for items the list adds.";
+            };
+            tags = mkOption {
+              type = types.listOf (types.strMatching "[a-z0-9-]+");
+              default = [ ];
+              description = "Tags (by label) that the list gives to the items it adds. Missing tags are created.";
+            };
+          }
+          // optionalAttrs isLidarr {
+            metadataProfile = mkOption {
+              type = types.str;
+              default = "Standard";
+              description = "Name of the metadata profile for artists the list adds.";
+            };
+          };
+        }
+      );
       default = [ ];
       example = literalExpression ''
         [
