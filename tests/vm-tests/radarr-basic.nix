@@ -32,6 +32,13 @@ pkgsUnfree.testers.runNixOSTest {
             password._secret = pkgs.writeText "radarr-password" "testpassword123";
           };
           apiKey._secret = pkgs.writeText "radarr-apikey" "abcd1234abcd1234abcd1234abcd1234";
+          releaseProfiles = [
+            {
+              name = "No cam rips";
+              ignored = [ "CAM" ];
+              tags = [ "family" ];
+            }
+          ];
           delayProfiles = [
             {
               enableUsenet = true;
@@ -186,6 +193,20 @@ pkgsUnfree.testers.runNixOSTest {
 
     def host_config():
         return json.loads(machine.succeed(f"curl -sf -H '{api_key_header}' {host_config_url}"))
+
+    machine.wait_for_unit("radarr-releaseprofiles.service", timeout=60)
+    release_profiles = json.loads(machine.succeed(
+        "curl -s -H 'X-Api-Key: abcd1234abcd1234abcd1234abcd1234' "
+        "http://127.0.0.1:7878/api/v3/releaseprofile"
+    ))
+    tags = {t["label"]: t["id"] for t in json.loads(machine.succeed(
+        "curl -s -H 'X-Api-Key: abcd1234abcd1234abcd1234abcd1234' "
+        "http://127.0.0.1:7878/api/v3/tag"
+    ))}
+    print(f"Release profiles: {release_profiles}")
+    assert [p["name"] for p in release_profiles] == ["No cam rips"], "Release profile not created"
+    assert release_profiles[0]["ignored"] == ["CAM"], "ignored not set"
+    assert release_profiles[0]["tags"] == [tags["family"]], "family tag not created and applied"
 
     # Unchanged host settings do not restart Radarr
     pid = radarr_pid()

@@ -31,6 +31,17 @@ pkgsUnfree.testers.runNixOSTest {
             password._secret = pkgs.writeText "sonarr-password" "testpassword123";
           };
           apiKey._secret = pkgs.writeText "sonarr-apikey" "0123456789abcdef0123456789abcdef";
+          releaseProfiles = [
+            {
+              name = "No cam rips";
+              ignored = [ "CAM" ];
+            }
+            {
+              name = "Anime x265";
+              required = [ "x265" ];
+              tags = [ "anime" ];
+            }
+          ];
           delayProfiles = [
             {
               enableUsenet = true;
@@ -305,6 +316,37 @@ pkgsUnfree.testers.runNixOSTest {
         for name, value in fields.items():
             assert actual_fields[name] == value, f"{implementation}.{name} not set"
     print("Metadata configured successfully!")
+
+    # Check that the release profiles were created, with their tag
+    machine.wait_for_unit("sonarr-releaseprofiles.service", timeout=60)
+    profiles = {p["name"]: p for p in json.loads(machine.succeed(
+        "curl -s -H 'X-Api-Key: 0123456789abcdef0123456789abcdef' "
+        "http://127.0.0.1:8989/api/v3/releaseprofile"
+    ))}
+    tags = {t["label"]: t["id"] for t in json.loads(machine.succeed(
+        "curl -s -H 'X-Api-Key: 0123456789abcdef0123456789abcdef' "
+        "http://127.0.0.1:8989/api/v3/tag"
+    ))}
+    print(f"Release profiles: {profiles}")
+    assert sorted(profiles) == ["Anime x265", "No cam rips"], f"Unexpected release profiles: {sorted(profiles)}"
+    assert profiles["No cam rips"]["ignored"] == ["CAM"], "ignored not set"
+    assert profiles["No cam rips"]["tags"] == [], "No cam rips should apply to every series"
+    assert profiles["Anime x265"]["required"] == ["x265"], "required not set"
+    assert profiles["Anime x265"]["tags"] == [tags["anime"]], "anime tag not created and applied"
+
+    # A profile added in Sonarr is deleted, and running again changes nothing else
+    machine.succeed(
+        "curl -sf -H 'X-Api-Key: 0123456789abcdef0123456789abcdef' -H 'Content-Type: application/json' "
+        "-d '{\"name\": \"By hand\", \"enabled\": true, \"required\": [\"x\"], \"ignored\": [], \"tags\": []}' "
+        "http://127.0.0.1:8989/api/v3/releaseprofile"
+    )
+    machine.succeed("systemctl restart sonarr-releaseprofiles.service")
+    names = sorted(p["name"] for p in json.loads(machine.succeed(
+        "curl -s -H 'X-Api-Key: 0123456789abcdef0123456789abcdef' "
+        "http://127.0.0.1:8989/api/v3/releaseprofile"
+    )))
+    assert names == ["Anime x265", "No cam rips"], f"Undeclared release profile not deleted: {names}"
+    print("Release profiles configured successfully!")
 
     # Verify the service is running under the correct user
     machine.succeed("pgrep -u testuser Sonarr")

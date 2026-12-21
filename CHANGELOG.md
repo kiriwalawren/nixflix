@@ -4,6 +4,12 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+### Added
+
+- `nixflix.<sonarr|radarr>.config.releaseProfiles` declares release profiles in Sonarr, Radarr and their anime instances, with `required` and `ignored` terms and tags by label. They are applied by the new `<app>-releaseprofiles` service, and profiles added in the UI are deleted unless they are declared. Lidarr is not supported, because its release profiles have no name to match them by
+
 ## [7.1.0] - 2026-12-20
 
 ### Added

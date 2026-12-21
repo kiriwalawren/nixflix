@@ -63,6 +63,7 @@ in
     (import ./mediaDirs.nix { inherit serviceName; })
     (import ./metadata.nix { inherit serviceName; })
     (import ./postgres.nix { inherit serviceName; })
+    (import ./releaseProfiles.nix { inherit serviceName; })
     (import ./rootFolders.nix { inherit serviceName; })
   ];
 
