@@ -23,39 +23,6 @@ let
     chaptarr = 0.9;
   };
 
-  instanceModule =
-    type:
-    types.submodule {
-      options = {
-        enable = mkOption {
-          type = types.bool;
-          default = true;
-          description = "Whether Cleanuparr uses this instance.";
-        };
-
-        url = mkOption {
-          type = types.str;
-          example = "http://127.0.0.1:8989";
-          description = "URL of the instance.";
-        };
-
-        apiKey = secrets.mkSecretOption { description = "API key of the instance."; };
-
-        version = mkOption {
-          type = types.number;
-          default = types'.${type};
-          description = "Version of the instance, as Cleanuparr's UI offers it. Only Whisparr has more than one.";
-        };
-
-        externalUrl = mkOption {
-          type = types.nullOr types.str;
-          default = null;
-          example = "https://sonarr.example.com";
-          description = "URL that Cleanuparr links to in its UI and notifications.";
-        };
-      };
-    };
-
   fromNixflix =
     app: name:
     let
@@ -146,7 +113,38 @@ in
       type = types.submodule {
         options = {
           instances = mkOption {
-            type = types.attrsOf (instanceModule type);
+            type = types.attrsOf (
+              types.submodule {
+                options = {
+                  enable = mkOption {
+                    type = types.bool;
+                    default = true;
+                    description = "Whether Cleanuparr uses this instance.";
+                  };
+
+                  url = mkOption {
+                    type = types.str;
+                    example = "http://127.0.0.1:8989";
+                    description = "URL of the instance.";
+                  };
+
+                  apiKey = secrets.mkSecretOption { description = "API key of the instance."; };
+
+                  version = mkOption {
+                    type = types.number;
+                    default = types'.${type};
+                    description = "Version of the instance, as Cleanuparr's UI offers it. Only Whisparr has more than one.";
+                  };
+
+                  externalUrl = mkOption {
+                    type = types.nullOr types.str;
+                    default = null;
+                    example = "https://sonarr.example.com";
+                    description = "URL that Cleanuparr links to in its UI and notifications.";
+                  };
+                };
+              }
+            );
             default = { };
             example = literalExpression ''
               {

@@ -19,81 +19,6 @@ let
       inherit description;
     };
 
-  clientModule = types.submodule {
-    options = {
-      enable = mkOption {
-        type = types.bool;
-        default = true;
-        description = "Whether Cleanuparr uses this download client.";
-      };
-
-      type = mkOption {
-        type = types.enum [
-          "qBittorrent"
-          "Deluge"
-          "Transmission"
-          "uTorrent"
-          "rTorrent"
-          "Sabnzbd"
-        ];
-        description = "Type of the download client.";
-      };
-
-      host = mkOption {
-        type = types.str;
-        example = "http://127.0.0.1:8080";
-        description = "URL of the download client, without `urlBase`.";
-      };
-
-      urlBase = mkOption {
-        type = types.nullOr types.str;
-        default = null;
-        example = "transmission";
-        description = "Path of the download client under `host`. For rTorrent, the path of its XML-RPC endpoint.";
-      };
-
-      username = nullableSecret "Username for the download client.";
-      password = nullableSecret "Password for the download client.";
-      apiKey = nullableSecret "API key for the download client. SABnzbd needs one.";
-
-      httpAuth = {
-        type = mkOption {
-          type = types.enum [
-            "Basic"
-            "Digest"
-          ];
-          default = "Basic";
-          description = "HTTP authentication scheme of a reverse proxy in front of the download client.";
-        };
-
-        username = nullableSecret "HTTP authentication username of a reverse proxy in front of the download client.";
-        password = nullableSecret "HTTP authentication password of a reverse proxy in front of the download client.";
-      };
-
-      externalUrl = mkOption {
-        type = types.nullOr types.str;
-        default = null;
-        description = "URL that Cleanuparr links to in its UI and notifications.";
-      };
-
-      downloadDirectory = {
-        source = mkOption {
-          type = types.nullOr types.str;
-          default = null;
-          example = "/downloads";
-          description = "Download directory as the download client sees it, when Cleanuparr sees it at another path.";
-        };
-
-        target = mkOption {
-          type = types.nullOr types.str;
-          default = null;
-          example = "/data/downloads";
-          description = "Download directory as Cleanuparr sees it. Replaces `downloadDirectory.source` in paths.";
-        };
-      };
-    };
-  };
-
   fromDownloadarr =
     client: type: extra:
     let
@@ -171,7 +96,82 @@ let
 in
 {
   options.nixflix.cleanuparr.downloadClients = mkOption {
-    type = types.attrsOf clientModule;
+    type = types.attrsOf (
+      types.submodule {
+        options = {
+          enable = mkOption {
+            type = types.bool;
+            default = true;
+            description = "Whether Cleanuparr uses this download client.";
+          };
+
+          type = mkOption {
+            type = types.enum [
+              "qBittorrent"
+              "Deluge"
+              "Transmission"
+              "uTorrent"
+              "rTorrent"
+              "Sabnzbd"
+            ];
+            description = "Type of the download client.";
+          };
+
+          host = mkOption {
+            type = types.str;
+            example = "http://127.0.0.1:8080";
+            description = "URL of the download client, without `urlBase`.";
+          };
+
+          urlBase = mkOption {
+            type = types.nullOr types.str;
+            default = null;
+            example = "transmission";
+            description = "Path of the download client under `host`. For rTorrent, the path of its XML-RPC endpoint.";
+          };
+
+          username = nullableSecret "Username for the download client.";
+          password = nullableSecret "Password for the download client.";
+          apiKey = nullableSecret "API key for the download client. SABnzbd needs one.";
+
+          httpAuth = {
+            type = mkOption {
+              type = types.enum [
+                "Basic"
+                "Digest"
+              ];
+              default = "Basic";
+              description = "HTTP authentication scheme of a reverse proxy in front of the download client.";
+            };
+
+            username = nullableSecret "HTTP authentication username of a reverse proxy in front of the download client.";
+            password = nullableSecret "HTTP authentication password of a reverse proxy in front of the download client.";
+          };
+
+          externalUrl = mkOption {
+            type = types.nullOr types.str;
+            default = null;
+            description = "URL that Cleanuparr links to in its UI and notifications.";
+          };
+
+          downloadDirectory = {
+            source = mkOption {
+              type = types.nullOr types.str;
+              default = null;
+              example = "/downloads";
+              description = "Download directory as the download client sees it, when Cleanuparr sees it at another path.";
+            };
+
+            target = mkOption {
+              type = types.nullOr types.str;
+              default = null;
+              example = "/data/downloads";
+              description = "Download directory as Cleanuparr sees it. Replaces `downloadDirectory.source` in paths.";
+            };
+          };
+        };
+      }
+    );
     default = { };
     example = literalExpression ''
       {
