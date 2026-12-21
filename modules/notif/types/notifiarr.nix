@@ -15,6 +15,19 @@ mkConnectorOption {
   implementationName = "Notifiarr";
   description = "Notifiarr notification definition for Starr services.";
   perService = {
+    cleanuparr = {
+      provider = "Notifiarr";
+      mappedFields = [ "apiKey" ];
+      fields.channelId = field types.str "Discord channel ID that Notifiarr posts Cleanuparr's notifications in.";
+      toCleanuparr = r: {
+        inherit (r) apiKey;
+        channelId = r.channelId or null;
+      };
+      required = _: [
+        "apiKey"
+        "channelId"
+      ];
+    };
     sonarr = { };
     radarr.fields = aPIKey;
     lidarr.fields = aPIKey;

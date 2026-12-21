@@ -8,6 +8,7 @@ rec {
     "lidarr"
     "prowlarr"
     "seerr"
+    "cleanuparr"
   ];
 
   allTriggers = {
@@ -157,6 +158,22 @@ rec {
     }
   ];
 
+  # Cleanuparr's notification events (NotificationEventFlags in its API), all off in its UI by default
+  cleanuparrEvents = [
+    "onFailedImportStrike"
+    "onStalledStrike"
+    "onSlowStrike"
+    "onErroredStrike"
+    "onQueueItemDeleted"
+    "onDownloadCleaned"
+    "onDownloadStopped"
+    "onCategoryChanged"
+    "onSearchTriggered"
+    "onSearchItemGrabbed"
+    "onForceImported"
+    "onSeekerCycleCompleted"
+  ];
+
   resolveFor =
     serviceName: n:
     removeAttrs n allServices // filterAttrs (_: v: v != null) (n.${serviceName} or { });
@@ -224,28 +241,41 @@ rec {
       type = mkNotificationType {
         inherit implementationName;
         seerr = perService.seerr or null;
-        perService = mapAttrs (
-          svc: spec:
-          let
-            unsupported = spec.unsupportedTriggers or [ ];
-            unknownKeys = subtractLists [ "unsupportedTriggers" "fields" ] (attrNames spec);
-            unknownTriggers = subtractLists allTriggers.${baseService svc} unsupported;
-            valid = subtractLists unsupported allTriggers.${baseService svc};
-          in
-          assert assertMsg (
-            isAttrs spec && unknownKeys == [ ]
-          ) "${implementationName}: perService.${svc} only takes unsupportedTriggers and fields";
-          assert assertMsg (
-            unknownTriggers == [ ]
-          ) "${implementationName}: ${svc} has no triggers named ${concatStringsSep ", " unknownTriggers}";
-          {
-            triggers = {
-              inherit valid;
-              default = subtractLists uiDefaultOff.${baseService svc} valid;
-            };
-            fields = spec.fields or { };
-          }
-        ) (withRadarrAnime (withSonarrAnime (removeAttrs perService [ "seerr" ])));
+        cleanuparr = perService.cleanuparr or null;
+        perService =
+          mapAttrs
+            (
+              svc: spec:
+              let
+                unsupported = spec.unsupportedTriggers or [ ];
+                unknownKeys = subtractLists [ "unsupportedTriggers" "fields" ] (attrNames spec);
+                unknownTriggers = subtractLists allTriggers.${baseService svc} unsupported;
+                valid = subtractLists unsupported allTriggers.${baseService svc};
+              in
+              assert assertMsg (
+                isAttrs spec && unknownKeys == [ ]
+              ) "${implementationName}: perService.${svc} only takes unsupportedTriggers and fields";
+              assert assertMsg (
+                unknownTriggers == [ ]
+              ) "${implementationName}: ${svc} has no triggers named ${concatStringsSep ", " unknownTriggers}";
+              {
+                triggers = {
+                  inherit valid;
+                  default = subtractLists uiDefaultOff.${baseService svc} valid;
+                };
+                fields = spec.fields or { };
+              }
+            )
+            (
+              withRadarrAnime (
+                withSonarrAnime (
+                  removeAttrs perService [
+                    "seerr"
+                    "cleanuparr"
+                  ]
+                )
+              )
+            );
         extraOptions = fields;
         inherit fieldRenames;
       };
@@ -264,6 +294,7 @@ rec {
       omitFields ? [ ],
       fieldRenames ? { },
       seerr ? null,
+      cleanuparr ? null,
     }:
     let
       allPerService = withRadarrAnime (withSonarrAnime perService);
@@ -375,6 +406,31 @@ rec {
             '';
           };
         };
+
+        cleanuparrBlock = optionalAttrs (cleanuparr != null) {
+          cleanuparr = mkOption {
+            type = types.submodule {
+              options =
+                mapAttrs (overrideOption "cleanuparr") (
+                  filterAttrs (name: _: elem name ([ "name" ] ++ cleanuparr.mappedFields or [ ])) fieldOptions
+                )
+                // resolve (cleanuparr.fields or { }) config
+                // genAttrs cleanuparrEvents (e: triggerOption false "Whether to notify on ${e} from Cleanuparr.")
+                // {
+                  enable = mkOption {
+                    type = types.bool;
+                    default = false;
+                    description = "Whether to configure this notification on Cleanuparr.";
+                  };
+                };
+            };
+            default = { };
+            description = ''
+              Settings and events for Cleanuparr's ${cleanuparr.provider} provider. Fields set here override the
+              connector-level ones for Cleanuparr only.
+            '';
+          };
+        };
       in
       {
         inherit imports;
@@ -428,6 +484,15 @@ rec {
             description = "How this connector maps onto a Seerr notification agent.";
           };
 
+          _cleanuparr = mkOption {
+            type = types.nullOr types.raw;
+            readOnly = true;
+            internal = true;
+            visible = false;
+            default = cleanuparr;
+            description = "How this connector maps onto a Cleanuparr notification provider.";
+          };
+
           _removedOptions = mkOption {
             type = types.attrsOf types.str;
             readOnly = true;
@@ -447,6 +512,7 @@ rec {
         ) allRemovedOptions
         // concatMapAttrs serviceBlock allPerService
         // seerrBlock
+        // cleanuparrBlock
         // fieldOptions;
       }
     );

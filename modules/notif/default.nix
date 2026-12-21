@@ -305,6 +305,7 @@ let
 in
 {
   imports = [
+    ./cleanuparr.nix
     ./options.nix
     ./seerr.nix
   ];

@@ -10,6 +10,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - `nixflix.cleanuparr` runs [Cleanuparr](https://github.com/Cleanuparr/Cleanuparr), which removes stalled, failed and unwanted downloads. Nixflix creates its account from `username` and `password`, sets its `apiKey`, and configures its general settings, its *arr instances and its download clients. The instances default to the Sonarr, Radarr and Lidarr instances that Nixflix runs, and the download clients to those enabled in `nixflix.downloadarr`. It uses `nixflix.postgres` when that is enabled
 - `nixflix.cleanuparr.settings` configures the queue cleaner, download cleaner, malware blocker, Seeker and blacklist sync of Cleanuparr. `queueRules` declares its stall and slow rules, `downloadClients.<name>` its seeding rules and its unlinked, dead torrent and orphaned file settings, and `arrs.<type>.instances.<name>.seeker` the Seeker settings of each instance
+- `nixflix.notif` can target Cleanuparr, with a `cleanuparr` block in its Discord, Telegram, Gotify, ntfy, Pushover, Notifiarr and Apprise connectors and an option for each of Cleanuparr's notification events. Cleanuparr's notification providers that are not declared are deleted
 
 ### Fixed
 

@@ -101,6 +101,12 @@ in
           };
         };
 
+        notif.gotify = {
+          server = "http://127.0.0.1:9";
+          appToken = secret "GotifyToken";
+          cleanuparr.enable = true;
+        };
+
         notif.discord = {
           webHookUrl = secretPath "discord-url" "https://discord.example/api/webhooks/1/${marker}DiscordUrl";
           seerr.enable = true;
