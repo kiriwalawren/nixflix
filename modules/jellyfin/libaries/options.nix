@@ -1,6 +1,10 @@
 { config, lib, ... }:
 with lib;
 let
+  animeDirs =
+    optionals (config.nixflix.sonarr-anime.enable or false) config.nixflix.sonarr-anime.mediaDirs
+    ++ optionals (config.nixflix.sonarr.enable or false) config.nixflix.sonarr.animeMediaDirs;
+
   typeOptionsModule = types.submodule {
     options = {
       type = mkOption {
@@ -498,9 +502,9 @@ in
       ];
     };
 
-    Anime = mkIf (config.nixflix.sonarr-anime.enable or false) {
+    Anime = mkIf (animeDirs != [ ]) {
       collectionType = "tvshows";
-      paths = config.nixflix.sonarr-anime.mediaDirs;
+      paths = animeDirs;
 
       typeOptions = [
         {

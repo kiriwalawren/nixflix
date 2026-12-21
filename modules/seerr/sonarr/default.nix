@@ -15,6 +15,22 @@ let
 
   sanitizeName = name: builtins.replaceStrings [ " " "-" ] [ "_" "_" ] name;
 
+  recyclarrProfiles = optionals nixflix.recyclarr.enable nixflix.recyclarr.cleanupUnmanagedProfiles.managedProfiles;
+
+  firstProfile =
+    anime:
+    let
+      isAnime = ''.name | ascii_downcase | contains("anime")'';
+      match = if anime then isAnime else "${isAnime} | not";
+    in
+    escapeShellArgs [
+      "--argjson"
+      "recyclarr"
+      (builtins.toJSON recyclarrProfiles)
+      "-c"
+      "[(.profiles[] | select(.name | IN($recyclarr[])) | select(${match})), (.profiles[] | select(${match})), .profiles[0]] | first"
+    ];
+
   mkSonarrConfigScript =
     sonarrName: sonarrCfg:
     let
@@ -72,9 +88,9 @@ let
           ''
         else
           ''
-            # Use first available profile
-            PROFILE_ID=$(echo "$TEST_BODY" | ${pkgs.jq}/bin/jq -r '.profiles[0].id')
-            PROFILE_NAME=$(echo "$TEST_BODY" | ${pkgs.jq}/bin/jq -r '.profiles[0].name')
+            PROFILE=$(echo "$TEST_BODY" | ${pkgs.jq}/bin/jq ${firstProfile false})
+            PROFILE_ID=$(echo "$PROFILE" | ${pkgs.jq}/bin/jq -r '.id')
+            PROFILE_NAME=$(echo "$PROFILE" | ${pkgs.jq}/bin/jq -r '.name')
           ''
       }
 
@@ -107,9 +123,10 @@ let
           ''
         else
           ''
-            # Use same profile for anime as regular
-            ANIME_PROFILE_ID="$PROFILE_ID"
-            ANIME_PROFILE_NAME="$PROFILE_NAME"
+            ANIME_PROFILE=$(echo "$TEST_BODY" | ${pkgs.jq}/bin/jq ${firstProfile true})
+            ANIME_PROFILE_ID=$(echo "$ANIME_PROFILE" | ${pkgs.jq}/bin/jq -r '.id')
+            ANIME_PROFILE_NAME=$(echo "$ANIME_PROFILE" | ${pkgs.jq}/bin/jq -r '.name')
+            echo "Using anime quality profile: $ANIME_PROFILE_NAME (ID: $ANIME_PROFILE_ID)"
           ''
       }
 

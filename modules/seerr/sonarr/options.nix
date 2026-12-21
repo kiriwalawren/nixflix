@@ -35,7 +35,7 @@ let
       activeProfileName = mkOption {
         type = types.nullOr types.str;
         default = null;
-        description = "Quality profile name. Defaults to first available quality profile in Seerr.";
+        description = "Quality profile name. Defaults to the first profile without `anime` in its name, preferring those Recyclarr manages, or the first profile if all of them have it.";
       };
 
       activeDirectory = mkOption {
@@ -48,7 +48,7 @@ let
       activeAnimeProfileName = mkOption {
         type = types.nullOr types.str;
         default = null;
-        description = "Anime quality profile name.";
+        description = "Anime quality profile name. Defaults to the first profile with `anime` in its name, preferring those Recyclarr manages, or the first profile if none has it.";
       };
 
       activeAnimeDirectory = mkOption {
@@ -121,9 +121,13 @@ let
         inherit (config.nixflix.sonarr.config) apiKey;
         baseUrl = config.nixflix.sonarr.config.hostConfig.urlBase;
         activeDirectory = head (config.nixflix.sonarr.mediaDirs or [ "/data/media/tv" ]);
-        activeAnimeDirectory = head (config.nixflix.sonarr.mediaDirs or [ "/data/media/tv" ]);
+        activeAnimeDirectory = head (
+          (config.nixflix.sonarr.animeMediaDirs or [ ])
+          ++ (config.nixflix.sonarr.mediaDirs or [ "/data/media/tv" ])
+        );
         seriesType = "standard";
-        animeSeriesType = "standard";
+        animeSeriesType =
+          if (config.nixflix.sonarr.animeMediaDirs or [ ]) != [ ] then "anime" else "standard";
         isDefault = true;
         externalUrl =
           if config.nixflix.reverseProxy.enable then

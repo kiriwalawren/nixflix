@@ -19,15 +19,21 @@ in
       type = lib.mkDefault "series";
     };
 
-    quality_profiles = lib.mkDefault [
-      {
-        trash_id =
-          if cfg.sonarrQuality == "4K" then
-            "dfa5eaae7894077ad6449169b6eb03e0" # WEB-2160p (Alternative)
-          else
-            "9d142234e45d6143785ac55f5a9e8dc9"; # WEB-1080p (Alternative)
+    quality_profiles = lib.mkDefault (
+      [
+        {
+          trash_id =
+            if cfg.sonarrQuality == "4K" then
+              "dfa5eaae7894077ad6449169b6eb03e0" # WEB-2160p (Alternative)
+            else
+              "9d142234e45d6143785ac55f5a9e8dc9"; # WEB-1080p (Alternative)
+          reset_unmatched_scores.enabled = true;
+        }
+      ]
+      ++ lib.optional (config.nixflix.sonarr.animeMediaDirs != [ ]) {
+        trash_id = "20e0fc959f1f1704bed501f23bdae76f"; # [Anime] Remux-1080p
         reset_unmatched_scores.enabled = true;
       }
-    ];
+    );
   };
 }

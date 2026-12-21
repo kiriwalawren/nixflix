@@ -227,6 +227,14 @@ pkgs.testers.runNixOSTest {
     machine.wait_for_unit("seerr-libraries.service", timeout=300)
     machine.succeed("systemctl start seerr-radarr.service")
     machine.wait_for_unit("seerr-radarr.service", timeout=300)
+    sonarr_api = "curl -sf -H 'X-Api-Key: sonarr222222222222222222222222222' http://127.0.0.1:8989/api/v3/qualityprofile"
+    machine.wait_for_unit("sonarr-ready.target", timeout=300)
+    anime_profile = json.loads(machine.succeed(f"{sonarr_api}/1"))
+    del anime_profile["id"]
+    anime_profile["name"] = "[Anime] Remux-1080p"
+    machine.succeed(f"{sonarr_api} -X POST -H 'Content-Type: application/json' -d '{json.dumps(anime_profile)}'")
+    sonarr_profiles = {p["name"]: p["id"] for p in json.loads(machine.succeed(sonarr_api))}
+
     machine.succeed("systemctl start seerr-sonarr.service")
     machine.wait_for_unit("seerr-sonarr.service", timeout=300)
 
@@ -335,6 +343,8 @@ pkgs.testers.runNixOSTest {
     assert sonarr['syncEnabled'] == False, f"Expected syncEnabled False, got {sonarr.get('syncEnabled')}"
     assert sonarr['preventSearch'] == False, f"Expected preventSearch False, got {sonarr.get('preventSearch')}"
     assert sonarr['activeDirectory'] == '/media/tv', f"Expected activeDirectory '/media/tv', got {sonarr.get('activeDirectory')}"
+    assert sonarr['activeAnimeProfileId'] == sonarr_profiles["[Anime] Remux-1080p"], f"Expected the anime profile for anime, got {sonarr.get('activeAnimeProfileName')}"
+    assert "anime" not in sonarr['activeProfileName'].lower(), f"Expected a profile without anime in its name for TV, got {sonarr.get('activeProfileName')}"
 
     # Find Sonarr Anime instance
     sonarr_anime = [s for s in sonarr_instances if s['name'] == 'Sonarr Anime']

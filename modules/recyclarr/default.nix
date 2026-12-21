@@ -101,6 +101,8 @@ in
         - 4k creates a quality profile named "WEB-2160p (Alternative)"
         - 1080p creates a quality profile named "WEB-1080p (Alternative)"
 
+        When `nixflix.sonarr.animeMediaDirs` is set, the sonarr instance also gets "[Anime] Remux-1080p".
+
         If you want Seerr to use these, you'll have to configure them manually.
 
         Complex configurations can be manually applied using `nixflix.recyclarr.config.sonarr.sonarr`.
@@ -126,15 +128,21 @@ in
           ++ optional (cfg.radarrQuality == "1080p") "[SQP] SQP-1 (1080p)"
           ++ optional (cfg.sonarrQuality == "4K") "WEB-2160p (Alternative)"
           ++ optional (cfg.sonarrQuality == "1080p") "WEB-1080p (Alternative)"
-          ++ optional config.nixflix.sonarr-anime.enable "[Anime] Remux-1080p"
-          ++ optional config.nixflix.radarr-anime.enable "[Anime] Remux-1080p";
+          ++ optional (
+            config.nixflix.sonarr-anime.enable
+            || config.nixflix.radarr-anime.enable
+            || config.nixflix.sonarr.animeMediaDirs != [ ]
+          ) "[Anime] Remux-1080p";
         defaultText = literalExpression ''
           optional (cfg.radarrQuality == "4K") "[SQP] SQP-1 (2160p)"
           ++ optional (cfg.radarrQuality == "1080p") "[SQP] SQP-1 (1080p)"
           ++ optional (cfg.sonarrQuality == "4K") "WEB-2160p (Alternative)"
           ++ optional (cfg.sonarrQuality == "1080p") "WEB-1080p (Alternative)"
-          ++ optional config.nixflix.sonarr-anime.enable "[Anime] Remux-1080p"
-          ++ optional config.nixflix.radarr-anime.enable "[Anime] Remux-1080p";
+          ++ optional (
+            config.nixflix.sonarr-anime.enable
+            || config.nixflix.radarr-anime.enable
+            || config.nixflix.sonarr.animeMediaDirs != [ ]
+          ) "[Anime] Remux-1080p";
         '';
         example = [ "My Custom Profile" ];
         description = ''

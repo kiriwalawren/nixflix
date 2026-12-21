@@ -10,6 +10,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - `nixflix.<sonarr|radarr>.config.releaseProfiles` declares release profiles in Sonarr, Radarr and their anime instances, with `required` and `ignored` terms and tags by label. They are applied by the new `<app>-releaseprofiles` service, and profiles added in the UI are deleted unless they are declared. Lidarr is not supported, because its release profiles have no name to match them by
 - `nixflix.<sonarr|radarr|lidarr>.config.importLists` declares import lists, such as a Plex watchlist, in every Starr app that manages media. A list's quality profile (and Lidarr's metadata profile) is chosen by name, its tags by label, and any other attribute sets the field or property of that name, also from a `_secret` file. `enabled = false` saves a list without using it. They are applied by the new `<app>-importlists` service, which runs after Recyclarr so that a list can use a profile that Recyclarr creates. Import lists added in the UI are deleted unless they are declared
+- `nixflix.sonarr.animeMediaDirs` keeps anime in the main Sonarr instead of in `nixflix.sonarr-anime`. Its folders are root folders of Sonarr, Jellyfin gets an `Anime` library for them with the AniDB plugin, Recyclarr adds the "[Anime] Remux-1080p" profile, and Seerr adds requested anime to the first one as series of type `anime`. Seerr cannot send anime to another Sonarr, so this is how anime requests get anime settings automatically
+
+### Changed
+
+- Seerr's Sonarr servers no longer default to the first quality profile. Without `activeProfileName`, TV gets the first profile without `anime` in its name, and without `activeAnimeProfileName`, anime gets the first profile with it. Profiles Recyclarr manages come first, and the first profile is still used when none matches
+
+### Fixed
+
+- Fix `nixflix.recyclarr.cleanupUnmanagedProfiles` deleting "[Anime] Remux-1080p" from Sonarr when only `nixflix.sonarr.animeMediaDirs` uses it
 
 ## [7.1.0] - 2026-12-20
 
