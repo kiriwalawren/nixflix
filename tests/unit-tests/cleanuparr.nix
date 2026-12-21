@@ -220,4 +220,47 @@ in
       ${check "mkForce leaves the defaults out" (forced == { })}
       echo 'PASS: cleanuparr-defaults-merge' > $out
     '';
+
+  cleanuparr-notif-required =
+    let
+      failed = map (a: a.message) (
+        lib.filter (a: !a.assertion)
+          (eval {
+            notif.notifiarr = {
+              apiKey = "key";
+              cleanuparr.enable = true;
+            };
+          }).assertions
+      );
+    in
+    pkgs.runCommand "unit-test-cleanuparr-notif-required" { } ''
+      ${check "a missing Cleanuparr-only field fails the build" (
+        lib.any (lib.hasInfix "nixflix.notif.notifiarr.cleanuparr.channelId") failed
+      )}
+      echo 'PASS: cleanuparr-notif-required' > $out
+    '';
+
+  cleanuparr-notif-payload =
+    let
+      script =
+        (eval {
+          notif.ntfy = {
+            topics = [ "downloads" ];
+            accessToken._secret = "/run/secrets/ntfy";
+            cleanuparr = {
+              enable = true;
+              onStalledStrike = true;
+            };
+          };
+        }).systemd.services.cleanuparr-notifications.script;
+    in
+    pkgs.runCommand "unit-test-cleanuparr-notif-payload" { nativeBuildInputs = [ pkgs.jq ]; } ''
+      payload=$(grep -o "/nix/store/[a-z0-9]*-cleanuparr-notification.json" ${pkgs.writeText "script" script} | head -1)
+      jq -e '.authenticationType == "AccessToken"' "$payload"
+      jq -e '.onStalledStrike == true and .onSlowStrike == false' "$payload"
+      jq -e '.topics == ["downloads"] and .name == "ntfy.sh" and .isEnabled' "$payload"
+      jq -e 'has("accessToken") | not' "$payload"
+      grep -q -- '--rawfile' ${pkgs.writeText "script" script}
+      echo 'PASS: cleanuparr-notif-payload' > $out
+    '';
 }

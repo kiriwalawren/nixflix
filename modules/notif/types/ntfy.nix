@@ -142,6 +142,37 @@ mkOption {
       ];
     };
 
+    cleanuparr = {
+      provider = "Ntfy";
+      mappedFields = [
+        "serverUrl"
+        "topics"
+        "ntfyTags"
+        "userName"
+        "password"
+        "accessToken"
+        "priority"
+      ];
+      toCleanuparr = r: {
+        inherit (r)
+          serverUrl
+          topics
+          password
+          accessToken
+          priority
+          ;
+        tags = r.ntfyTags;
+        username = r.userName;
+        authenticationType =
+          if r.accessToken != null then
+            "AccessToken"
+          else if r.userName != null then
+            "BasicAuth"
+          else
+            "None";
+      };
+      required = _: [ "serverUrl" ];
+    };
     perService = mapAttrs (_: t: { triggers = t; }) triggers;
     removedOptions = {
       triggers = "Use the boolean trigger options in each service block instead, for example `nixflix.notif.ntfy.sonarr.onGrab = false;`.";

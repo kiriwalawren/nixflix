@@ -109,6 +109,25 @@ pkgs.testers.runNixOSTest {
           };
         };
 
+        notif = {
+          discord = {
+            webHookUrl._secret = pkgs.writeText "discord-url" "https://discord.com/api/webhooks/1/token";
+            cleanuparr = {
+              enable = true;
+              onStalledStrike = true;
+            };
+          };
+          gotify = {
+            server = "http://127.0.0.1:9";
+            appToken = "gotifyToken";
+            cleanuparr = {
+              enable = true;
+              name = "Gotify alerts";
+              onDownloadCleaned = true;
+            };
+          };
+        };
+
         sonarr = arr "sonarr" 8989;
         radarr = arr "radarr" 7878;
 
@@ -252,6 +271,19 @@ pkgs.testers.runNixOSTest {
         assert orphaned["enabled"] is False and orphaned["orphanedDirectory"] == "/data/downloads/orphaned", orphaned
         seeding = sorted(get(machine, f"/api/seeding-rules/{qbit}"), key=lambda r: r["priority"])
         assert [r["name"] for r in seeding] == ["TV", "Movies"], seeding
+
+    with subtest("Notification providers come from nixflix.notif, and undeclared ones are deleted"):
+        providers = {p["name"]: p for p in get(machine, "/api/configuration/notification_providers")["providers"]}
+        assert sorted(providers) == ["Discord", "Gotify alerts"], providers
+        discord = providers["Discord"]
+        assert discord["type"] == "Discord" and discord["configuration"]["username"] == "Cleanuparr", discord
+        assert discord["events"]["onStalledStrike"] is True and discord["events"]["onSlowStrike"] is False, discord
+        assert providers["Gotify alerts"]["events"]["onDownloadCleaned"] is True, providers
+        api(machine, "POST", "/api/configuration/notification_providers/Gotify", {
+            "name": "Manual", "serverUrl": "http://127.0.0.1:9", "applicationToken": "manual",
+        })
+        machine.succeed("systemctl restart cleanuparr-notifications")
+        assert names(get(machine, "/api/configuration/notification_providers")["providers"]) == ["Discord", "Gotify alerts"]
 
     with subtest("Restarting Cleanuparr keeps its account and applies the settings again"):
         api(machine, "PUT", "/api/configuration/general", {"dryRun": False})
