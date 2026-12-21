@@ -13,6 +13,7 @@ in
   imports = [
     ./aurral
     ./caddy.nix
+    ./cleanuparr
     ./downloadarr
     ./flaresolverr.nix
     ./globals.nix
