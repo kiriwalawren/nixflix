@@ -14,15 +14,18 @@ let
   inherit (import ./utils.nix { inherit lib pkgs serviceName; })
     usesMediaDirs
     isLidarr
+    isRadarr
     capitalizedName
     mkSecureCurl
     ;
   jq = "${pkgs.jq}/bin/jq";
   curlArgs = "-Sf --max-time 25";
+  enabledProperty = if isRadarr then "enabled" else "enableAutomaticAdd";
 
   # Options that Nixflix turns into other properties, and does not send as they are
   modelled = [
     "name"
+    "enabled"
     "implementationName"
     "qualityProfile"
     "metadataProfile"
@@ -39,6 +42,15 @@ in
             name = mkOption {
               type = types.strMatching ".+";
               description = "Name of the import list. It identifies the list, so it must be unique.";
+            };
+            enabled = mkOption {
+              type = types.bool;
+              default = true;
+              description = ''
+                Whether ${capitalizedName} adds items from the list. This sets the `${enabledProperty}` property.
+                ${capitalizedName} tests an enabled list against its source when it creates it, and does not save the list
+                when that fails.
+              '';
             };
             implementationName = mkOption {
               type = types.str;
@@ -82,7 +94,6 @@ in
             implementationName = "Plex Watchlist";
             accessToken = { _secret = "/run/secrets/plex-token"; };
             qualityProfile = "HD-1080p";
-            enableAutomaticAdd = true;
             searchForMissingEpisodes = true;
             shouldMonitor = "all";
           }
@@ -93,7 +104,7 @@ in
 
         Any other attribute of an entry is sent to ${capitalizedName}. If the schema of `implementationName` has a field
         with that name (for example `accessToken`), it sets that field; otherwise it sets the property of that name (for
-        example `enableAutomaticAdd` or `shouldMonitor`). Any attribute may be set to `{ _secret = /path/to/file; }`
+        example `minRefreshInterval`). Any attribute may be set to `{ _secret = /path/to/file; }`
         to read its value from a file at runtime. Settings that are not set keep ${capitalizedName}'s default.
 
         The field names of an `implementationName` can be listed with:
@@ -102,8 +113,8 @@ in
         sudo curl -s --variable key@</path/to/${serviceName}/api_key> --expand-header "X-Api-Key: {{key:trim}}" "http://127.0.0.1:${toString cfg.config.hostConfig.port}/api/${cfg.config.apiVersion}/importlist/schema" | jq '.[] | select(.implementationName=="<implementationName>") | .fields'
         ```
 
-        The service runs every hour, as ${capitalizedName} tests a list against its source, such as plex.tv, when
-        it is saved. Import lists that are not listed here are deleted, also when this is empty.
+        The service runs every hour, so that a list whose profile Recyclarr creates later is applied. Import lists
+        that are not listed here are deleted, also when this is empty.
       '';
     };
   };
@@ -220,7 +231,9 @@ in
         ${concatMapStringsSep "\n" (
           list:
           let
-            overrides = filterAttrs (_: v: v != null) (removeAttrs list modelled);
+            overrides = filterAttrs (_: v: v != null) (removeAttrs list modelled) // {
+              ${enabledProperty} = list.enabled;
+            };
             overridesJson = builtins.toJSON (secrets.stripSecretRefs overrides);
             jqSecrets = secrets.mkNestedJqSecretArgs overrides;
           in
@@ -271,7 +284,7 @@ in
                 LIST_ID=$(echo "$EXISTING" | ${jq} -r '.id')
                 ${
                   mkSecureCurl cfg.config.apiKey {
-                    url = "$BASE_URL/importlist/$LIST_ID";
+                    url = "$BASE_URL/importlist/$LIST_ID?forceSave=true";
                     method = "PUT";
                     headers = {
                       "Content-Type" = "application/json";
@@ -284,7 +297,7 @@ in
               else
                 ${
                   mkSecureCurl cfg.config.apiKey {
-                    url = "$BASE_URL/importlist";
+                    url = "$BASE_URL/importlist?forceSave=true";
                     method = "POST";
                     headers = {
                       "Content-Type" = "application/json";

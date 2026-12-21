@@ -41,7 +41,7 @@ let
       implementationName = "Plex Watchlist";
       accessToken._secret = token;
       qualityProfile = "HD-1080p";
-      enableAutomaticAdd = true;
+      shouldMonitor = "all";
       tags = [
         "existing"
         "new"
@@ -49,6 +49,7 @@ let
     }
     {
       name = "Other Sonarr";
+      enabled = false;
       implementationName = "Sonarr";
       baseUrl = "http://other:8989";
       qualityProfile = "HD-1080p";
@@ -210,13 +211,15 @@ in
           echo "PASS: $1"
         }
         field() { jq -r --arg n "$1" '.fields[] | select(.name == $n) | .value'; }
-        UPDATED=$(body "PUT /importlist/8")
-        CREATED=$(body "POST /importlist")
+        UPDATED=$(body "PUT /importlist/8?forceSave=true")
+        CREATED=$(body "POST /importlist?forceSave=true")
 
         expect "the undeclared list is deleted, and nothing else" '[ "$(grep ^DELETE "$REQUESTS")" = "DELETE /importlist/7 " ]'
         expect "the existing list is updated in place" '[ -n "$UPDATED" ]'
         expect "the secret is read from its file, without its newline" '[ "$(echo "$UPDATED" | field accessToken)" = secret-token ]'
-        expect "an attribute that is not a schema field sets the property" 'echo "$UPDATED" | jq -e ".enableAutomaticAdd == true"'
+        expect "an attribute that is not a schema field sets the property" 'echo "$UPDATED" | jq -e ".shouldMonitor == \"all\""'
+        expect "a list is enabled by default" 'echo "$UPDATED" | jq -e ".enableAutomaticAdd == true"'
+        expect "a list can be disabled" 'echo "$CREATED" | jq -e ".enableAutomaticAdd == false"'
         expect "the quality profile is resolved by name" 'echo "$UPDATED" | jq -e ".qualityProfileId == 4"'
         expect "tags are resolved by label, and missing ones are created" 'echo "$UPDATED" | jq -e ".tags == [2, 9]" && grep -qx "POST /tag {\"label\":\"new\"}" "$REQUESTS"'
         expect "the root folder defaults to the first media dir" 'echo "$UPDATED" | jq -e ".rootFolderPath == \"/media/tv\""'

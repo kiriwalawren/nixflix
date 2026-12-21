@@ -373,6 +373,7 @@ pkgsUnfree.testers.runNixOSTest {
     any_profile = next(p["id"] for p in sonarr("qualityprofile") if p["name"] == "Any")
     tags = {t["label"]: t["id"] for t in sonarr("tag")}
     assert imported["qualityProfileId"] == any_profile, "quality profile not resolved by name"
+    assert imported["enableAutomaticAdd"], "list not enabled"
     assert imported["rootFolderPath"] == "/media/tv", "root folder not defaulted to the media dir"
     assert imported["tags"] == [tags["imported"]], "imported tag not created and applied"
     fields = {f["name"]: f.get("value") for f in imported["fields"]}
