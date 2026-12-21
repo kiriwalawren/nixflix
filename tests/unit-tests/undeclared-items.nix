@@ -46,7 +46,10 @@ let
   );
 
   some = servicesWith {
-    radarr.config.rootFolders = lib.mkForce [ { path = "/declared"; } ];
+    radarr.config = {
+      rootFolders = lib.mkForce [ { path = "/declared"; } ];
+      releaseProfiles = [ { name = "Declared"; } ];
+    };
     jellyfin = {
       libraries = lib.mkForce {
         Declared = {
@@ -289,6 +292,7 @@ in
         "${arr}-downloadclients"
         "${arr}-notifications"
       ]) arrs
+      ++ map (arr: "${arr}-releaseprofiles") (lib.remove "lidarr" arrs)
       ++ [
         "prowlarr-downloadclients"
         "prowlarr-notifications"
@@ -330,6 +334,21 @@ in
     expected = [
       "/api/v3/notification/7"
       "/api/v3/notification/8"
+    ];
+  };
+  undeclared-release-profiles = {
+    from = some;
+    unit = "radarr-releaseprofiles";
+    responses = arrResponses "releaseprofile";
+    expected = [ "/api/v3/releaseprofile/7" ];
+  };
+  empty-release-profiles = {
+    from = nothing;
+    unit = "sonarr-releaseprofiles";
+    responses = arrResponses "releaseprofile";
+    expected = [
+      "/api/v3/releaseprofile/7"
+      "/api/v3/releaseprofile/8"
     ];
   };
   undeclared-jellyfin-libraries = {
