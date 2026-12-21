@@ -15,6 +15,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Changed
 
 - Seerr's Sonarr servers no longer default to the first quality profile. Without `activeProfileName`, TV gets the first profile without `anime` in its name, and without `activeAnimeProfileName`, anime gets the first profile with it. Profiles Recyclarr manages come first, and the first profile is still used when none matches
+- Seerr's Radarr servers no longer default to the first quality profile either. Without `activeProfileName`, they get the first profile without `anime` in its name, with the profiles Recyclarr manages first, so a fresh Radarr's `Any` is not picked over Recyclarr's
 
 ### Fixed
 

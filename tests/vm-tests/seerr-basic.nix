@@ -225,6 +225,12 @@ pkgs.testers.runNixOSTest {
     machine.wait_for_unit("seerr-jellyfin.service", timeout=300)
     machine.succeed("systemctl start seerr-libraries.service")
     machine.wait_for_unit("seerr-libraries.service", timeout=300)
+    radarr_api = "curl -sf -H 'X-Api-Key: radarr333333333333333333333333333' http://127.0.0.1:7878/api/v3/qualityprofile"
+    machine.wait_for_unit("radarr-ready.target", timeout=300)
+    first_profile = json.loads(machine.succeed(radarr_api))[0]
+    first_profile["name"] = "[Anime] Remux-1080p"
+    machine.succeed(f"{radarr_api}/{first_profile['id']} -X PUT -H 'Content-Type: application/json' -d '{json.dumps(first_profile)}'")
+
     machine.succeed("systemctl start seerr-radarr.service")
     machine.wait_for_unit("seerr-radarr.service", timeout=300)
     sonarr_api = "curl -sf -H 'X-Api-Key: sonarr222222222222222222222222222' http://127.0.0.1:8989/api/v3/qualityprofile"
@@ -320,6 +326,7 @@ pkgs.testers.runNixOSTest {
     assert radarr['syncEnabled'] == False, f"Expected syncEnabled False, got {radarr.get('syncEnabled')}"
     assert radarr['preventSearch'] == False, f"Expected preventSearch False, got {radarr.get('preventSearch')}"
     assert radarr['activeDirectory'] == '/media/movies', f"Expected activeDirectory '/media/movies', got {radarr.get('activeDirectory')}"
+    assert "anime" not in radarr['activeProfileName'].lower(), f"Expected a profile without anime in its name for movies, got {radarr.get('activeProfileName')}"
     assert radarr['minimumAvailability'] in ['announced', 'inCinemas', 'released'], f"Expected valid minimumAvailability, got {radarr.get('minimumAvailability')}"
 
     # Validate Sonarr configuration

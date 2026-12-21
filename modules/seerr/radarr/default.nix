@@ -15,6 +15,8 @@ let
 
   sanitizeName = name: builtins.replaceStrings [ " " "-" ] [ "_" "_" ] name;
 
+  firstProfile = import ../firstProfile.nix { inherit lib nixflix; };
+
   mkRadarrConfigScript =
     radarrName: radarrCfg:
     let
@@ -72,9 +74,9 @@ let
           ''
         else
           ''
-            # Use first available profile
-            PROFILE_ID=$(echo "$TEST_BODY" | ${pkgs.jq}/bin/jq -r '.profiles[0].id')
-            PROFILE_NAME=$(echo "$TEST_BODY" | ${pkgs.jq}/bin/jq -r '.profiles[0].name')
+            PROFILE=$(echo "$TEST_BODY" | ${pkgs.jq}/bin/jq ${firstProfile false})
+            PROFILE_ID=$(echo "$PROFILE" | ${pkgs.jq}/bin/jq -r '.id')
+            PROFILE_NAME=$(echo "$PROFILE" | ${pkgs.jq}/bin/jq -r '.name')
           ''
       }
 

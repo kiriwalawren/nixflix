@@ -15,21 +15,7 @@ let
 
   sanitizeName = name: builtins.replaceStrings [ " " "-" ] [ "_" "_" ] name;
 
-  recyclarrProfiles = optionals nixflix.recyclarr.enable nixflix.recyclarr.cleanupUnmanagedProfiles.managedProfiles;
-
-  firstProfile =
-    anime:
-    let
-      isAnime = ''.name | ascii_downcase | contains("anime")'';
-      match = if anime then isAnime else "${isAnime} | not";
-    in
-    escapeShellArgs [
-      "--argjson"
-      "recyclarr"
-      (builtins.toJSON recyclarrProfiles)
-      "-c"
-      "[(.profiles[] | select(.name | IN($recyclarr[])) | select(${match})), (.profiles[] | select(${match})), .profiles[0]] | first"
-    ];
+  firstProfile = import ../firstProfile.nix { inherit lib nixflix; };
 
   mkSonarrConfigScript =
     sonarrName: sonarrCfg:
