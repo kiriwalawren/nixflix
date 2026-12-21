@@ -99,6 +99,15 @@ let
   # Started by a timer and not while setting up the app
   onTimer = name: config.systemd.timers ? ${name} && (services.${name}.wantedBy == [ ]);
 
+  # Exception to ADR 0001: import lists must not add media before Recyclarr, which itself runs after <app>-ready
+  runsAfterRecyclarr =
+    name: unit:
+    name == "${appOf name}-importlists"
+    && lib.all (target: lib.elem target unit.after && lib.elem target unit.requires) [
+      "${appOf name}-ready.target"
+      "recyclarr-ready.target"
+    ];
+
   scriptsOf =
     unit:
     [ unit.script ]
@@ -181,6 +190,7 @@ in
             name: unit:
             !preparesApp name unit
             && !onTimer name
+            && !runsAfterRecyclarr name unit
             && !lib.any
               (target: lib.elem target unit.before && lib.elem target (unit.requiredBy ++ unit.wantedBy))
               [

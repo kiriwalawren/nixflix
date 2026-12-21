@@ -59,6 +59,7 @@ in
   imports = [
     (import ./delayProfiles.nix { inherit serviceName; })
     (import ./hostConfig.nix { inherit serviceName; })
+    (import ./importLists.nix { inherit serviceName; })
     (import ./mediaManagement.nix { inherit serviceName; })
     (import ./mediaDirs.nix { inherit serviceName; })
     (import ./metadata.nix { inherit serviceName; })
