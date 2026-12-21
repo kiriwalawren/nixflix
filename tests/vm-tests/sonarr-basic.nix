@@ -360,7 +360,7 @@ pkgsUnfree.testers.runNixOSTest {
     print("Release profiles configured successfully!")
 
     # Check that the import list was created with its profile, root folder and tag
-    machine.wait_for_unit("sonarr-ready.target", timeout=120)
+    machine.wait_for_unit("sonarr-importlists.service", timeout=120)
     def sonarr(path):
         return json.loads(machine.succeed(
             "curl -s -H 'X-Api-Key: 0123456789abcdef0123456789abcdef' "
@@ -390,7 +390,7 @@ pkgsUnfree.testers.runNixOSTest {
         "curl -sf -H 'X-Api-Key: 0123456789abcdef0123456789abcdef' -H 'Content-Type: application/json' "
         f"-d {shlex.quote(json.dumps(by_hand))} http://127.0.0.1:8989/api/v3/importlist?forceSave=true"
     )
-    machine.succeed("systemctl start sonarr-importlists.service")
+    machine.succeed("systemctl restart sonarr-importlists.service")
     names = sorted(l["name"] for l in sonarr("importlist"))
     assert names == ["This Sonarr"], f"Undeclared import list not deleted: {names}"
     print("Import lists configured successfully!")

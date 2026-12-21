@@ -218,7 +218,7 @@ pkgsUnfree.testers.runNixOSTest {
     assert release_profiles[0]["ignored"] == ["CAM"], "ignored not set"
     assert release_profiles[0]["tags"] == [tags["family"]], "family tag not created and applied"
 
-    machine.wait_for_unit("radarr-ready.target", timeout=120)
+    machine.wait_for_unit("radarr-importlists.service", timeout=120)
     import_lists = json.loads(machine.succeed(
         "curl -s -H 'X-Api-Key: abcd1234abcd1234abcd1234abcd1234' "
         "http://127.0.0.1:7878/api/v3/importlist"

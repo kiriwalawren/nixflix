@@ -7,7 +7,6 @@
 }:
 with lib;
 let
-  ready = import ../../lib/readyTargets.nix { app = serviceName; };
   mkRetry = import ../../lib/mkRetry.nix { inherit lib; };
   secrets = import ../../lib/secrets { inherit lib; };
   cfg = config.nixflix.${serviceName};
@@ -20,6 +19,12 @@ let
     ;
   jq = "${pkgs.jq}/bin/jq";
   curlArgs = "-Sf --max-time 25";
+  # Recyclarr creates quality profiles after <app>-ready, so this service waits for both and is not part of <app>-ready
+  dependencies = [
+    "${serviceName}.service"
+    "${serviceName}-ready.target"
+  ]
+  ++ optional config.nixflix.recyclarr.enable "recyclarr-ready.target";
   enabledProperty = if isRadarr then "enabled" else "enableAutomaticAdd";
 
   # Options that Nixflix turns into other properties, and does not send as they are
@@ -61,8 +66,8 @@ in
               type = types.str;
               example = "HD-1080p";
               description = ''
-                Name of the quality profile for items the list adds. A list whose profile does not exist yet, such as one
-                that Recyclarr creates later, is skipped with a warning and applied on a later run.
+                Name of the quality profile for items the list adds. It may be one that Recyclarr creates. A list whose
+                profile does not exist is skipped with a warning.
               '';
             };
             rootFolderPath = mkOption {
@@ -113,8 +118,7 @@ in
         sudo curl -s --variable key@</path/to/${serviceName}/api_key> --expand-header "X-Api-Key: {{key:trim}}" "http://127.0.0.1:${toString cfg.config.hostConfig.port}/api/${cfg.config.apiVersion}/importlist/schema" | jq '.[] | select(.implementationName=="<implementationName>") | .fields'
         ```
 
-        The service runs every hour, so that a list whose profile Recyclarr creates later is applied. Import lists
-        that are not listed here are deleted, also when this is empty.
+        Import lists that are not listed here are deleted, also when this is empty.
       '';
     };
   };
@@ -131,18 +135,15 @@ in
       message = "nixflix.${serviceName}.config.importLists entry `${l.name}` needs a rootFolderPath, because nixflix.${serviceName}.mediaDirs is empty.";
     }) cfg.config.importLists;
 
-    systemd.timers."${serviceName}-importlists" = {
-      wantedBy = [ "timers.target" ];
-      timerConfig.OnCalendar = "hourly";
-    };
-
-    systemd.services."${serviceName}-importlists" = ready.mkSettingsService {
+    systemd.services."${serviceName}-importlists" = {
       description = "Configure ${serviceName} import lists via API";
-      after = [ "${serviceName}-rootfolders.service" ];
-      requires = [ "${serviceName}-rootfolders.service" ];
+      after = dependencies;
+      requires = dependencies;
+      wantedBy = [ "multi-user.target" ];
 
       serviceConfig = {
-        RemainAfterExit = false;
+        Type = "oneshot";
+        RemainAfterExit = true;
         TimeoutStartSec = 120;
       };
 
@@ -245,7 +246,7 @@ in
               METADATA_PROFILE_ID=$(echo "$METADATA_PROFILES" | ${jq} -r --arg name ${escapeShellArg list.metadataProfile} 'first(.[] | select(.name == $name) | .id) // empty')
             ''}
             if [ -z "$QUALITY_PROFILE_ID" ]${optionalString isLidarr ''|| [ -z "$METADATA_PROFILE_ID" ]''}; then
-              echo "Warning: skipping import list ${list.name}, its profile does not exist yet" >&2
+              echo "Warning: skipping import list ${list.name}, its profile does not exist" >&2
             else
               TAG_IDS='[]'
               ${concatMapStringsSep "\n" (label: ''

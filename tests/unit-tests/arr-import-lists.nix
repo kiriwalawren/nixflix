@@ -61,7 +61,7 @@ let
       qualityProfile = "Made by Recyclarr";
     }
   ];
-  inherit (declared.systemd) services timers;
+  inherit (declared.systemd) services;
 
   failing =
     importLists: map (a: a.message) (lib.filter (a: !a.assertion) (evalWith importLists).assertions);
@@ -179,12 +179,9 @@ in
         ${check "every Starr app with media gets an import lists service" (
           services ? sonarr-importlists && services ? lidarr-importlists
         )}
-        ${check "the service runs every hour, so lists whose profile appears later are applied" (
-          timers.sonarr-importlists.timerConfig.OnCalendar == "hourly"
-          && !services.sonarr-importlists.serviceConfig.RemainAfterExit
-        )}
-        ${check "the service waits for root folders" (
-          lib.elem "sonarr-rootfolders.service" services.sonarr-importlists.after
+        ${check "the service does not wait for Recyclarr when it is disabled" (
+          lib.elem "sonarr-ready.target" services.sonarr-importlists.after
+          && !lib.elem "recyclarr-ready.target" services.sonarr-importlists.after
         )}
         ${check "two lists with the same name fail the build" (
           lib.any (lib.hasInfix "same name") (failing [
@@ -225,7 +222,7 @@ in
         expect "the root folder defaults to the first media dir" 'echo "$UPDATED" | jq -e ".rootFolderPath == \"/media/tv\""'
         expect "a new list starts from its schema" 'echo "$CREATED" | jq -e ".name == \"Other Sonarr\" and .implementation == \"SonarrImport\"" && [ "$(echo "$CREATED" | field baseUrl)" = http://other:8989 ]'
         expect "a list with an explicit root folder keeps it" 'echo "$CREATED" | jq -e ".rootFolderPath == \"/media/other\""'
-        expect "a list whose profile does not exist yet is skipped, with a warning" '! grep -q Later "$REQUESTS" && grep -q "skipping import list Later" log'
+        expect "a list whose profile does not exist is skipped, with a warning" '! grep -q Later "$REQUESTS" && grep -q "skipping import list Later" log'
         echo 'PASS: arr-import-lists' > $out
       '';
 }

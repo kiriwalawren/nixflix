@@ -9,7 +9,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Added
 
 - `nixflix.<sonarr|radarr>.config.releaseProfiles` declares release profiles in Sonarr, Radarr and their anime instances, with `required` and `ignored` terms and tags by label. They are applied by the new `<app>-releaseprofiles` service, and profiles added in the UI are deleted unless they are declared. Lidarr is not supported, because its release profiles have no name to match them by
-- `nixflix.<sonarr|radarr|lidarr>.config.importLists` declares import lists, such as a Plex watchlist, in every Starr app that manages media. A list's quality profile (and Lidarr's metadata profile) is chosen by name, its tags by label, and any other attribute sets the field or property of that name, also from a `_secret` file. `enabled = false` saves a list without using it. They are applied by the new `<app>-importlists` service, which also runs every hour so that a list whose profile Recyclarr creates later is applied once the profile exists. Import lists added in the UI are deleted unless they are declared
+- `nixflix.<sonarr|radarr|lidarr>.config.importLists` declares import lists, such as a Plex watchlist, in every Starr app that manages media. A list's quality profile (and Lidarr's metadata profile) is chosen by name, its tags by label, and any other attribute sets the field or property of that name, also from a `_secret` file. `enabled = false` saves a list without using it. They are applied by the new `<app>-importlists` service, which runs after Recyclarr so that a list can use a profile that Recyclarr creates. Import lists added in the UI are deleted unless they are declared
 
 ## [7.1.0] - 2026-12-20
 
