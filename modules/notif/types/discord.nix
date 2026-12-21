@@ -28,6 +28,20 @@ mkConnectorOption {
   implementationName = "Discord";
   description = "Discord notification definition for Starr services.";
   perService = {
+    cleanuparr = {
+      provider = "Discord";
+      mappedFields = [
+        "webHookUrl"
+        "avatar"
+      ];
+      fields = config: { username = username "Cleanuparr" config; };
+      toCleanuparr = r: {
+        webhookUrl = r.webHookUrl;
+        inherit (r) username;
+        avatarUrl = r.avatar;
+      };
+      required = _: [ "webHookUrl" ];
+    };
     seerr = {
       agent = "discord";
       mappedFields = [

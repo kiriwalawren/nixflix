@@ -9,6 +9,23 @@ mkConnectorOption {
   implementationName = "Gotify";
   description = "Gotify notification definition for Starr services.";
   perService = {
+    cleanuparr = {
+      provider = "Gotify";
+      mappedFields = [
+        "server"
+        "appToken"
+        "priority"
+      ];
+      toCleanuparr = r: {
+        serverUrl = r.server;
+        applicationToken = r.appToken;
+        inherit (r) priority;
+      };
+      required = _: [
+        "server"
+        "appToken"
+      ];
+    };
     seerr = {
       agent = "gotify";
       mappedFields = [

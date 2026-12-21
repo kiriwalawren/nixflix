@@ -31,6 +31,7 @@ let
     };
     seerr.bind = [ "bindAddress" ];
     maintainerr.bind = [ "bindAddress" ];
+    cleanuparr.bind = [ "bindAddress" ];
     navidrome.bind = [
       "settings"
       "Address"

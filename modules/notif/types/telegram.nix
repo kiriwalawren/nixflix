@@ -8,6 +8,27 @@ mkConnectorOption {
   implementationName = "Telegram";
   description = "Telegram notification definition for Starr services.";
   perService = {
+    cleanuparr = {
+      provider = "Telegram";
+      mappedFields = [
+        "botToken"
+        "chatId"
+        "topicId"
+        "sendSilently"
+      ];
+      toCleanuparr = r: {
+        inherit (r)
+          botToken
+          chatId
+          topicId
+          sendSilently
+          ;
+      };
+      required = _: [
+        "botToken"
+        "chatId"
+      ];
+    };
     seerr = {
       agent = "telegram";
       mappedFields = [

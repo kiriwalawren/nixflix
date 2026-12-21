@@ -5,6 +5,38 @@ mkConnectorOption {
   implementationName = "Apprise";
   description = "Apprise notification definition for Starr services.";
   perService = {
+    cleanuparr = {
+      provider = "Apprise";
+      mappedFields = [
+        "serverUrl"
+        "configurationKey"
+        "statelessUrls"
+        "appriseTags"
+      ];
+      fields.mode =
+        field
+          (types.enum [
+            "Api"
+            "Cli"
+          ])
+          "How Cleanuparr sends to Apprise: through its API server (`Api`, the default) or its command line (`Cli`).";
+      toCleanuparr = r: {
+        mode = r.mode or null;
+        url = r.serverUrl;
+        key = r.configurationKey;
+        tags = if r.appriseTags == null then null else concatStringsSep "," r.appriseTags;
+        serviceUrls = r.statelessUrls;
+      };
+      required =
+        r:
+        if (r.mode or null) == "Cli" then
+          [ "statelessUrls" ]
+        else
+          [
+            "serverUrl"
+            "configurationKey"
+          ];
+    };
     sonarr.unsupportedTriggers = [ "onRename" ];
     radarr = {
       unsupportedTriggers = [ "onRename" ];

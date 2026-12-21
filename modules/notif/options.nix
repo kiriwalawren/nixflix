@@ -76,7 +76,8 @@ in
               otherwise it sets the connection property of that name (for example `includeHealthWarnings`).
 
             Any field may be set to `{ _secret = /path/to/file; }` to read its value from a file at runtime.
-            Seerr cannot be targeted from here; use the `seerr` block of a typed connector instead.
+            Seerr and Cleanuparr cannot be targeted from here; use the `seerr` or `cleanuparr` block of a typed
+            connector instead.
 
             A list of implementation names can be acquired with:
 
@@ -142,6 +143,13 @@ in
       Seerr supports. Seerr has a single configuration per agent, so `extraNotifications`
       cannot target it. When `nixflix.seerr` is enabled, any Seerr agent that no enabled `seerr` block targets is
       disabled, keeping its other settings.
+
+      Cleanuparr is a target too, through the `cleanuparr` block of the Discord, Telegram, Gotify, ntfy,
+      Pushover, Notifiarr and Apprise connectors (for example `nixflix.notif.discord.cleanuparr.enable = true`).
+      The block takes the connector's fields that Cleanuparr supports, and one option per Cleanuparr event,
+      such as `onStalledStrike`. Like in Cleanuparr's UI, every event is off until it is set. When
+      `nixflix.cleanuparr` is enabled, Cleanuparr's notification providers that no enabled `cleanuparr` block
+      declares are deleted, matched by `name` and type.
 
       Anything not modeled here can be configured through `extraNotifications`.
     '';
