@@ -42,6 +42,30 @@ let
   };
   dirsOnly = eval { mediaDirs = [ "/media/anime" ]; };
   none = eval { };
+  instanceOnly =
+    name: settings:
+    (evalConfig [
+      {
+        nixflix = {
+          enable = true;
+          ${name} = {
+            enable = true;
+            config.apiKey._secret = "/run/secrets/${name}";
+          }
+          // settings;
+        };
+      }
+    ]).config;
+  separate = instanceOnly "sonarr-anime" { };
+  separateRadarr = instanceOnly "radarr-anime" { };
+  merged = instanceOnly "sonarr" { anime.enable = true; };
+  deprecationWarnings =
+    cfg:
+    lib.filter (
+      w:
+      lib.hasInfix "nixflix.sonarr-anime is deprecated" w
+      || lib.hasInfix "nixflix.radarr-anime is deprecated" w
+    ) cfg.warnings;
   profiles = cfg: map (p: p.trash_id) cfg.nixflix.recyclarr.config.sonarr.sonarr.quality_profiles;
   failedAssertions = cfg: map (a: a.message) (lib.filter (a: !a.assertion) cfg.assertions);
 in
@@ -117,6 +141,13 @@ in
     ${check "without anime.enable Recyclarr cleanup does not keep the anime profile" (
       !lib.elem "[Anime] Remux-1080p" none.nixflix.recyclarr.cleanupUnmanagedProfiles.managedProfiles
     )}
+    ${check "enabling sonarr-anime warns that it is deprecated" (
+      lib.length (deprecationWarnings separate) == 1
+    )}
+    ${check "enabling radarr-anime warns that it is deprecated" (
+      lib.length (deprecationWarnings separateRadarr) == 1
+    )}
+    ${check "anime in the main Sonarr does not warn" (deprecationWarnings merged == [ ])}
     echo 'PASS: sonarr-anime-media-dirs' > $out
   '';
 }

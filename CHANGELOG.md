@@ -18,6 +18,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Seerr's Sonarr servers no longer default to the first quality profile. Without `activeProfileName`, TV gets the first profile without `anime` in its name, and without `activeAnimeProfileName`, anime gets the first profile with it. Profiles Recyclarr manages come first, and the first profile is still used when none matches
 - Seerr's Radarr servers no longer default to the first quality profile either. Without `activeProfileName`, they get the first profile without `anime` in its name, with the profiles Recyclarr manages first, so a fresh Radarr's `Any` is not picked over Recyclarr's
 
+### Deprecated
+
+- `nixflix.sonarr-anime` and `nixflix.radarr-anime`, which will be removed in a future version ([#494](https://github.com/kiriwalawren/nixflix/issues/494)). Enabling either now prints a warning. Set `nixflix.sonarr.anime.enable` and `nixflix.radarr.anime.enable` instead, which keep anime in the main instances, with `anime.mediaDirs` for separate folders. Nixflix does not move existing series or movies; add them to the main instance (series as type `anime`) before you turn the anime instance off
+
 ### Fixed
 
 - Fix `nixflix.recyclarr.cleanupUnmanagedProfiles` deleting "[Anime] Remux-1080p" from Sonarr when only `nixflix.sonarr.anime.enable` uses it

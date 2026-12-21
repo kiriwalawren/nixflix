@@ -6,6 +6,10 @@ in
 {
   imports = [ (import ./arr-common/mkArrServiceModule.nix { serviceName = "sonarr-anime"; }) ];
 
+  config.warnings =
+    lib.optional (nixflix.enable && cfg.enable)
+      "nixflix.sonarr-anime is deprecated; set nixflix.sonarr.anime.enable to keep anime in the main Sonarr instead. It will be removed in a future version.";
+
   config.nixflix.sonarr-anime = {
     group = lib.mkDefault "media";
     mediaDirs = lib.mkDefault [ "${nixflix.mediaDir}/anime" ];

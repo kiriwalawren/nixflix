@@ -27,9 +27,9 @@ Each option is documented with:
 - [Seerr](seerr/index.md) - Requests management & discovery for TV/Movies
 - [Aurral](aurral/index.md) - Requests management & discovery for Music
 - [Sonarr](sonarr/index.md) - TV show management
-- [Sonarr Anime](sonarr-anime/index.md) - Anime management
+- [Sonarr Anime](sonarr-anime/index.md) - Anime management (deprecated, use `nixflix.sonarr.anime.enable`)
 - [Radarr](radarr/index.md) - Movie management
-- [Radarr Anime](radarr-anime/index.md) - Anime movie management
+- [Radarr Anime](radarr-anime/index.md) - Anime movie management (deprecated, use `nixflix.radarr.anime.enable`)
 - [Lidarr](lidarr/index.md) - Music management
 - [Prowlarr](prowlarr/index.md) - Indexer management
 - [Maintainerr](maintainerr/index.md) - Automated media cleanup ([rules example](../examples/maintainerr-rules.md))
