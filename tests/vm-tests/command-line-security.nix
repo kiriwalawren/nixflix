@@ -107,6 +107,12 @@ in
 
         maintainerr.enable = true;
 
+        cleanuparr = {
+          enable = true;
+          username = secret "CleanuparrUser";
+          password = secret "CleanuparrPassword";
+        };
+
         radarr = mkArr "Radarr" 7878 "/media/movies";
         sonarr = mkArr "Sonarr" 8989 "/media/tv";
         lidarr = mkArr "Lidarr" 8686 "/media/music";
