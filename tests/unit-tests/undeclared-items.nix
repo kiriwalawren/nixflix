@@ -83,6 +83,7 @@ let
         case "$previous" in
           -X | --request) method=$arg ;;
           -K | --config) [ "$arg" = - ] && input=$(cat) ;;
+          -d) [ "$arg" = @- ] && body=$(cat) ;;
         esac
         case "$arg" in http*) url=$arg ;; esac
         [[ "$arg" == *http_code* ]] && code=1
