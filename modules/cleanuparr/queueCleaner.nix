@@ -11,19 +11,19 @@ let
   api = import ./api.nix { inherit lib pkgs cfg; };
   jsonFormat = pkgs.formats.json { };
 
-  ruleModule = types.submodule {
-    freeformType = jsonFormat.type;
-    options.enabled = mkOption {
-      type = types.bool;
-      default = true;
-      description = "Whether Cleanuparr applies this rule.";
-    };
-  };
-
   rulesOption =
     kind: example:
     mkOption {
-      type = types.attrsOf ruleModule;
+      type = types.attrsOf (
+        types.submodule {
+          freeformType = jsonFormat.type;
+          options.enabled = mkOption {
+            type = types.bool;
+            default = true;
+            description = "Whether Cleanuparr applies this rule.";
+          };
+        }
+      );
       default = { };
       inherit example;
       description = ''
