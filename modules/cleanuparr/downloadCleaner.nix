@@ -23,14 +23,6 @@ let
       '';
     };
 
-  seedingRuleModule = types.submodule {
-    freeformType = jsonFormat.type;
-    options.name = mkOption {
-      type = types.str;
-      description = "Name of the seeding rule.";
-    };
-  };
-
   mkSeedingRulesScript =
     name: rules:
     let
@@ -103,7 +95,15 @@ in
         types.submodule {
           options = {
             seedingRules = mkOption {
-              type = types.listOf seedingRuleModule;
+              type = types.listOf (
+                types.submodule {
+                  freeformType = jsonFormat.type;
+                  options.name = mkOption {
+                    type = types.str;
+                    description = "Name of the seeding rule.";
+                  };
+                }
+              );
               default = [ ];
               example = [
                 {
