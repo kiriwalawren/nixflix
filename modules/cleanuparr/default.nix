@@ -21,6 +21,7 @@ let
   hostname = "${cfg.subdomain}.${config.nixflix.reverseProxy.domain}";
   pgCfg = config.nixflix.postgres;
   isLocalDb = pgCfg.host == null;
+  apiKeyIsSecretRef = secrets.isSecretRef cfg.apiKey;
   dbPassword = if pgCfg.enable && !isLocalDb then cfg.postgres.password else null;
 
   reaches = [
@@ -49,17 +50,22 @@ in
     username = secrets.mkSecretOption {
       default = "admin";
       description = ''
-        Username of Cleanuparr's account. Nixflix creates the account when Cleanuparr has none, and logs in
-        with it to apply the settings.
+        Username of Cleanuparr's account. Nixflix creates the account when Cleanuparr has none.
 
         Cleanuparr has a single account, which Nixflix never changes or deletes once it exists. To change
-        the username or password later, change it in Cleanuparr's UI and here. Two-factor authentication
-        and OIDC exclusive mode must stay off, because they block the password login Nixflix uses.
+        the username or password later, change it in Cleanuparr's UI.
       '';
     };
 
     password = secrets.mkSecretOption {
       description = "Password of Cleanuparr's account, at least 8 characters. See `nixflix.cleanuparr.username`.";
+    };
+
+    apiKey = secrets.mkSecretOption {
+      description = ''
+        API key of Cleanuparr, which Nixflix uses to apply the settings. It must be 64 hexadecimal
+        characters, for example from `openssl rand -hex 32`.
+      '';
     };
 
     postgres.password = secrets.mkSecretOption {
@@ -138,6 +144,10 @@ in
     })
     {
       assertions = [
+        {
+          assertion = versionAtLeast cfg.package.version "2.11.4";
+          message = "nixflix.cleanuparr needs Cleanuparr 2.11.4 or later to set its API key, but `nixflix.cleanuparr.package` is ${cfg.package.version}.";
+        }
         {
           assertion = (pgCfg.enable && !isLocalDb) -> cfg.postgres.password != null;
           message = "`nixflix.postgres.host` is set, so Cleanuparr needs a database password. Set `nixflix.cleanuparr.postgres.password`.";
@@ -219,6 +229,8 @@ in
             PORT = toString cfg.port;
             BIND_ADDRESS = cfg.bindAddress;
             CLEANUPARR_CONFIG_PATH = cfg.dataDir;
+            CLEANUPARR_API_KEY =
+              if apiKeyIsSecretRef then "/run/credentials/cleanuparr.service/apiKey" else cfg.apiKey;
           }
           // optionalAttrs pgCfg.enable {
             DATABASE_PROVIDER = "postgres";
@@ -284,6 +296,7 @@ in
             ];
             SystemCallErrorNumber = "EPERM";
           }
+          // optionalAttrs apiKeyIsSecretRef { LoadCredential = "apiKey:${toString cfg.apiKey._secret}"; }
           // optionalAttrs (dbPassword != null) { EnvironmentFile = "/run/cleanuparr/env"; };
         };
       };

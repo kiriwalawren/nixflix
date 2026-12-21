@@ -47,8 +47,8 @@ in
           ${pkgs.curl}/bin/curl -sf --max-time 25 -X POST -o /dev/null "$BASE_URL/api/auth/setup/complete"
         fi
 
-        cleanuparr_login
-        echo "Logged in to Cleanuparr"
+        cleanuparr_request GET /api/account
+        echo "Cleanuparr accepts the API key"
       '';
     };
   };

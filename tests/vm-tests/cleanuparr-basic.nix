@@ -5,6 +5,7 @@
 }:
 let
   password = "cleanuparrPassword";
+  apiKey = "c1ea" + pkgs.lib.fixedWidthString 60 "0" "1";
 
   arr = name: port: {
     enable = true;
@@ -21,6 +22,7 @@ let
   cleanuparr = {
     enable = true;
     password._secret = pkgs.writeText "cleanuparr-password" password;
+    apiKey._secret = pkgs.writeText "cleanuparr-apikey" "${apiKey}\n";
   };
 
   vm = {
@@ -99,13 +101,9 @@ pkgs.testers.runNixOSTest {
     BASE = "http://127.0.0.1:11011"
 
     def api(node, method, path, body=None):
-        token = node.succeed(
-            f"curl -sf -X POST -H 'Content-Type: application/json' -d @/etc/cleanuparr-test/login.json {BASE}/api/auth/login"
-            " | jq -r .tokens.accessToken"
-        ).strip()
         data = f"-H 'Content-Type: application/json' -d '{json.dumps(body)}'" if body is not None else ""
         return node.succeed(
-            f"curl -sf -X {method} -H 'Authorization: Bearer {token}' {data} {BASE}{path}"
+            f"curl -sf -X {method} -H 'X-Api-Key: ${apiKey}' {data} {BASE}{path}"
         )
 
     def get(node, path):
@@ -120,6 +118,9 @@ pkgs.testers.runNixOSTest {
         machine.wait_for_unit("cleanuparr-ready.target", timeout=600)
         status = json.loads(machine.succeed(f"curl -sf {BASE}/api/auth/status"))
         assert status["setupCompleted"], status
+        machine.succeed(
+            f"curl -sf -X POST -H 'Content-Type: application/json' -d @/etc/cleanuparr-test/login.json {BASE}/api/auth/login"
+        )
 
     with subtest("General settings are applied, and undeclared ones get Cleanuparr's default"):
         general = get(machine, "/api/configuration/general")

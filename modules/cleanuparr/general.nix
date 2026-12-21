@@ -26,8 +26,8 @@ in
     };
     description = ''
       Cleanuparr's general settings, as its API names them. Run
-      `curl -H "X-Api-Key: <key>" http://127.0.0.1:11011/api/configuration/general` to see them, with the
-      API key from Cleanuparr's account settings.
+      `curl -H "X-Api-Key: <key>" http://127.0.0.1:11011/api/configuration/general` to see them, with
+      `nixflix.cleanuparr.apiKey`.
 
       Settings that are not declared get Cleanuparr's default, so a change made in its UI is undone the
       next time `cleanuparr-general` runs.
@@ -44,7 +44,6 @@ in
         BASE_URL="${api.baseUrl}"
         ${api.snippet}
 
-        cleanuparr_login
         echo "Applying general settings..."
         cleanuparr_request PUT /api/configuration/general < ${jsonFormat.generate "cleanuparr-general.json" cfg.settings.general}
       '';

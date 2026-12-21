@@ -193,7 +193,6 @@ in
         BASE_URL="${api.baseUrl}"
         ${api.snippet}
 
-        cleanuparr_login
         ${concatMapStrings mkTypeScript (attrNames types')}
       '';
     };

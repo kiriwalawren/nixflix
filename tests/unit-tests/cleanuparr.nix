@@ -15,6 +15,7 @@ let
           cleanuparr = {
             enable = true;
             password._secret = "/run/secrets/cleanuparr";
+            apiKey._secret = "/run/secrets/cleanuparr-key";
           }
           // nixflix.cleanuparr or { };
         }
@@ -52,6 +53,36 @@ in
       ${check "openFirewall listens on 0.0.0.0" (firewall.host == "0.0.0.0")}
       ${check "openFirewall connects via 127.0.0.1" (firewall.connectionAddress == "127.0.0.1")}
       echo 'PASS: cleanuparr-bind-address' > $out
+    '';
+
+  cleanuparr-api-key =
+    let
+      fromFile = (eval { }).systemd.services.cleanuparr;
+      plain = (eval { cleanuparr.apiKey = lib.fixedWidthString 64 "0" "a"; }).systemd.services.cleanuparr;
+      versionAssertions =
+        version:
+        lib.filter (a: !a.assertion && lib.hasInfix "needs Cleanuparr 2.11.4" a.message)
+          (eval {
+            cleanuparr.package = pkgs.hello // {
+              inherit version;
+            };
+          }).assertions;
+    in
+    pkgs.runCommand "unit-test-cleanuparr-api-key" { } ''
+      ${check "a key file is passed as a credential" (
+        fromFile.serviceConfig.LoadCredential == "apiKey:/run/secrets/cleanuparr-key"
+      )}
+      ${check "Cleanuparr reads the key from the credential" (
+        fromFile.environment.CLEANUPARR_API_KEY == "/run/credentials/cleanuparr.service/apiKey"
+      )}
+      ${check "a plain key is passed as it is" (
+        plain.environment.CLEANUPARR_API_KEY == lib.fixedWidthString 64 "0" "a"
+      )}
+      ${check "2.11.3 is rejected, because it cannot set the key" (
+        lib.length (versionAssertions "2.11.3") == 1
+      )}
+      ${check "2.11.4 is accepted" (versionAssertions "2.11.4" == [ ])}
+      echo 'PASS: cleanuparr-api-key' > $out
     '';
 
   cleanuparr-default-arrs =

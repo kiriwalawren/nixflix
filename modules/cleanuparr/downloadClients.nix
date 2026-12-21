@@ -206,7 +206,6 @@ in
         BASE_URL="${api.baseUrl}"
         ${api.snippet}
 
-        cleanuparr_login
         cleanuparr_request GET /api/configuration/download_client
         CURRENT="$BODY"
 
