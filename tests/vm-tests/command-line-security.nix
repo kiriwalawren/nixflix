@@ -4,8 +4,9 @@
   nixosModules,
 }:
 let
-  # Every secret contains the marker, so it can be found in any recorded command
-  marker = "argvleak";
+  # Every secret contains the marker, so it can be found in any recorded command. It is hexadecimal, because
+  # Cleanuparr only accepts an API key of 64 hexadecimal characters.
+  marker = "a59f1eac";
   secret = name: { _secret = pkgs.writeText "secret-${name}" "${marker}${name}0000000000000000"; };
   secretPath = name: path: { _secret = pkgs.writeText "secret-${name}" path; };
 
@@ -106,6 +107,13 @@ in
         };
 
         maintainerr.enable = true;
+
+        cleanuparr = {
+          enable = true;
+          username = secret "CleanuparrUser";
+          password = secret "CleanuparrPassword";
+          apiKey._secret = pkgs.writeText "secret-CleanuparrKey" (pkgs.lib.fixedWidthString 64 "0" marker);
+        };
 
         radarr = mkArr "Radarr" 7878 "/media/movies";
         sonarr = mkArr "Sonarr" 8989 "/media/tv";
