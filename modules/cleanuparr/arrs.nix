@@ -147,9 +147,7 @@ in
         options = {
           instances = mkOption {
             type = types.attrsOf (instanceModule type);
-            default = defaults.${type} or { };
-            defaultText =
-              if defaultsText ? ${type} then literalMD defaultsText.${type} else literalExpression "{ }";
+            default = { };
             example = literalExpression ''
               {
                 "${type}" = {
@@ -160,6 +158,9 @@ in
             '';
             description = ''
               ${type} instances that Cleanuparr cleans up after, by name.
+              ${optionalString (defaultsText ? ${type})
+                "Nixflix adds ${defaultsText.${type}}, and settings declared for them are merged in. Use `lib.mkForce` to leave them out."
+              }
 
               Instances in Cleanuparr that are not declared here are deleted, also when this is empty.
             '';
@@ -181,6 +182,10 @@ in
   ) types';
 
   config = mkIf (config.nixflix.enable && cfg.enable) {
+    nixflix.cleanuparr.arrs = mapAttrs (_: instances: {
+      instances = mapAttrs (_: mapAttrs (_: mkDefault)) instances;
+    }) defaults;
+
     systemd.services.cleanuparr-arrs = ready.mkSettingsService {
       description = "Configure Cleanuparr's *arr instances";
 

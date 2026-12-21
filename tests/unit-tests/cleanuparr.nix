@@ -157,4 +157,36 @@ in
       ${check "-2 is rejected" (!strikes (-2))}
       echo 'PASS: cleanuparr-failed-import-strikes' > $out
     '';
+
+  cleanuparr-defaults-merge =
+    let
+      cleanuparr =
+        (eval {
+          sonarr = arr 8989;
+          usenetClients.sabnzbd = {
+            enable = true;
+            settings.misc.api_key._secret = "/run/secrets/sabnzbd";
+          };
+          cleanuparr = {
+            arrs.sonarr.instances.Sonarr.enable = false;
+            downloadClients.SABnzbd.externalUrl = "https://sabnzbd.example.com";
+          };
+        }).nixflix.cleanuparr;
+      forced =
+        (eval {
+          sonarr = arr 8989;
+          cleanuparr.arrs.sonarr.instances = lib.mkForce { };
+        }).nixflix.cleanuparr.arrs.sonarr.instances;
+    in
+    pkgs.runCommand "unit-test-cleanuparr-defaults-merge" { } ''
+      ${check "a setting of a default instance keeps its URL" (
+        cleanuparr.arrs.sonarr.instances.Sonarr.url == "http://127.0.0.1:8989"
+      )}
+      ${check "the setting is applied" (!cleanuparr.arrs.sonarr.instances.Sonarr.enable)}
+      ${check "a setting of a default client keeps its API key" (
+        cleanuparr.downloadClients.SABnzbd.apiKey._secret == "/run/secrets/sabnzbd"
+      )}
+      ${check "mkForce leaves the defaults out" (forced == { })}
+      echo 'PASS: cleanuparr-defaults-merge' > $out
+    '';
 }
