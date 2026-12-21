@@ -113,6 +113,7 @@ in
           username = secret "CleanuparrUser";
           password = secret "CleanuparrPassword";
           apiKey._secret = pkgs.writeText "secret-CleanuparrKey" (pkgs.lib.fixedWidthString 64 "0" marker);
+          settings.general.ignoredDownloads = [ (secret "CleanuparrIgnored") ];
         };
 
         radarr = mkArr "Radarr" 7878 "/media/movies";
