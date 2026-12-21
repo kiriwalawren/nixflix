@@ -47,6 +47,11 @@ in
               && config.nixflix.sonarr.anime.enable
               && config.nixflix.sonarr.anime.mediaDirs != [ ]
             )
+            || (
+              config.nixflix.radarr.enable
+              && config.nixflix.radarr.anime.enable
+              && config.nixflix.radarr.anime.mediaDirs != [ ]
+            )
           )
           {
             enable = mkDefault true;

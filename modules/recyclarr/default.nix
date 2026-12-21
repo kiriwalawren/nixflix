@@ -11,6 +11,16 @@ let
   );
   cfg = config.nixflix.recyclarr;
 
+  animeProfileIds = [
+    "20e0fc959f1f1704bed501f23bdae76f"
+    "722b624f9af1e492284c4bc842153a38"
+  ];
+  syncsAnimeProfile = any (profile: elem profile.trash_id animeProfileIds) (
+    concatMap (instance: instance.quality_profiles or [ ]) (
+      attrValues (cfg.config.sonarr or { }) ++ attrValues (cfg.config.radarr or { })
+    )
+  );
+
   removeNulls =
     v:
     if builtins.isAttrs v then
@@ -76,6 +86,8 @@ in
         - 4k creates a profile named "[SQP] SQP-1 (2160p)"
         - 1080p creates a profile named "[SQP] SQP-1 (1080p)"
 
+        When `nixflix.radarr.anime.enable` is set, the radarr instance also gets "[Anime] Remux-1080p".
+
         If you want Seerr to use these, you'll have to configure them manually.
 
         Complex configurations can be manually applied using `nixflix.recyclarr.config.radarr.radarr`.
@@ -128,21 +140,14 @@ in
           ++ optional (cfg.radarrQuality == "1080p") "[SQP] SQP-1 (1080p)"
           ++ optional (cfg.sonarrQuality == "4K") "WEB-2160p (Alternative)"
           ++ optional (cfg.sonarrQuality == "1080p") "WEB-1080p (Alternative)"
-          ++ optional (
-            config.nixflix.sonarr-anime.enable
-            || config.nixflix.radarr-anime.enable
-            || config.nixflix.sonarr.anime.enable
-          ) "[Anime] Remux-1080p";
+          ++ optional syncsAnimeProfile "[Anime] Remux-1080p";
         defaultText = literalExpression ''
           optional (cfg.radarrQuality == "4K") "[SQP] SQP-1 (2160p)"
           ++ optional (cfg.radarrQuality == "1080p") "[SQP] SQP-1 (1080p)"
           ++ optional (cfg.sonarrQuality == "4K") "WEB-2160p (Alternative)"
           ++ optional (cfg.sonarrQuality == "1080p") "WEB-1080p (Alternative)"
-          ++ optional (
-            config.nixflix.sonarr-anime.enable
-            || config.nixflix.radarr-anime.enable
-            || config.nixflix.sonarr.anime.enable
-          ) "[Anime] Remux-1080p";
+          ++ optional syncsAnimeProfile "[Anime] Remux-1080p";
+          # syncsAnimeProfile: a Sonarr or Radarr instance syncs the guide's "[Anime] Remux-1080p"
         '';
         example = [ "My Custom Profile" ];
         description = ''

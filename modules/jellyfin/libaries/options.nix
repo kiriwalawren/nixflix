@@ -7,6 +7,12 @@ let
       (config.nixflix.sonarr.enable or false) && config.nixflix.sonarr.anime.enable
     ) config.nixflix.sonarr.anime.mediaDirs
   );
+  animeMovieDirs = unique (
+    optionals (config.nixflix.radarr-anime.enable or false) config.nixflix.radarr-anime.mediaDirs
+    ++ optionals (
+      (config.nixflix.radarr.enable or false) && config.nixflix.radarr.anime.enable
+    ) config.nixflix.radarr.anime.mediaDirs
+  );
 
   typeOptionsModule = types.submodule {
     options = {
@@ -414,7 +420,8 @@ in
       - Music: Created when Lidarr or Aurral is enabled, covering both of their folders.
         Real-time monitoring is on by default with Aurral, since nothing tells Jellyfin when
         Aurral downloads
-      - Anime: Created when either Sonarr anime or Radarr anime is enabled
+      - Anime: Created when `nixflix.sonarr.anime.mediaDirs` is set or Sonarr Anime is enabled
+      - Anime Movies: Created when `nixflix.radarr.anime.mediaDirs` is set or Radarr Anime is enabled
       - YouTube: Created when Pinchflat is enabled, pointing at `nixflix.pinchflat.showsDir`
         (`<nixflix.pinchflat.mediaDir>/shows` by default). A TV shows library that reads
         Pinchflat's NFO files and posters, with no remote metadata or image fetchers for
@@ -584,9 +591,9 @@ in
       ];
     };
 
-    "Anime Movies" = mkIf (config.nixflix.radarr-anime.enable or false) {
+    "Anime Movies" = mkIf (animeMovieDirs != [ ]) {
       collectionType = "movies";
-      paths = config.nixflix.radarr-anime.mediaDirs;
+      paths = animeMovieDirs;
 
       typeOptions = [
         {
