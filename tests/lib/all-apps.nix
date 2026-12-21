@@ -40,6 +40,7 @@ in
     cleanuparr = {
       enable = true;
       password._secret = "/run/secrets/cleanuparr-pass";
+      apiKey._secret = "/run/secrets/cleanuparr-api";
     };
     navidrome = {
       enable = true;
