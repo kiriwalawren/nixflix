@@ -253,6 +253,7 @@ def get_page_title(service: str, page_key: str) -> tuple[str, str]:
         "jellyfin": "[Jellyfin](https://github.com/jellyfin/jellyfin) is a free media server for managing and streaming media.",
         "sabnzbd": "[SABnzbd](https://github.com/sabnzbd/sabnzbd) is a binary newsreader for Usenet.",
         "seerr": "[Seerr](https://github.com/seerr-team/seerr) is a media discovery and request application.",
+        "cleanuparr": "[Cleanuparr](https://github.com/Cleanuparr/Cleanuparr) removes stalled, failed and unwanted downloads from the download clients and the Starr services.",
         "slskd": "[slskd](https://github.com/slskd/slskd/) is a web based client for Soulseek.",
         "pinchflat": "[Pinchflat-NGX](https://github.com/TheBadFella/Pinchflat-NGX) is a self-hosted YouTube media manager.",
         "downloadarr": "Downloadarr is a service that conifgures download clients in each Starr service.",

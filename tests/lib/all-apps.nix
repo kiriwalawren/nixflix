@@ -37,6 +37,10 @@ in
       apiKey._secret = "/run/secrets/seerr-api";
     };
     maintainerr.enable = true;
+    cleanuparr = {
+      enable = true;
+      password._secret = "/run/secrets/cleanuparr-pass";
+    };
     navidrome = {
       enable = true;
       users.admin = {

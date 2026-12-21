@@ -14,6 +14,7 @@
       aurral = 92;
       autobrr = 188;
       bazarr = 232;
+      cleanuparr = 316;
       cross-seed = 183;
       jellyfin = 146;
       lidarr = 306;
