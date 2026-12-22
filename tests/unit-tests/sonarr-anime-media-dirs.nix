@@ -7,7 +7,7 @@
 }:
 let
   eval =
-    animeMediaDirs:
+    anime:
     (evalConfig [
       {
         nixflix = {
@@ -15,7 +15,7 @@ let
           mediaDir = "/media";
           sonarr = {
             enable = true;
-            inherit animeMediaDirs;
+            inherit anime;
             config.apiKey._secret = "/run/secrets/sonarr";
           };
           jellyfin = {
@@ -31,9 +31,19 @@ let
       }
     ]).config;
 
-  anime = eval [ "/media/anime" ];
-  none = eval [ ];
+  anime = eval {
+    enable = true;
+    mediaDirs = [ "/media/anime" ];
+  };
+  shared = eval { enable = true; };
+  duplicate = eval {
+    enable = true;
+    mediaDirs = [ "/media/tv" ];
+  };
+  dirsOnly = eval { mediaDirs = [ "/media/anime" ]; };
+  none = eval { };
   profiles = cfg: map (p: p.trash_id) cfg.nixflix.recyclarr.config.sonarr.sonarr.quality_profiles;
+  failedAssertions = cfg: map (a: a.message) (lib.filter (a: !a.assertion) cfg.assertions);
 in
 {
   sonarr-anime-media-dirs = pkgs.runCommand "unit-test-sonarr-anime-media-dirs" { } ''
@@ -65,14 +75,46 @@ in
     ${check "Seerr prefers the profiles Recyclarr manages" (
       lib.hasInfix "WEB-1080p (Alternative)" anime.systemd.services.seerr-sonarr.script
     )}
-    ${check "without anime folders there is no Anime library" (
-      !none.nixflix.jellyfin.libraries ? Anime
+
+    ${check "without anime folders the TV folders are the only root folders" (
+      map (f: f.path) shared.nixflix.sonarr.config.rootFolders == [ "/media/tv" ]
     )}
-    ${check "without anime folders Seerr keeps standard series" (
+    ${check "without anime folders there is no Anime library" (
+      !shared.nixflix.jellyfin.libraries ? Anime
+    )}
+    ${check "without anime folders Shows holds the TV folders" (
+      shared.nixflix.jellyfin.libraries.Shows.paths == [ "/media/tv" ]
+    )}
+    ${check "without anime folders AniDB is not enabled" (
+      !(lib.attrByPath [ "AniDB" "enable" ] false shared.nixflix.jellyfin.plugins)
+    )}
+    ${check "without anime folders Seerr sends anime to the TV folder" (
+      shared.nixflix.seerr.sonarr.Sonarr.activeAnimeDirectory == "/media/tv"
+    )}
+    ${check "without anime folders Seerr adds anime as anime series" (
+      shared.nixflix.seerr.sonarr.Sonarr.animeSeriesType == "anime"
+    )}
+    ${check "without anime folders Recyclarr adds the anime profile" (
+      lib.elem "20e0fc959f1f1704bed501f23bdae76f" (profiles shared)
+    )}
+    ${check "without anime folders Recyclarr cleanup keeps the anime profile" (
+      lib.elem "[Anime] Remux-1080p" shared.nixflix.recyclarr.cleanupUnmanagedProfiles.managedProfiles
+    )}
+
+    ${check "a folder in both lists is one root folder" (
+      map (f: f.path) duplicate.nixflix.sonarr.config.rootFolders == [ "/media/tv" ]
+    )}
+
+    ${check "anime folders without anime.enable fail the build" (
+      lib.any (lib.hasInfix "anime.enable") (failedAssertions dirsOnly)
+    )}
+
+    ${check "without anime.enable there is no Anime library" (!none.nixflix.jellyfin.libraries ? Anime)}
+    ${check "without anime.enable Seerr keeps standard series" (
       none.nixflix.seerr.sonarr.Sonarr.animeSeriesType == "standard"
     )}
-    ${check "without anime folders Recyclarr keeps one profile" (lib.length (profiles none) == 1)}
-    ${check "without anime folders Recyclarr cleanup does not keep the anime profile" (
+    ${check "without anime.enable Recyclarr keeps one profile" (lib.length (profiles none) == 1)}
+    ${check "without anime.enable Recyclarr cleanup does not keep the anime profile" (
       !lib.elem "[Anime] Remux-1080p" none.nixflix.recyclarr.cleanupUnmanagedProfiles.managedProfiles
     )}
     echo 'PASS: sonarr-anime-media-dirs' > $out

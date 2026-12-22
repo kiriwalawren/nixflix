@@ -44,7 +44,7 @@ jobs:
 
       - name: Create Pull Request
         run: |
-          BRANCH="update-flake-lock"
+          BRANCH="update-flake"
           gh auth status
 
           git config user.name "github-actions[bot]"
@@ -52,7 +52,7 @@ jobs:
 
           git checkout -b "$BRANCH"
           git add --all
-          git commit -m "update flake.lock"
+          git commit -m "update flake"
           git push origin "$BRANCH"
 
           gh pr create \

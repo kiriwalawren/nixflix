@@ -122,12 +122,11 @@ let
         baseUrl = config.nixflix.sonarr.config.hostConfig.urlBase;
         activeDirectory = head (config.nixflix.sonarr.mediaDirs or [ "/data/media/tv" ]);
         activeAnimeDirectory = head (
-          (config.nixflix.sonarr.animeMediaDirs or [ ])
+          optionals (config.nixflix.sonarr.anime.enable or false) config.nixflix.sonarr.anime.mediaDirs
           ++ (config.nixflix.sonarr.mediaDirs or [ "/data/media/tv" ])
         );
         seriesType = "standard";
-        animeSeriesType =
-          if (config.nixflix.sonarr.animeMediaDirs or [ ]) != [ ] then "anime" else "standard";
+        animeSeriesType = if config.nixflix.sonarr.anime.enable or false then "anime" else "standard";
         isDefault = true;
         externalUrl =
           if config.nixflix.reverseProxy.enable then

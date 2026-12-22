@@ -8,11 +8,12 @@ with lib;
 let
   cfg = config.nixflix.maintainerr;
 
-  mediaDirsToScan =
+  mediaDirsToScan = unique (
     optionals config.nixflix.sonarr.enable (
-      config.nixflix.sonarr.mediaDirs ++ config.nixflix.sonarr.animeMediaDirs
+      config.nixflix.sonarr.mediaDirs ++ config.nixflix.sonarr.anime.mediaDirs
     )
-    ++ optionals config.nixflix.sonarr-anime.enable config.nixflix.sonarr-anime.mediaDirs;
+    ++ optionals config.nixflix.sonarr-anime.enable config.nixflix.sonarr-anime.mediaDirs
+  );
 
   videoExtensions = [
     "mkv"
