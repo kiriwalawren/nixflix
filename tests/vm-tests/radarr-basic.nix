@@ -24,6 +24,10 @@ pkgsUnfree.testers.runNixOSTest {
         enable = true;
         user = "testuser";
         mediaDirs = [ "/media/movies" ];
+        anime = {
+          enable = true;
+          mediaDirs = [ "/media/movies-anime" ];
+        };
         config = {
           hostConfig = {
             instanceName = "Radarr's Apostrophe Test";
@@ -191,6 +195,7 @@ pkgsUnfree.testers.runNixOSTest {
     )
     print(f"Root folders: {folders}")
     assert "/media/movies" in folders, "Root folder not created"
+    assert "/media/movies-anime" in folders, "Anime root folder not created"
 
     import json
     import shlex

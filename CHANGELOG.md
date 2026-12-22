@@ -11,14 +11,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `nixflix.<sonarr|radarr>.config.releaseProfiles` declares release profiles in Sonarr, Radarr and their anime instances, with `required` and `ignored` terms and tags by label. They are applied by the new `<app>-releaseprofiles` service, and profiles added in the UI are deleted unless they are declared. Lidarr is not supported, because its release profiles have no name to match them by
 - `nixflix.<sonarr|radarr|lidarr>.config.importLists` declares import lists, such as a Plex watchlist, in every Starr app that manages media. A list's quality profile (and Lidarr's metadata profile) is chosen by name, its tags by label, and any other attribute sets the field or property of that name, also from a `_secret` file. `enabled = false` saves a list without using it. They are applied by the new `<app>-importlists` service, which runs after Recyclarr so that a list can use a profile that Recyclarr creates. Import lists added in the UI are deleted unless they are declared
 - `nixflix.sonarr.anime.enable` lets Sonarr handle anime. Recyclarr adds the "[Anime] Remux-1080p" profile, and Seerr adds requested anime as series of type `anime`, to the first of `nixflix.sonarr.anime.mediaDirs`, or of `mediaDirs` when it is empty. Folders in `nixflix.sonarr.anime.mediaDirs` become root folders of Sonarr, and Jellyfin gets an `Anime` library for them with the AniDB plugin. Without them, anime stays in Jellyfin's `Shows` library. Seerr cannot send anime to another Sonarr, so this is how anime requests get anime settings automatically
+- `nixflix.radarr.anime.enable` lets Radarr handle anime movies. Recyclarr adds the "[Anime] Remux-1080p" profile. Folders in `nixflix.radarr.anime.mediaDirs` become root folders of Radarr, and Jellyfin gets an `Anime Movies` library for them with the AniDB plugin. Without them, anime movies stay in Jellyfin's `Movies` library. Seerr has no anime settings for Radarr, so choose the folder and profile in the request or with an override rule
 
 ### Changed
 
 - Seerr's Sonarr servers no longer default to the first quality profile. Without `activeProfileName`, TV gets the first profile without `anime` in its name, and without `activeAnimeProfileName`, anime gets the first profile with it. Profiles Recyclarr manages come first, and the first profile is still used when none matches
+- Seerr's Radarr servers no longer default to the first quality profile either. Without `activeProfileName`, they get the first profile without `anime` in its name, with the profiles Recyclarr manages first, so a fresh Radarr's `Any` is not picked over Recyclarr's
 
 ### Fixed
 
 - Fix `nixflix.recyclarr.cleanupUnmanagedProfiles` deleting "[Anime] Remux-1080p" from Sonarr when only `nixflix.sonarr.anime.enable` uses it
+- Fix `nixflix.recyclarr.cleanupUnmanagedProfiles` deleting "[Anime] Remux-1080p" from the main Radarr when it is added to its Recyclarr `quality_profiles`. The profile is now kept whenever a Recyclarr Sonarr or Radarr instance syncs it
 
 ## [7.1.0] - 2026-12-20
 
