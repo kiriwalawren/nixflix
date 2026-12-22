@@ -24,7 +24,10 @@ pkgsUnfree.testers.runNixOSTest {
         enable = true;
         user = "testuser";
         mediaDirs = [ "/media/tv" ];
-        animeMediaDirs = [ "/media/anime" ];
+        anime = {
+          enable = true;
+          mediaDirs = [ "/media/anime" ];
+        };
         config = {
           hostConfig = {
             port = 8989;

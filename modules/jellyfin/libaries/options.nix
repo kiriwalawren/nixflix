@@ -1,9 +1,12 @@
 { config, lib, ... }:
 with lib;
 let
-  animeDirs =
+  animeDirs = unique (
     optionals (config.nixflix.sonarr-anime.enable or false) config.nixflix.sonarr-anime.mediaDirs
-    ++ optionals (config.nixflix.sonarr.enable or false) config.nixflix.sonarr.animeMediaDirs;
+    ++ optionals (
+      (config.nixflix.sonarr.enable or false) && config.nixflix.sonarr.anime.enable
+    ) config.nixflix.sonarr.anime.mediaDirs
+  );
 
   typeOptionsModule = types.submodule {
     options = {
