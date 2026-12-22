@@ -26,7 +26,6 @@ in
       example = "/media/anime-movies";
       description = ''
         Media directories of this Radarr that hold only anime movies. Only used when `anime.enable` is set.
-        Use `nixflix.radarr.anime.mediaDirs = mkForce [ "/your/custom/path" ]` to remove the default.
 
         When set:
 

@@ -28,7 +28,6 @@ in
       example = "/media/anime";
       description = ''
         Media directories of this Sonarr that hold only anime. Only used when `anime.enable` is set.
-        Use `nixflix.sonarr.anime.mediaDirs = mkForce [ "/your/custom/path" ]` to remove the default.
 
         When set:
 
