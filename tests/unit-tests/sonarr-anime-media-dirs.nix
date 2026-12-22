@@ -35,12 +35,15 @@ let
     enable = true;
     mediaDirs = [ "/media/anime" ];
   };
-  shared = eval { enable = true; };
+  shared = eval {
+    enable = true;
+    mediaDirs = [ ];
+  };
+  defaults = eval { enable = true; };
   duplicate = eval {
     enable = true;
     mediaDirs = [ "/media/tv" ];
   };
-  dirsOnly = eval { mediaDirs = [ "/media/anime" ]; };
   none = eval { };
   instanceOnly =
     name: settings:
@@ -67,7 +70,6 @@ let
       || lib.hasInfix "nixflix.radarr-anime is deprecated" w
     ) cfg.warnings;
   profiles = cfg: map (p: p.trash_id) cfg.nixflix.recyclarr.config.sonarr.sonarr.quality_profiles;
-  failedAssertions = cfg: map (a: a.message) (lib.filter (a: !a.assertion) cfg.assertions);
 in
 {
   sonarr-anime-media-dirs = pkgs.runCommand "unit-test-sonarr-anime-media-dirs" { } ''
@@ -129,8 +131,21 @@ in
       map (f: f.path) duplicate.nixflix.sonarr.config.rootFolders == [ "/media/tv" ]
     )}
 
-    ${check "anime folders without anime.enable fail the build" (
-      lib.any (lib.hasInfix "anime.enable") (failedAssertions dirsOnly)
+    ${check "by default the anime folder is /media/anime" (
+      map (f: f.path) defaults.nixflix.sonarr.config.rootFolders == [
+        "/media/tv"
+        "/media/anime"
+      ]
+    )}
+    ${check "by default the Anime library holds /media/anime" (
+      defaults.nixflix.jellyfin.libraries."Anime".paths == [ "/media/anime" ]
+    )}
+
+    ${check "without anime.enable the anime folder is not a root folder" (
+      map (f: f.path) none.nixflix.sonarr.config.rootFolders == [ "/media/tv" ]
+    )}
+    ${check "without anime.enable the anime folder is not created" (
+      none.systemd.tmpfiles.settings."10-sonarr-anime-dirs" or { } == { }
     )}
 
     ${check "without anime.enable there is no Anime library" (!none.nixflix.jellyfin.libraries ? Anime)}

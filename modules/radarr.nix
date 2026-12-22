@@ -2,6 +2,7 @@
 let
   inherit (config) nixflix;
   cfg = config.nixflix.radarr;
+  animeMediaDirs = lib.optionals cfg.anime.enable cfg.anime.mediaDirs;
 in
 {
   imports = [ (import ./arr-common/mkArrServiceModule.nix { serviceName = "radarr"; }) ];
@@ -20,10 +21,12 @@ in
 
     mediaDirs = lib.mkOption {
       type = lib.types.listOf lib.types.path;
-      default = [ ];
-      example = lib.literalExpression ''[ "''${config.nixflix.mediaDir}/movies-anime" ]'';
+      default = [ "${nixflix.mediaDir}/movies-anime" ];
+      defaultText = lib.literalExpression ''[ "''${config.nixflix.mediaDir}/movies-anime" ]'';
+      example = "/media/anime-movies";
       description = ''
-        Media directories of this Radarr that hold only anime movies. Requires `anime.enable`.
+        Media directories of this Radarr that hold only anime movies. Only used when `anime.enable` is set.
+        Use `nixflix.radarr.anime.mediaDirs = mkForce [ "/your/custom/path" ]` to remove the default.
 
         When set:
 
@@ -49,20 +52,13 @@ in
             branch = lib.mkDefault "master";
           };
           rootFolders = lib.mkDefault (
-            map (mediaDir: { path = mediaDir; }) (lib.unique (cfg.mediaDirs ++ cfg.anime.mediaDirs))
+            map (mediaDir: { path = mediaDir; }) (lib.unique (cfg.mediaDirs ++ animeMediaDirs))
           );
         };
       };
     }
     (lib.mkIf (nixflix.enable && cfg.enable) {
-      assertions = [
-        {
-          assertion = cfg.anime.mediaDirs != [ ] -> cfg.anime.enable;
-          message = "nixflix.radarr.anime.mediaDirs requires nixflix.radarr.anime.enable = true";
-        }
-      ];
-
-      systemd.tmpfiles.settings."10-radarr-anime-dirs" = lib.genAttrs cfg.anime.mediaDirs (_: {
+      systemd.tmpfiles.settings."10-radarr-anime-dirs" = lib.genAttrs animeMediaDirs (_: {
         d = {
           inherit (nixflix.globals.libraryOwner) user group;
           mode = "0775";

@@ -10,7 +10,8 @@ let
 
   mediaDirsToScan = unique (
     optionals config.nixflix.sonarr.enable (
-      config.nixflix.sonarr.mediaDirs ++ config.nixflix.sonarr.anime.mediaDirs
+      config.nixflix.sonarr.mediaDirs
+      ++ optionals config.nixflix.sonarr.anime.enable config.nixflix.sonarr.anime.mediaDirs
     )
     ++ optionals config.nixflix.sonarr-anime.enable config.nixflix.sonarr-anime.mediaDirs
   );

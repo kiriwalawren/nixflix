@@ -31,14 +31,16 @@ let
     enable = true;
     mediaDirs = [ "/media/movies-anime" ];
   };
-  shared = eval { enable = true; };
+  shared = eval {
+    enable = true;
+    mediaDirs = [ ];
+  };
+  defaults = eval { enable = true; };
   duplicate = eval {
     enable = true;
     mediaDirs = [ "/media/movies" ];
   };
-  dirsOnly = eval { mediaDirs = [ "/media/movies-anime" ]; };
   none = eval { };
-  failedAssertions = cfg: map (a: a.message) (lib.filter (a: !a.assertion) cfg.assertions);
   profiles = cfg: map (p: p.trash_id) cfg.nixflix.recyclarr.config.radarr.radarr.quality_profiles;
   keptProfiles = cfg: cfg.nixflix.recyclarr.cleanupUnmanagedProfiles.managedProfiles;
 in
@@ -84,8 +86,21 @@ in
       map (f: f.path) duplicate.nixflix.radarr.config.rootFolders == [ "/media/movies" ]
     )}
 
-    ${check "anime folders without anime.enable fail the build" (
-      lib.any (lib.hasInfix "anime.enable") (failedAssertions dirsOnly)
+    ${check "by default the anime folder is /media/movies-anime" (
+      map (f: f.path) defaults.nixflix.radarr.config.rootFolders == [
+        "/media/movies"
+        "/media/movies-anime"
+      ]
+    )}
+    ${check "by default the Anime Movies library holds /media/movies-anime" (
+      defaults.nixflix.jellyfin.libraries."Anime Movies".paths == [ "/media/movies-anime" ]
+    )}
+
+    ${check "without anime.enable the anime folder is not a root folder" (
+      map (f: f.path) none.nixflix.radarr.config.rootFolders == [ "/media/movies" ]
+    )}
+    ${check "without anime.enable the anime folder is not created" (
+      none.systemd.tmpfiles.settings."10-radarr-anime-dirs" or { } == { }
     )}
 
     ${check "without anime.enable there is no Anime Movies library" (
