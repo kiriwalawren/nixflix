@@ -2,6 +2,7 @@
 let
   inherit (config) nixflix;
   cfg = config.nixflix.sonarr;
+  animeMediaDirs = lib.optionals cfg.anime.enable cfg.anime.mediaDirs;
 in
 {
   imports = [ (import ./arr-common/mkArrServiceModule.nix { serviceName = "sonarr"; }) ];
@@ -22,10 +23,12 @@ in
 
     mediaDirs = lib.mkOption {
       type = lib.types.listOf lib.types.path;
-      default = [ ];
-      example = lib.literalExpression ''[ "''${config.nixflix.mediaDir}/anime" ]'';
+      default = [ "${nixflix.mediaDir}/anime" ];
+      defaultText = lib.literalExpression ''[ "''${config.nixflix.mediaDir}/anime" ]'';
+      example = "/media/anime";
       description = ''
-        Media directories of this Sonarr that hold only anime. Requires `anime.enable`.
+        Media directories of this Sonarr that hold only anime. Only used when `anime.enable` is set.
+        Use `nixflix.sonarr.anime.mediaDirs = mkForce [ "/your/custom/path" ]` to remove the default.
 
         When set:
 
@@ -54,20 +57,13 @@ in
             branch = lib.mkDefault "main";
           };
           rootFolders = lib.mkDefault (
-            map (mediaDir: { path = mediaDir; }) (lib.unique (cfg.mediaDirs ++ cfg.anime.mediaDirs))
+            map (mediaDir: { path = mediaDir; }) (lib.unique (cfg.mediaDirs ++ animeMediaDirs))
           );
         };
       };
     }
     (lib.mkIf (nixflix.enable && cfg.enable) {
-      assertions = [
-        {
-          assertion = cfg.anime.mediaDirs != [ ] -> cfg.anime.enable;
-          message = "nixflix.sonarr.anime.mediaDirs requires nixflix.sonarr.anime.enable = true";
-        }
-      ];
-
-      systemd.tmpfiles.settings."10-sonarr-anime-dirs" = lib.genAttrs cfg.anime.mediaDirs (_: {
+      systemd.tmpfiles.settings."10-sonarr-anime-dirs" = lib.genAttrs animeMediaDirs (_: {
         d = {
           inherit (nixflix.globals.libraryOwner) user group;
           mode = "0775";

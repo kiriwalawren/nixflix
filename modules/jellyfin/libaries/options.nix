@@ -420,8 +420,8 @@ in
       - Music: Created when Lidarr or Aurral is enabled, covering both of their folders.
         Real-time monitoring is on by default with Aurral, since nothing tells Jellyfin when
         Aurral downloads
-      - Anime: Created when `nixflix.sonarr.anime.mediaDirs` is set or Sonarr Anime is enabled
-      - Anime Movies: Created when `nixflix.radarr.anime.mediaDirs` is set or Radarr Anime is enabled
+      - Anime: Created when `nixflix.sonarr.anime.enable` is set and `nixflix.sonarr.anime.mediaDirs` is not empty or Sonarr Anime is enabled
+      - Anime Movies: Created when `nixflix.radarr.anime.enable` is set and `nixflix.radarr.anime.mediaDirs` is not empty or Radarr Anime is enabled
       - YouTube: Created when Pinchflat is enabled, pointing at `nixflix.pinchflat.showsDir`
         (`<nixflix.pinchflat.mediaDir>/shows` by default). A TV shows library that reads
         Pinchflat's NFO files and posters, with no remote metadata or image fetchers for
