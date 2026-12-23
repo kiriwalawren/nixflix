@@ -11,6 +11,7 @@ let
   cfg = nixflix.seerr;
   mkSecureCurl = import ../../../lib/mk-secure-curl.nix { inherit lib pkgs; };
   plan = import ./plan.nix { inherit lib; };
+  mkRetry = import ../../../lib/mkRetry.nix { inherit lib; };
   jq = "${pkgs.jq}/bin/jq";
   seerrUrl = "http://${cfg.connectionAddress}:${toString cfg.port}/api/v1";
 
@@ -33,7 +34,9 @@ let
             echo "Error: Seerr has no ${kind} server named ${service}" >&2
             exit 1
           fi
-          RESOLVED=$(${seerrCurl { url = "${seerrUrl}/service/${kind}/$SERVER_ID"; }} | ${jq} ${
+          RESOLVED=$(${
+            seerrCurl { url = "${seerrUrl}/service/${kind}/$SERVER_ID"; }
+          } | ${jq} --argjson names "$NAMES" ${
             plan.resolve {
               field = "${kind}ServiceId";
               rules = serviceRules;
@@ -44,6 +47,52 @@ let
         '') byService
       )}
     '';
+
+  keywordNames = unique (filter isString (concatMap (r: r.keywords) rules));
+  genreNames = filterAttrs (_: names: names != [ ]) (
+    genAttrs [ "radarr" "sonarr" ] (
+      kind:
+      unique (filter isString (concatMap (r: r.genres) (filter (r: kindOf r.service == kind) rules)))
+    )
+  );
+  tmdbCurl =
+    url:
+    seerrCurl {
+      inherit url;
+      extraArgs = "-fS --max-time 15";
+    };
+
+  languageCodes = unique (concatMap (r: r.languages) rules);
+
+  # Seerr asks TMDB for these, so only rules that use names or languages need the internet
+  lookUpNames = mkRetry { what = "look up TMDB keywords, genres and languages in Seerr"; } ''
+    LOOKUP='{"keywords": {}, "genres": {}}'
+    ${concatMapStrings (name: ''
+      MATCHES='[]'
+      QUERY=$(${jq} -rn --arg name ${escapeShellArg name} '$name | @uri')
+      PAGE=1
+      while :; do
+        RESULTS=$(${tmdbCurl "${seerrUrl}/search/keyword?query=$QUERY&page=$PAGE"})
+        MATCHES=$(echo "$RESULTS" | ${jq} -c --argjson matches "$MATCHES" --arg name ${escapeShellArg name} \
+          '$matches + [.results[] | select((.name | ascii_downcase) == ($name | ascii_downcase)) | .id]')
+        if [ "$PAGE" -ge "$(echo "$RESULTS" | ${jq} '.total_pages')" ] || [ "$PAGE" -ge 5 ]; then
+          break
+        fi
+        PAGE=$((PAGE + 1))
+      done
+      LOOKUP=$(echo "$LOOKUP" | ${jq} -c --arg name ${escapeShellArg name} --argjson ids "$MATCHES" '.keywords[$name] = $ids')
+    '') keywordNames}
+    ${concatMapStrings (kind: ''
+      GENRES=$(${tmdbCurl "${seerrUrl}/genres/${if kind == "radarr" then "movie" else "tv"}?language=en"})
+      LOOKUP=$(echo "$LOOKUP" | ${jq} -c --argjson genres "$GENRES" '.genres.${kind} = $genres')
+    '') (attrNames genreNames)}
+    ${optionalString (languageCodes != [ ]) ''
+      LANGUAGES=$(${tmdbCurl "${seerrUrl}/languages"})
+      LOOKUP=$(echo "$LOOKUP" | ${jq} -c --argjson languages "$LANGUAGES" '.languages = $languages')
+    ''}
+    echo "$LOOKUP" > "$LOOKUP_FILE"
+  '';
+  needsLookup = keywordNames != [ ] || genreNames != { } || languageCodes != [ ];
 in
 {
   imports = [ ./options.nix ];
@@ -69,6 +118,24 @@ in
 
       script = ''
         set -euo pipefail
+
+        ${
+          if needsLookup then
+            ''
+              LOOKUP_FILE=$(mktemp)
+              trap 'rm -f "$LOOKUP_FILE"' EXIT
+              ${lookUpNames}
+              NAMES=$(${jq} ${plan.names { inherit genreNames languageCodes; }} "$LOOKUP_FILE")
+              if [ "$(echo "$NAMES" | ${jq} '.errors | length')" != 0 ]; then
+                echo "$NAMES" | ${jq} -r '.errors[]' >&2
+                exit 1
+              fi
+            ''
+          else
+            ''
+              NAMES='{"keywords": {}, "genres": {}}'
+            ''
+        }
 
         DESIRED='[]'
         ${resolveServers "radarr"}

@@ -44,14 +44,37 @@ let
     ];
   };
 
+  names = {
+    keywords.anime = 210024;
+    genres.radarr.animation = 16;
+  };
+
   resolve =
     rules:
-    "echo ${lib.escapeShellArg (builtins.toJSON service)} | ${jq} ${
+    "echo ${lib.escapeShellArg (builtins.toJSON service)} | ${jq} --argjson names ${lib.escapeShellArg (builtins.toJSON names)} ${
       plan.resolve {
         field = "radarrServiceId";
         rules = lib.imap1 (index: r: r // { inherit index; }) rules;
       }
     }";
+
+  lookUp' =
+    genreNames: languageCodes: tmdb:
+    "echo ${lib.escapeShellArg (builtins.toJSON tmdb)} | ${jq} ${
+      plan.names { inherit genreNames languageCodes; }
+    }";
+  lookUp = genreNames: lookUp' genreNames [ ];
+
+  movieGenres = [
+    {
+      id = 16;
+      name = "Animation";
+    }
+    {
+      id = 28;
+      name = "Action";
+    }
+  ];
 
   diff =
     existing: desired:
@@ -103,6 +126,93 @@ in
           ];
         })
       ])
+    }
+
+    ${expect "keyword and genre names are replaced by their IDs, ignoring case"
+      {
+        rules = [ resolved ];
+        warnings = [ ];
+      }
+      (resolve [
+        (rule {
+          keywords = [ "Anime" ];
+          genres = [ "animation" ];
+          languages = [
+            "ja"
+            "ko"
+          ];
+          qualityProfile = "[Anime] Remux-1080p";
+          rootFolder = "/media/movies-anime";
+          tags = [
+            "anime"
+            "kids"
+          ];
+        })
+      ])
+    }
+
+    ${expect "names found once are mapped in lower case"
+      {
+        keywords.anime = 210024;
+        genres.radarr = {
+          animation = 16;
+          action = 28;
+        };
+        errors = [ ];
+      }
+      (
+        lookUp { radarr = [ "animation" ]; } {
+          keywords.Anime = [ 210024 ];
+          genres.radarr = movieGenres;
+        }
+      )
+    }
+
+    ${expect "a language code that TMDB does not have is an error"
+      {
+        keywords = { };
+        genres = { };
+        errors = [ "Error: TMDB has no language with the ISO 639-1 code jp" ];
+      }
+      (
+        lookUp' { } [ "ja" "jp" ] {
+          keywords = { };
+          genres = { };
+          languages = [
+            {
+              iso_639_1 = "ja";
+              english_name = "Japanese";
+            }
+          ];
+        }
+      )
+    }
+
+    ${expect "a keyword name with no or several matches, and an unknown genre, are errors"
+      {
+        keywords = { };
+        genres.radarr = {
+          animation = 16;
+          action = 28;
+        };
+        errors = [
+          "Error: TMDB has no keyword named nothing. Use its ID, which is in the address of the keyword on themoviedb.org"
+          "Error: TMDB has 2 keywords named twice, with the IDs 1, 2. Use one of the IDs"
+          "Error: TMDB has no movie genre named Western. Its movie genres are: Animation, Action"
+        ];
+      }
+      (
+        lookUp { radarr = [ "Western" ]; } {
+          keywords = {
+            nothing = [ ];
+            twice = [
+              1
+              2
+            ];
+          };
+          genres.radarr = movieGenres;
+        }
+      )
     }
 
     ${expect "unset fields are null, and root folders match without a trailing slash"

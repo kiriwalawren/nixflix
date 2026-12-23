@@ -95,13 +95,15 @@ pkgs.testers.runNixOSTest {
         settings.overrideRules = [
           {
             service = "Radarr";
-            keywords = [ 210024 ];
+            keywords = [ "anime" ];
+            genres = [ "Animation" ];
+            languages = [ "ja" ];
             qualityProfile = "[Anime] Remux-1080p";
             rootFolder = "/media/movies";
           }
           {
             service = "Sonarr";
-            genres = [ 16 ];
+            genres = [ "Animation" ];
             qualityProfile = "Missing";
           }
         ];
@@ -275,7 +277,9 @@ pkgs.testers.runNixOSTest {
     assert len(rules) == 1, f"Expected only the declared rule, got {rules}"
     rule = rules[0]
     assert rule["radarrServiceId"] == seerr_radarr_id, f"Expected the rule on Radarr, got {rule}"
-    assert rule["keywords"] == "210024", f"Expected the anime keyword, got {rule}"
+    assert rule["keywords"] == "210024", f"Expected the ID of the anime keyword, got {rule}"
+    assert rule["genre"] == "16", f"Expected the ID of the Animation genre, got {rule}"
+    assert rule["language"] == "ja", f"Expected the declared language, got {rule}"
     assert rule["profileId"] == first_profile["id"], f"Expected the anime profile, got {rule}"
     assert rule["rootFolder"] == "/media/movies", f"Expected the declared root folder, got {rule}"
     assert override_rules_log("skipping override rule 2 (for Sonarr), its quality profile Missing does not exist") == 1
