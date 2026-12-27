@@ -26,10 +26,10 @@ let
         imageUrl = "https://raw.githubusercontent.com/rs-jensen/lapse-jellyfin-plugin/v2.1.1/Jellyfin.Plugin.Lapse/Configuration/LAPSE.png";
         versions = [
           {
-            version = "2.2.3.0";
+            version = "2.2.4.0";
             changelog = "See the release notes on GitHub.";
             targetAbi = "10.11.0.0";
-            sourceUrl = "https://github.com/rs-jensen/lapse-jellyfin-plugin/releases/download/v2.2.3/lapse-jellyfin-plugin-v2.2.3.zip";
+            sourceUrl = "https://github.com/rs-jensen/lapse-jellyfin-plugin/releases/download/v2.2.4/lapse-jellyfin-plugin-v2.2.4.zip";
             checksum = "cf0633dab1acaf6e053862f3c2c47706";
             timestamp = "2026-10-17T10:18:11Z";
           }
@@ -414,8 +414,8 @@ pkgs.testers.runNixOSTest {
           "LAPSE" = {
             enable = true;
             package = jellyfinPlugins.fromRepo {
-              version = "2.2.3.0";
-              hash = "sha256-PN/Mbix9c0Mp71VWe6cMfrbEDNGxGqJBQMN9iQAhZrA=";
+              version = "2.2.4.0";
+              hash = "sha256-EZfG5Q5A961GdZBkuQKGsIHjClaUXsjSJXUXObCIMcs=";
             };
           };
         };
@@ -977,10 +977,10 @@ pkgs.testers.runNixOSTest {
         print(f"LAPSE plugin installed with id: {lapse_plugins[0]['Id']}")
 
         print("Verifying repo-resolved plugin sync...")
-        machine.succeed("test -d '/var/lib/jellyfin/plugins/LAPSE_2.2.3.0'")
-        machine.succeed("test -f '/var/lib/jellyfin/plugins/LAPSE_2.2.3.0/Jellyfin.Plugin.Lapse.dll'")
+        machine.succeed("test -d '/var/lib/jellyfin/plugins/LAPSE_2.2.4.0'")
+        machine.succeed("test -f '/var/lib/jellyfin/plugins/LAPSE_2.2.4.0/Jellyfin.Plugin.Lapse.dll'")
         lapse_meta = json.loads(
-            machine.succeed("cat '/var/lib/jellyfin/plugins/LAPSE_2.2.3.0/meta.json'")
+            machine.succeed("cat '/var/lib/jellyfin/plugins/LAPSE_2.2.4.0/meta.json'")
         )
         assert lapse_meta.get('autoUpdate') is False, \
             f"Repo-resolved plugins must not auto-update, got meta.json: {lapse_meta}"
