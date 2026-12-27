@@ -15,33 +15,8 @@ let
   };
   cfg = config.nixflix.bazarr;
   isSecretRef = x: x != null && secrets.isSecretRef x;
-  toEnvVarName = path: "DYNACONF_${concatStringsSep "__" path}";
-  toCredName = path: concatStringsSep "__" path;
-  mergeOptionsStrict = recursiveUpdateUntil (
-    path: lhs: rhs:
-    if isOption lhs || isOption rhs then throw "Option conflict at ${showOption path}" else false
-  );
-  collectOptions =
-    isSecret: prefix: attrs:
-    concatLists (
-      mapAttrsToList (
-        name: value:
-        let
-          path = prefix ++ [ name ];
-        in
-        if isOption value then
-          [
-            {
-              inherit path isSecret;
-              opt = value;
-            }
-          ]
-        else if isAttrs value then
-          collectOptions isSecret path value
-        else
-          [ ]
-      ) attrs
-    );
+  toEnvVarName = path: "DYNACONF_${toCredName path}";
+  toCredName = path: concatMapStringsSep "__" toString path;
   mkBazarrSettingsEnvVars =
     settings:
     pipe settings [
@@ -55,7 +30,7 @@ let
       (collect (x: isString x.name or false && isString x.value or false))
       listToAttrs
     ];
-  settingsPlainOptions = {
+  settingsOptions = {
     general = {
       port = mkOption {
         type = types.port;
@@ -73,10 +48,6 @@ let
         );
         default = null;
       };
-    };
-  };
-  settingsSecretOptions = {
-    auth = {
       apikey = secrets.mkSecretOption {
         default = null;
         description = ''
@@ -106,11 +77,7 @@ let
       };
     };
   };
-  collectedOptions =
-    collectOptions false [ ] settingsPlainOptions ++ collectOptions true [ ] settingsSecretOptions;
-  secretRefs = filter (
-    entry: entry.isSecret && isSecretRef (attrByPath entry.path null cfg.settings)
-  ) collectedOptions;
+  secretRefs = secrets.collectSecretRefsRec [ ] cfg.settings;
   needsStartWrapper = secretRefs != [ ];
 in
 {
@@ -144,7 +111,7 @@ in
     settings = mkOption {
       type = types.submodule {
         freeformType = (pkgs.formats.toml { }).type;
-        options = mergeOptionsStrict settingsPlainOptions settingsSecretOptions;
+        options = settingsOptions;
       };
       description = ''
         See https://github.com/morpheus65535/bazarr/blob/master/bazarr/app/config.py
@@ -211,13 +178,7 @@ in
         SuccessExitStatus = "0 156";
       }
       // optionalAttrs needsStartWrapper {
-        LoadCredential = map (
-          entry:
-          let
-            secretValue = attrByPath entry.path null cfg.settings;
-          in
-          "${toCredName entry.path}:${toString secretValue._secret}"
-        ) secretRefs;
+        LoadCredential = map (ref: "${toCredName ref.path}:${ref.file}") secretRefs;
       };
 
       environment = mkBazarrSettingsEnvVars cfg.settings // {
