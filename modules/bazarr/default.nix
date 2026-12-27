@@ -61,10 +61,12 @@ let
       };
       username = secrets.mkSecretOption {
         default = null;
+        nullable = true;
         description = "Username for Bazarr";
       };
       password = secrets.mkSecretOption {
         default = null;
+        nullable = true;
         description = ''
           MD5-hashed password for Bazarr web UI login (`auth.type = "basic"` or `"form"`).
           Nixflix does not hash this value; supply the MD5 hex digest directly (without a trailing newline).
