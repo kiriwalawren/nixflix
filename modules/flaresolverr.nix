@@ -57,7 +57,7 @@ in
         };
 
         # FlareSolverr listens on all interfaces unless HOST is set
-        systemd.services.flaresolverr.environment.HOST = cfg.connectionAddress;
+        systemd.services.flaresolverr.environment.HOST = network.defaultBindAddress;
         systemd.services.flaresolverr = {
           after = config.nixflix.serviceDependencies;
           requires = config.nixflix.serviceDependencies;

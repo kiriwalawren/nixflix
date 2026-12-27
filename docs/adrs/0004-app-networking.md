@@ -46,7 +46,7 @@ Some apps always listen on every address, such as Pinchflat and Aurral. The fire
 `connectionAddress` is the address that services on the same machine use to connect to an app. That includes other apps,
 the reverse proxy, and the app's own setup services. It is not the address people open in a browser.
 
-It is read-only, because it follows from where the app listens:
+By default it follows from where the app listens:
 
 | The app listens on                            | `connectionAddress`                                          |
 | --------------------------------------------- | ------------------------------------------------------------ |
@@ -56,6 +56,9 @@ It is read-only, because it follows from where the app listens:
 | The VPN namespace                             | The address of the namespace                                 |
 
 Apps without a bind address option use the namespace address when they are confined, and `127.0.0.1` otherwise.
+
+Users can set it when the host and the reverse proxy reach the app at another address than the one it listens on, such
+as when each app runs in its own network namespace.
 
 Code that connects to an app always uses its `connectionAddress`. It never uses the bind address, and never assumes
 `127.0.0.1`.
@@ -107,6 +110,8 @@ An app uses these and does not write its own version.
 
 - Listen on every address and rely on the firewall. One wrong firewall rule would then expose every app.
 - Use one address for listening and connecting. This does not work for `0.0.0.0`.
+- Make the connection address read-only. Nixflix could then not support setups where an app is reached at another
+  address than the one it listens on.
 - Work out the connection address in each app. This is what we did, and the apps drifted apart.
 - Run the setup services in the namespace as well. They can already reach the app from outside, and would lose access to
   everything else on the host.
