@@ -59,7 +59,7 @@ let
     url:
     seerrCurl {
       inherit url;
-      extraArgs = "-fS --max-time 15";
+      extraArgs = "-fS --max-time 5";
     };
 
   languageCodes = unique (concatMap (r: r.languages) rules);
