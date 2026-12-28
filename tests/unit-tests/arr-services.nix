@@ -598,6 +598,17 @@
     in
     assertTest "lidarr-metadataprofiles-empty-assertion" (!result.success);
 
+  app-user-uids =
+    let
+      inherit (evalConfig [ (import ../lib/all-apps.nix { inherit lib; }) ]) config;
+      inherit (config.users) users;
+    in
+    assertTest "app-user-uids" (
+      lib.all (name: users ? ${name} -> users.${name}.uid == config.nixflix.globals.uids.${name}) (
+        lib.attrNames config.nixflix.globals.uids
+      )
+    );
+
   # Data dirs hold API keys (config.xml, settings.json, databases), so no
   # other local user may enter them.
   state-dirs-private =
