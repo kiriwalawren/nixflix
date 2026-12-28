@@ -87,6 +87,17 @@ let
   secretRefs = secrets.collectSecretRefsRec [ ] cfg.settings;
   needsStartWrapper = secretRefs != [ ];
 
+  # Bazarr resets settings that fail validation to their defaults and only
+  # logs it, so the start script runs this first to fail on a bad Nix value.
+  # It is Bazarr's own wrapper running check-settings.py instead of bazarr.py,
+  # so it gets the same Python, PYTHONPATH and PATH (ffmpeg, unrar).
+  checkSettings = pkgs.runCommand "bazarr-check-settings" { } ''
+    install -Dm755 ${getExe cfg.package} $out/bin/bazarr-check-settings
+    substituteInPlace $out/bin/bazarr-check-settings \
+      --replace-fail ${cfg.package}/lib/bazarr/bazarr.py \
+        "${./check-settings.py} ${cfg.package}/lib/bazarr"
+  '';
+
   # path of setting up to its first index
   envPathOf = path: take (lists.findFirstIndex isInt (length path) path) path;
 
@@ -184,25 +195,17 @@ in
         Type = "simple";
         User = cfg.user;
         Group = cfg.group;
-        ExecStart =
-          if needsStartWrapper then
-            pkgs.writeShellScript "bazarr-start" ''
-              set -euo pipefail
-              ${concatStrings secretEnvVars}
-              exec ${getExe cfg.package} ${
-                cli.toCommandLineShellGNU { } {
-                  config = cfg.dataDir;
-                  no-update = true;
-                }
-              }
-            ''
-          else
-            "${getExe cfg.package} ${
-              cli.toCommandLineShellGNU { } {
-                config = cfg.dataDir;
-                no-update = true;
-              }
-            }";
+        ExecStart = pkgs.writeShellScript "bazarr-start" ''
+          set -euo pipefail
+          ${concatStrings secretEnvVars}
+          ${checkSettings}/bin/bazarr-check-settings
+          exec ${getExe cfg.package} ${
+            cli.toCommandLineShellGNU { } {
+              config = cfg.dataDir;
+              no-update = true;
+            }
+          }
+        '';
         Restart = "on-failure";
         KillSignal = "SIGINT";
         SuccessExitStatus = "0 156";
