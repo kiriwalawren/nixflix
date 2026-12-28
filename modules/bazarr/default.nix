@@ -69,14 +69,17 @@ let
         default = null;
         nullable = true;
         description = ''
-          MD5-hashed password for Bazarr web UI login (`auth.type = "basic"` or `"form"`).
-          Nixflix does not hash this value; supply the MD5 hex digest directly (without a trailing newline).
+          Password hash for Bazarr web UI login.
+          Nixflix does not hash this value; supply a salted PBKDF2 hash in the
+          format Bazarr stores (`pbkdf2:sha256:600000$<salt>$<hash>`).
 
           You can generate a hash with:
-
           ```bash
-          printf '%s' 'plain-text-password-here' | md5sum | cut -d' ' -f1
+          nix run nixpkgs#python3 -- -c 'import getpass, hashlib, secrets; pw = getpass.getpass().encode(); salt = secrets.token_hex(8); print("pbkdf2:sha256:600000$" + salt + "$" + hashlib.pbkdf2_hmac("sha256", pw, salt.encode(), 600000).hex())'
           ```
+
+          Or set the password once in Bazarr's web UI and copy `auth.password`
+          from `config.yaml`.
         '';
       };
     };
