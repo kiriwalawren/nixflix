@@ -22,7 +22,8 @@ let
     pipe settings [
       (mapAttrsRecursiveCond (value: !(isSecretRef value)) (
         path: value:
-        optionalAttrs (value != null && !(isSecretRef value)) {
+        # skips secrets or list containing secrets
+        optionalAttrs (value != null && secrets.collectSecretRefsRec [ ] value == [ ]) {
           name = toEnvVarName path;
           value = "@json ${toJSON value}";
         }
@@ -79,6 +80,31 @@ let
   };
   secretRefs = secrets.collectSecretRefsRec [ ] cfg.settings;
   needsStartWrapper = secretRefs != [ ];
+
+  # path of setting up to its first index
+  envPathOf = path: take (lists.findFirstIndex isInt (length path) path) path;
+
+  mkSecretEnvVar =
+    refs:
+    let
+      envPath = envPathOf (head refs).path;
+      template = secrets.stripSecretRefs (getAttrFromPath envPath cfg.settings);
+      rawfile = ref: ''--rawfile ${toCredName ref.path} "$CREDENTIALS_DIRECTORY/${toCredName ref.path}"'';
+      fill =
+        ref:
+        ''setpath(${toJSON (drop (length envPath) ref.path)}; $ARGS.named[${toJSON (toCredName ref.path)}] | sub("\n+$"; ""))'';
+    in
+    ''
+      ${toEnvVarName envPath}="@json $(${getExe pkgs.jq} --compact-output \
+        ${concatMapStringsSep " " rawfile refs} \
+        ${escapeShellArg (concatMapStringsSep " | " fill refs)} \
+        <<<${escapeShellArg (toJSON template)})"
+      export ${toEnvVarName envPath}
+    '';
+
+  secretEnvVars = map mkSecretEnvVar (
+    attrValues (groupBy (ref: toCredName (envPathOf ref.path)) secretRefs)
+  );
 in
 {
   options.nixflix.bazarr = {
@@ -158,11 +184,7 @@ in
           if needsStartWrapper then
             pkgs.writeShellScript "bazarr-start" ''
               set -euo pipefail
-              ${concatMapStringsSep "\n" (entry: ''
-                ${toEnvVarName entry.path}="@json $(${getExe pkgs.jq} --null-input --compact-output \
-                  --rawfile v "$CREDENTIALS_DIRECTORY/${toCredName entry.path}" '$v | sub("\n+$"; "")')"
-                export ${toEnvVarName entry.path}
-              '') secretRefs}
+              ${concatStrings secretEnvVars}
               exec ${getExe cfg.package} ${
                 cli.toCommandLineShellGNU { } {
                   config = cfg.dataDir;
