@@ -33,6 +33,7 @@ let
     ];
   settingsOptions = {
     general = {
+      ip = network.mkBindAddressOption "Bind address for Bazarr Web UI.";
       port = mkOption {
         type = types.port;
         description = "Port Number";
@@ -132,9 +133,7 @@ in
       description = "Directory containing Bazarr state.";
     };
 
-    bindAddress = network.mkBindAddressOption "Address Bazarr listens on.";
-
-    connectionAddress = network.mkConnectionAddressOption cfg.bindAddress;
+    connectionAddress = network.mkConnectionAddressOption cfg.settings.general.ip;
 
     settings = mkOption {
       type = types.submodule {
@@ -209,9 +208,7 @@ in
         LoadCredential = map (ref: "${toCredName ref.path}:${ref.file}") secretRefs;
       };
 
-      environment = mkBazarrSettingsEnvVars cfg.settings // {
-        "DYNACONF_general__ip" = "@json ${toJSON cfg.bindAddress}";
-      };
+      environment = mkBazarrSettingsEnvVars cfg.settings;
     };
   };
 }
