@@ -23,7 +23,7 @@ let
       (mapAttrsRecursiveCond (value: !(isSecretRef value)) (
         path: value:
         # skips secrets or list containing secrets
-        optionalAttrs (value != null && secrets.collectSecretRefsRec [ ] value == [ ]) {
+        optionalAttrs (secrets.collectSecretRefsRec [ ] value == [ ]) {
           name = toEnvVarName path;
           value = "@json ${toJSON value}";
         }
@@ -136,7 +136,7 @@ in
 
     settings = mkOption {
       type = types.submodule {
-        freeformType = (pkgs.formats.toml { }).type;
+        freeformType = (pkgs.formats.yaml { }).type;
         options = settingsOptions;
       };
       description = ''
