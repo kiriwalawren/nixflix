@@ -49,6 +49,22 @@ let
           ]
         );
         default = null;
+        description = ''
+          How Bazarr's web UI asks users to log in:
+
+          - `null`: no login. Anyone who can reach the web UI can use it, and
+            the page also gives them the API key.
+          - `"basic"`: HTTP basic authentication (the browser's login prompt).
+          - `"form"`: Bazarr's own login page.
+          - `"oidc"`: single sign-on through an OpenID Connect provider,
+            configured with the `auth.oidc_*` settings.
+
+          `"basic"` and `"form"` need `auth.username` and `auth.password`.
+          Bazarr only enforces this when settings are saved in its web UI, not
+          at startup, so without them nobody can log in.
+
+          The API always requires `auth.apikey`, whatever this is set to.
+        '';
       };
       apikey = secrets.mkSecretOption {
         default = null;
