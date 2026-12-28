@@ -76,7 +76,6 @@ rec {
     bindAddress:
     mkOption {
       type = types.str;
-      readOnly = true;
       default =
         if
           builtins.elem bindAddress [
@@ -89,7 +88,16 @@ rec {
           "127.0.0.1"
         else
           bindAddress;
-      description = "Address that services on this machine use to connect to ${name}.";
+      defaultText = "The bind address of ${name}, or `127.0.0.1` when it listens on every address";
+      example = "10.0.0.5";
+      description = ''
+        Address that services on this machine use to connect to ${name}: other apps, the reverse proxy
+        and the setup services of ${name}.
+
+        Only set it when they reach ${name} at an address other than the one it listens on, such as when
+        each app runs in its own network namespace. The address must then be reachable from the host and
+        from the reverse proxy.
+      '';
     };
 
   # A confined app cannot connect to an app outside the namespace

@@ -88,6 +88,10 @@ let
   };
   confineAll.nixflix = forApps (name: _: lib.setAttrByPath (pathOf name) { vpn.enable = true; });
 
+  connectAll.nixflix = forApps (
+    name: _: lib.setAttrByPath (pathOf name) { connectionAddress = "10.0.0.5"; }
+  );
+
   nginx.nixflix.nginx.enable = true;
   caddy.nixflix.caddy.enable = true;
 
@@ -165,6 +169,12 @@ in
       confineAll
     ];
     expected = _: _: "192.168.15.1";
+  };
+
+  network-connection-address-override = addressTest {
+    name = "network-connection-address-override";
+    modules = [ connectAll ];
+    expected = _: _: "10.0.0.5";
   };
 
   network-wildcard-addresses = pkgs.runCommand "unit-test-network-wildcard-addresses" { } ''
@@ -292,6 +302,9 @@ in
         hosts prowlarrConfined == [ "http://192.168.15.1:8191" ]
       )}
       ${check "stays on 127.0.0.1 otherwise" (hosts (evalApps [ ]) == [ "http://127.0.0.1:8191" ])}
+      ${check "listens on 127.0.0.1 when connectionAddress is set" (
+        (evalApps [ connectAll ]).systemd.services.flaresolverr.environment.HOST == "127.0.0.1"
+      )}
       echo 'PASS: network-flaresolverr' > $out
     '';
 
