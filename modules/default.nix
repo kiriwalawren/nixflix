@@ -12,6 +12,7 @@ in
 {
   imports = [
     ./aurral
+    ./bazarr
     ./caddy.nix
     ./downloadarr
     ./flaresolverr.nix
