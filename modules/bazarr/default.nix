@@ -190,6 +190,7 @@ in
               exec ${getExe cfg.package} ${
                 cli.toCommandLineShellGNU { } {
                   config = cfg.dataDir;
+                  no-update = true;
                 }
               }
             ''
@@ -197,6 +198,7 @@ in
             "${getExe cfg.package} ${
               cli.toCommandLineShellGNU { } {
                 config = cfg.dataDir;
+                no-update = true;
               }
             }";
         Restart = "on-failure";
