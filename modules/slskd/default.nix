@@ -254,14 +254,15 @@ in
       ];
 
       users = {
-        users.${cfg.user} =
-          mkForce {
+        users.${cfg.user} = mkForce (
+          {
             inherit (cfg) group;
             isSystemUser = true;
           }
           // optionalAttrs (config.nixflix.globals.uids ? ${cfg.user}) {
-            uid = mkForce config.nixflix.globals.uids.${cfg.user};
-          };
+            uid = config.nixflix.globals.uids.${cfg.user};
+          }
+        );
 
         groups.${cfg.group} = mkForce { };
       };

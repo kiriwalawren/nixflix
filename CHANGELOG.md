@@ -4,6 +4,12 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+### Fixed
+
+- Fix qBittorrent, slskd, Navidrome and Aurral not getting their UID from `nixflix.globals.uids`. If your root is ephemeral, their UIDs change on the next boot, so `chown` their existing files
+
 ## [7.2.0] - 2026-12-27
 
 ### Added

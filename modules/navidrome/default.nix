@@ -340,14 +340,15 @@ in
         users = {
           # nixpkgs' `service.navidrome.[user|group]` only gets created
           # when the value is "navidrome", so we create it here
-          users.${cfg.user} =
-            lib.mkForce {
+          users.${cfg.user} = lib.mkForce (
+            {
               inherit (cfg) group;
               isSystemUser = true;
             }
             // lib.optionalAttrs (config.nixflix.globals.uids ? ${cfg.user}) {
-              uid = lib.mkForce config.nixflix.globals.uids.${cfg.user};
-            };
+              uid = config.nixflix.globals.uids.${cfg.user};
+            }
+          );
         };
       }
       (network.mkVpnConfinement {
