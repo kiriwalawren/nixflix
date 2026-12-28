@@ -37,6 +37,7 @@ let
       port = mkOption {
         type = types.port;
         description = "Port Number";
+        default = 6767;
       };
     };
     auth = {
