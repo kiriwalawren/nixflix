@@ -77,6 +77,13 @@ let
         activeDirectory = "/declared";
       };
     };
+    seerr.settings.overrideRules = [
+      {
+        service = "Radarr Anime";
+        keywords = [ 210024 ];
+        qualityProfile = "Any";
+      }
+    ];
     navidrome.libraries = lib.mkForce { Declared.path = "/declared"; };
     usenetClients.sabnzbd.settings.categories = lib.mkForce [ { name = "declared"; } ];
   };
@@ -286,6 +293,46 @@ let
     ];
   };
 
+  seerrOverrideRules = seerrRadarrs // {
+    "/service/radarr/2" = {
+      server.id = 2;
+      profiles = [
+        {
+          id = 1;
+          name = "Any";
+        }
+      ];
+      rootFolders = [ ];
+      tags = [ ];
+    };
+    "/overrideRule" = [
+      {
+        id = 7;
+        radarrServiceId = 2;
+        sonarrServiceId = null;
+        users = null;
+        genre = "16";
+        language = null;
+        keywords = null;
+        profileId = 1;
+        rootFolder = null;
+        tags = null;
+      }
+      {
+        id = 8;
+        radarrServiceId = 2;
+        sonarrServiceId = null;
+        users = null;
+        genre = "";
+        language = "";
+        keywords = "210024";
+        profileId = 1;
+        rootFolder = null;
+        tags = null;
+      }
+    ];
+  };
+
   sabnzbdCategories."mode=get_config".config.categories = [
     { name = "*"; }
     { name = "declared"; }
@@ -306,6 +353,7 @@ in
         "prowlarr-downloadclients"
         "prowlarr-notifications"
         "seerr-sonarr"
+        "seerr-overriderules"
       ]
     )
     && lib.hasInfix "categories.json" nothing.qbittorrent.preStart
@@ -447,6 +495,22 @@ in
     expected = [
       "/api/v1/settings/radarr/1"
       "/api/v1/settings/radarr/2"
+    ];
+  };
+  # Rule 8 is the declared one, with empty strings where the declared rule has null
+  undeclared-seerr-override-rules = {
+    from = some;
+    unit = "seerr-overriderules";
+    responses = seerrOverrideRules;
+    expected = [ "/api/v1/overrideRule/7" ];
+  };
+  empty-seerr-override-rules = {
+    from = nothing;
+    unit = "seerr-overriderules";
+    responses = seerrOverrideRules;
+    expected = [
+      "/api/v1/overrideRule/7"
+      "/api/v1/overrideRule/8"
     ];
   };
   undeclared-sabnzbd-categories = {

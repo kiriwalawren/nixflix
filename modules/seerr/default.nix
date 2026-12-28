@@ -42,6 +42,7 @@ in
     ./metadata.nix
     ./network
     ./options.nix
+    ./overrideRules
     ./radarr
     ./setupService.nix
     ./sonarr

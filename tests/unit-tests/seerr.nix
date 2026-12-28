@@ -305,7 +305,7 @@ in
       ${lib.concatMapStringsSep "\n" (
         name: check "${name} is part of seerr-ready" (isPartOf "seerr-ready" services.${name})
       ) settingsServices}
-      ${check "all settings services are covered" (lib.length settingsServices == 7)}
+      ${check "all settings services are covered" (lib.length settingsServices == 8)}
       ${check "seerr-ready follows seerr-api-ready" (waitsFor "seerr-api-ready" targets.seerr-ready)}
       ${lib.concatMapStringsSep "\n"
         (name: check "${name} waits for seerr-api-ready" (waitsFor "seerr-api-ready" services.${name}))

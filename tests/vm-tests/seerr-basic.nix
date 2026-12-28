@@ -92,6 +92,21 @@ pkgs.testers.runNixOSTest {
           tv = "tvdb";
           anime = "tvdb";
         };
+        settings.overrideRules = [
+          {
+            service = "Radarr";
+            keywords = [ "anime" ];
+            genres = [ "Animation" ];
+            languages = [ "ja" ];
+            qualityProfile = "[Anime] Remux-1080p";
+            rootFolder = "/media/movies";
+          }
+          {
+            service = "Sonarr";
+            genres = [ "Animation" ];
+            qualityProfile = "Missing";
+          }
+        ];
         settings.network = {
           trustProxy = true;
           apiRequestTimeout = 20000;
@@ -124,6 +139,7 @@ pkgs.testers.runNixOSTest {
     systemd.services.seerr-sonarr.wantedBy = lib.mkForce [ ];
     systemd.services.seerr-notifications.wantedBy = lib.mkForce [ ];
     systemd.services.seerr-metadata.wantedBy = lib.mkForce [ ];
+    systemd.services.seerr-overriderules.wantedBy = lib.mkForce [ ];
     systemd.services.seerr-admins.wantedBy = lib.mkForce [ ];
     systemd.timers.seerr-admins.wantedBy = lib.mkForce [ ];
   };
@@ -243,6 +259,35 @@ pkgs.testers.runNixOSTest {
 
     machine.succeed("systemctl start seerr-sonarr.service")
     machine.wait_for_unit("seerr-sonarr.service", timeout=300)
+
+    def override_rules():
+        return json.loads(machine.succeed(f"curl -sf -b {cookie_file} {base_url}/overrideRule"))
+
+    def override_rules_log(text):
+        return int(machine.succeed(f"journalctl -u seerr-overriderules.service | grep -cF '{text}' || true"))
+
+    seerr_radarr_id = json.loads(machine.succeed(f"curl -sf -b {cookie_file} {base_url}/settings/radarr"))[0]["id"]
+
+    # A rule made in the UI is deleted, the declared Radarr rule is created, and the Sonarr rule with a
+    # missing profile is skipped
+    ui_rule = json.dumps({"radarrServiceId": seerr_radarr_id, "genre": "16", "profileId": first_profile["id"]})
+    machine.succeed(f"curl -sf -b {cookie_file} -X POST -H 'Content-Type: application/json' -d '{ui_rule}' {base_url}/overrideRule")
+    machine.succeed("systemctl start seerr-overriderules.service")
+    rules = override_rules()
+    assert len(rules) == 1, f"Expected only the declared rule, got {rules}"
+    rule = rules[0]
+    assert rule["radarrServiceId"] == seerr_radarr_id, f"Expected the rule on Radarr, got {rule}"
+    assert rule["keywords"] == "210024", f"Expected the ID of the anime keyword, got {rule}"
+    assert rule["genre"] == "16", f"Expected the ID of the Animation genre, got {rule}"
+    assert rule["language"] == "ja", f"Expected the declared language, got {rule}"
+    assert rule["profileId"] == first_profile["id"], f"Expected the anime profile, got {rule}"
+    assert rule["rootFolder"] == "/media/movies", f"Expected the declared root folder, got {rule}"
+    assert override_rules_log("skipping override rule 2 (for Sonarr), its quality profile Missing does not exist") == 1
+
+    # Declared rules that Seerr already has are kept
+    machine.succeed("systemctl restart seerr-overriderules.service")
+    assert override_rules()[0]["id"] == rule["id"], "The unchanged rule was created again"
+    assert override_rules_log("Override rules are already up to date") == 1
 
     def seerr_user(name):
         users = json.loads(machine.succeed(f"curl -sf -b {cookie_file} '{base_url}/user?take=100'"))["results"]
