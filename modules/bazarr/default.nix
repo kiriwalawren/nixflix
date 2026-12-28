@@ -116,7 +116,7 @@ in
     user = mkOption {
       type = types.str;
       default = "bazarr";
-      description = "User under which Maintainerr runs.";
+      description = "User under which Bazarr runs.";
     };
 
     group = mkOption {
@@ -158,7 +158,7 @@ in
       uid = mkForce config.nixflix.globals.uids.${cfg.user};
     };
     users.groups.${cfg.group} = optionalAttrs (config.nixflix.globals.gids ? ${cfg.group}) {
-      gid = mkForce config.nixflix.globals.gids.media;
+      gid = mkForce config.nixflix.globals.gids.${cfg.group};
     };
 
     systemd.tmpfiles.settings."10-bazarr" = {
