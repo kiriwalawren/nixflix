@@ -24,7 +24,7 @@ let
         path: value:
         optionalAttrs (value != null && !(isSecretRef value)) {
           name = toEnvVarName path;
-          value = toString (if isBool value then boolToString value else value);
+          value = "@json ${toJSON value}";
         }
       ))
       (collect (x: isString x.name or false && isString x.value or false))
@@ -157,10 +157,12 @@ in
         ExecStart =
           if needsStartWrapper then
             pkgs.writeShellScript "bazarr-start" ''
-              ${concatMapStringsSep "\n" (
-                entry:
-                ''export ${toEnvVarName entry.path}="$(cat "$CREDENTIALS_DIRECTORY/${toCredName entry.path}")"''
-              ) secretRefs}
+              set -euo pipefail
+              ${concatMapStringsSep "\n" (entry: ''
+                ${toEnvVarName entry.path}="@json $(${getExe pkgs.jq} --null-input --compact-output \
+                  --rawfile v "$CREDENTIALS_DIRECTORY/${toCredName entry.path}" '$v | sub("\n+$"; "")')"
+                export ${toEnvVarName entry.path}
+              '') secretRefs}
               exec ${getExe cfg.package} ${
                 cli.toCommandLineShellGNU { } {
                   config = cfg.dataDir;
@@ -182,7 +184,7 @@ in
       };
 
       environment = mkBazarrSettingsEnvVars cfg.settings // {
-        "DYNACONF_general__ip" = cfg.bindAddress;
+        "DYNACONF_general__ip" = "@json ${toJSON cfg.bindAddress}";
       };
     };
   };
