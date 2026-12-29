@@ -14,6 +14,7 @@ let
     name = "Bazarr";
   };
   cfg = config.nixflix.bazarr;
+  ready = import ../../lib/readyTargets.nix { app = "bazarr"; };
   isSecretRef = x: x != null && secrets.isSecretRef x;
   toEnvVarName = path: "DYNACONF_${toCredName path}";
   toCredName = path: concatMapStringsSep "__" toString path;
@@ -198,6 +199,8 @@ in
       };
     };
 
+    systemd.targets = ready.mkTargets "Bazarr";
+
     systemd.services.bazarr = {
       enable = true;
       after = [
@@ -223,6 +226,14 @@ in
             }
           }
         '';
+        ExecStartPost = import ../../lib/mkWaitForApi.nix { inherit pkgs; } {
+          app = "bazarr";
+          name = "Bazarr";
+          url = "http://${cfg.connectionAddress}:${toString cfg.settings.general.port}${
+            removeSuffix "/" (cfg.settings.general.base_url or "")
+          }/api/system/ping";
+        };
+        TimeoutStartSec = 180;
         Restart = "on-failure";
         KillSignal = "SIGINT";
         SuccessExitStatus = "0 156";
