@@ -67,7 +67,10 @@ let
   );
 in
 {
-  imports = [ ./options.nix ];
+  imports = [
+    ./options.nix
+    ./languages
+  ];
 
   config = mkIf (config.nixflix.enable && cfg.enable) {
     users.users.${cfg.user} = {
