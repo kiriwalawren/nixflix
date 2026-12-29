@@ -14,6 +14,26 @@ let
     name = "Bazarr";
   };
   cfg = config.nixflix.bazarr;
+  # Bazarr stores these by their 2-letter code
+  languageType = import ./languageType.nix { inherit lib; } "code2";
+  mkUndLanguageOption =
+    { description, job }:
+    mkOption {
+      type = types.nullOr languageType;
+      default = null;
+      example = "en";
+      description = ''
+        ${description}
+
+        A language code or name, as in `languages.filter`. `null`
+        leaves the language unknown.
+
+        Changing it in the web UI makes Bazarr ${job} right away. Changing it
+        here does not, so existing items only change when Bazarr next does
+        that on its own schedule.
+      '';
+    };
+
   settingsOptions = {
     general = {
       ip = network.mkBindAddressOption "Bind address for Bazarr Web UI.";
@@ -21,6 +41,28 @@ let
         type = types.port;
         description = "Port Number";
         default = 6767;
+      };
+      parse_embedded_audio_track = mkOption {
+        type = types.bool;
+        default = false;
+        description = ''
+          Whether to deeply analyze media file to get audio tracks language. 
+          When turned on, enables `general.default_und_audio_lang` to be used 
+          by Bazarr.
+        '';
+      };
+      default_und_audio_lang = mkUndLanguageOption {
+        description = ''
+          The language to treat unknown language auto track as. shown when 
+          `general.parse_embedded_audio_track` is on. 
+        '';
+        job = "recalculate missing subtitles";
+      };
+      default_und_embedded_subtitles_lang = mkUndLanguageOption {
+        description = ''
+          The language to treat unknown language embedded subtitles track as. 
+        '';
+        job = "index all existing subtitles again";
       };
     };
     auth = {

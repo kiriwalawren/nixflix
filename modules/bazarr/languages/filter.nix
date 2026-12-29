@@ -15,6 +15,11 @@ let
 
   codes = unique cfg.languages.filter;
 
+  undSettings = filter (name: cfg.settings.general.${name} != null) [
+    "default_und_audio_lang"
+    "default_und_embedded_subtitles_lang"
+  ];
+
   # Bazarr disables every language, then enables each code it is sent
   # (SystemSettings.post in bazarr/api/system/settings.py).
   formArgs = concatMapStringsSep " " (
@@ -43,6 +48,13 @@ in
   };
 
   config = mkIf (config.nixflix.enable && cfg.enable) {
+    # Checks that relevant language settings only reference languages in this filter
+    # Bazarr backend doesn't check this, but its UI doesn't display languages not in the filter
+    assertions = map (name: {
+      assertion = elem cfg.settings.general.${name} codes;
+      message = "nixflix.bazarr.settings.general.${name} is \"${cfg.settings.general.${name}}\", which is not in nixflix.bazarr.languages.filter.";
+    }) undSettings;
+
     systemd.services.bazarr-language-filter = ready.mkSettingsService {
       description = "Configure Bazarr's Languages Filter";
 
