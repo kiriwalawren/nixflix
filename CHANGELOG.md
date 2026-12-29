@@ -9,6 +9,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Fixed
 
 - Fix qBittorrent, slskd, Navidrome and Aurral not getting their UID from `nixflix.globals.uids`. If your root is ephemeral, their UIDs change on the next boot, so `chown` their existing files
+- Fix `lidarr-metadataprofiles` trying to delete Lidarr's built-in "None" metadata profile on every run. Declaring a profile named "None" is now an evaluation error, since Lidarr refuses to change it
 
 ## [7.2.0] - 2026-12-27
 
