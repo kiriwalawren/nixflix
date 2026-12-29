@@ -16,38 +16,7 @@ let
   cfg = config.nixflix.bazarr;
 
   langCode2Type = import ./languageType.nix { inherit lib; } "code2";
-  langCode3Type = import ./languageType.nix { inherit lib; } "code3";
-  subtitleTypes = [
-    "standard"
-    "hi"
-    "forced"
-  ];
-  # The `source:target` entries Bazarr's Mappings tab saves for a mapping: all
-  # three subtitle types when neither type is set, otherwise one entry
-  mappingEntries =
-    mapping:
-    let
-      mappingSide = language: type: language + optionalString (type != "standard") "@${type}";
-      typeOr = type: if type == null then "standard" else type;
-    in
-    if mapping.sourceType == null && mapping.targetType == null then
-      map (type: "${mappingSide mapping.source type}:${mappingSide mapping.target type}") subtitleTypes
-    else
-      [
-        "${mappingSide mapping.source (typeOr mapping.sourceType)}:${mappingSide mapping.target (typeOr mapping.targetType)}"
-      ];
-  mkSubtitleTypeOption =
-    side:
-    mkOption {
-      type = types.nullOr (types.enum subtitleTypes);
-      default = null;
-      description = ''
-        The subtitle type of `${side}`. When neither `sourceType` nor
-        `targetType` is set, the mapping applies to every type. When only one
-        is set, the other is `"standard"`. HI and forced cannot be mapped to
-        each other.
-      '';
-    };
+  languageMappings = import ./languageMappingType.nix { inherit lib; };
   mkUndLanguageOption =
     { description, job }:
     mkOption {
@@ -97,29 +66,8 @@ let
         job = "index all existing subtitles again";
       };
       language_equals = mkOption {
-        type = types.listOf (
-          types.submodule {
-            options = {
-              source = mkOption {
-                type = langCode3Type;
-                example = "Spanish (Latino)";
-                description = "The language Bazarr accepts in place of `target`.";
-              };
-              target = mkOption {
-                type = langCode3Type;
-                example = "Spanish";
-                description = ''
-                  The language a language profile asks for. It must be in
-                  `languages.filter`.
-                '';
-              };
-              sourceType = mkSubtitleTypeOption "source";
-              targetType = mkSubtitleTypeOption "target";
-            };
-          }
-        );
+        inherit (languageMappings) type;
         default = [ ];
-        apply = concatMap mappingEntries;
         example = literalExpression ''
           [
             # Language alias: Spanish (Latino) subtitles count as Spanish
@@ -205,23 +153,6 @@ let
       };
     };
   };
-
-  # language_equals entries are `source:target`, each side a 3-letter code
-  # with an optional `@hi` or `@forced`. Bazarr's web UI refuses mappings
-  # between HI and forced subtitles, but its backend accepts them.
-  subtitleTypeOf =
-    side:
-    let
-      parts = splitString "@" side;
-    in
-    if length parts > 1 then last parts else "standard";
-  hiForcedMappings = filter (
-    entry:
-    sort lessThan (map subtitleTypeOf (splitString ":" entry)) == [
-      "forced"
-      "hi"
-    ]
-  ) cfg.settings.general.language_equals;
 in
 {
   options.nixflix.bazarr = {
@@ -262,11 +193,6 @@ in
   };
 
   config = {
-    assertions = [
-      {
-        assertion = hiForcedMappings == [ ];
-        message = "nixflix.bazarr.settings.general.language_equals maps between HI and forced subtitles (${concatStringsSep ", " hiForcedMappings}).";
-      }
-    ];
+    assertions = languageMappings.assertions "nixflix.bazarr.settings.general.language_equals" cfg.settings.general.language_equals;
   };
 }

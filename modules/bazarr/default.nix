@@ -27,7 +27,7 @@ let
       (collect (x: isString x.name or false && isString x.value or false))
       listToAttrs
     ];
-  secretRefs = secrets.collectSecretRefsRec [ ] cfg.settings;
+  secretRefs = secrets.collectSecretRefsRec [ ] finalSettings;
   needsStartWrapper = secretRefs != [ ];
 
   # Bazarr resets settings that fail validation to their defaults and only
@@ -48,7 +48,7 @@ let
     refs:
     let
       envPath = envPathOf (head refs).path;
-      template = secrets.stripSecretRefs (getAttrFromPath envPath cfg.settings);
+      template = secrets.stripSecretRefs (getAttrFromPath envPath finalSettings);
       rawfile = ref: ''--rawfile ${toCredName ref.path} "$CREDENTIALS_DIRECTORY/${toCredName ref.path}"'';
       fill =
         ref:
@@ -65,6 +65,11 @@ let
   secretEnvVars = map mkSecretEnvVar (
     attrValues (groupBy (ref: toCredName (envPathOf ref.path)) secretRefs)
   );
+
+  languageMappings = import ./languageMappingType.nix { inherit lib; };
+  finalSettings = recursiveUpdate cfg.settings {
+    general.language_equals = languageMappings.toSetting cfg.settings.general.language_equals;
+  };
 in
 {
   imports = [
@@ -122,8 +127,8 @@ in
         ExecStartPost = import ../../lib/mkWaitForApi.nix { inherit pkgs; } {
           app = "bazarr";
           name = "Bazarr";
-          url = "http://${cfg.connectionAddress}:${toString cfg.settings.general.port}${
-            removeSuffix "/" (cfg.settings.general.base_url or "")
+          url = "http://${cfg.connectionAddress}:${toString finalSettings.general.port}${
+            removeSuffix "/" (finalSettings.general.base_url or "")
           }/api/system/ping";
         };
         TimeoutStartSec = 180;
@@ -170,7 +175,7 @@ in
         LoadCredential = map (ref: "${toCredName ref.path}:${ref.file}") secretRefs;
       };
 
-      environment = mkBazarrSettingsEnvVars cfg.settings;
+      environment = mkBazarrSettingsEnvVars finalSettings;
       unitConfig.RequiresMountsFor = [ cfg.dataDir ];
     };
   };

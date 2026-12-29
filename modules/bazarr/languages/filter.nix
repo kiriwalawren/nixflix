@@ -20,16 +20,11 @@ let
     "default_und_embedded_subtitles_lang"
   ];
 
-  # The target languages of language_equals, whose entries are already
-  # `source:target` with 3-letter codes and an optional `@hi` or `@forced`
+  # The target languages of language_equals, as 3-letter codes
   code2Of = mapAttrs' (_: language: nameValuePair language.code3 language.code2) (
     import ../languageDefs.nix
   );
-  mappingTargets = unique (
-    map (
-      entry: head (splitString "@" (last (splitString ":" entry)))
-    ) cfg.settings.general.language_equals
-  );
+  mappingTargets = unique (map (mapping: mapping.target) cfg.settings.general.language_equals);
 
   # Bazarr disables every language, then enables each code it is sent
   # (SystemSettings.post in bazarr/api/system/settings.py).
