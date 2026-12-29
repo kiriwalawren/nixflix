@@ -598,6 +598,31 @@
     in
     assertTest "lidarr-metadataprofiles-empty-assertion" (!result.success);
 
+  # Lidarr compares the name exactly, so only "None" is reserved
+  lidarr-metadataprofiles-none-assertion =
+    let
+      failedWith =
+        name:
+        builtins.any (a: !a.assertion && lib.hasInfix "named \"None\"" a.message)
+          (evalConfig [
+            {
+              nixflix = {
+                enable = true;
+                lidarr = {
+                  enable = true;
+                  config = {
+                    apiKey = "key";
+                    metadataProfiles = [ { inherit name; } ];
+                  };
+                };
+              };
+            }
+          ]).config.assertions;
+    in
+    assertTest "lidarr-metadataprofiles-none-assertion" (
+      failedWith "None" && !(failedWith "none") && !(failedWith "Standard")
+    );
+
   app-user-uids =
     let
       inherit (evalConfig [ (import ../lib/all-apps.nix { inherit lib; }) ]) config;

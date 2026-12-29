@@ -112,6 +112,8 @@ in
       Each profile is matched and reconciled by `name` (Lidarr assigns `id` per-instance).
 
       Defaults to a single "Standard" profile. At least one metadata profile must be present.
+      Profiles that are not declared are deleted, except Lidarr's built-in "None" profile, which
+      Lidarr does not allow to be changed or deleted, and which therefore cannot be declared.
     '';
   };
 
@@ -121,6 +123,10 @@ in
         {
           assertion = cfg.config.metadataProfiles != [ ];
           message = "nixflix.lidarr.config.metadataProfiles must contain at least one metadata profile.";
+        }
+        {
+          assertion = all (p: p.name != "None") cfg.config.metadataProfiles;
+          message = "nixflix.lidarr.config.metadataProfiles must not contain a profile named \"None\", which is built into Lidarr. Lidarr refuses to change or delete it.";
         }
       ];
     }
@@ -149,7 +155,8 @@ in
           )
 
           echo "Removing metadata profiles not in configuration..."
-          echo "$METADATA_PROFILES" | ${pkgs.jq}/bin/jq -r '.[] | @json' | while IFS= read -r profile; do
+          # "None" is Lidarr's built-in metadata profile, which it refuses to delete
+          echo "$METADATA_PROFILES" | ${pkgs.jq}/bin/jq -r '.[] | select(.name != "None") | @json' | while IFS= read -r profile; do
             PROFILE_NAME=$(echo "$profile" | ${pkgs.jq}/bin/jq -r '.name')
             PROFILE_ID=$(echo "$profile" | ${pkgs.jq}/bin/jq -r '.id')
 
