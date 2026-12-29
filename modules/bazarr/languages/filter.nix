@@ -20,6 +20,17 @@ let
     "default_und_embedded_subtitles_lang"
   ];
 
+  # The target languages of language_equals, whose entries are already
+  # `source:target` with 3-letter codes and an optional `@hi` or `@forced`
+  code2Of = mapAttrs' (_: language: nameValuePair language.code3 language.code2) (
+    import ../languageDefs.nix
+  );
+  mappingTargets = unique (
+    map (
+      entry: head (splitString "@" (last (splitString ":" entry)))
+    ) cfg.settings.general.language_equals
+  );
+
   # Bazarr disables every language, then enables each code it is sent
   # (SystemSettings.post in bazarr/api/system/settings.py).
   formArgs = concatMapStringsSep " " (
@@ -50,10 +61,15 @@ in
   config = mkIf (config.nixflix.enable && cfg.enable) {
     # Checks that relevant language settings only reference languages in this filter
     # Bazarr backend doesn't check this, but its UI doesn't display languages not in the filter
-    assertions = map (name: {
-      assertion = elem cfg.settings.general.${name} codes;
-      message = "nixflix.bazarr.settings.general.${name} is \"${cfg.settings.general.${name}}\", which is not in nixflix.bazarr.languages.filter.";
-    }) undSettings;
+    assertions =
+      map (name: {
+        assertion = elem cfg.settings.general.${name} codes;
+        message = "nixflix.bazarr.settings.general.${name} is \"${cfg.settings.general.${name}}\", which is not in nixflix.bazarr.languages.filter.";
+      }) undSettings
+      ++ map (target: {
+        assertion = elem code2Of.${target} codes;
+        message = "nixflix.bazarr.settings.general.language_equals has the target \"${target}\", which is not in nixflix.bazarr.languages.filter.";
+      }) mappingTargets;
 
     systemd.services.bazarr-language-filter = ready.mkSettingsService {
       description = "Configure Bazarr's Languages Filter";
