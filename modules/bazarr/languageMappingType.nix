@@ -69,7 +69,7 @@ in
           example = "Spanish";
           description = ''
             The language a language profile asks for. It must be in
-            `languages.filter`.
+            `languages.selection.filter`.
           '';
         };
         sourceType = mkSubtitleTypeOption "source";

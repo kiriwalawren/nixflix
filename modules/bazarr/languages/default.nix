@@ -1,6 +1,6 @@
 {
   imports = [
-    ./filter.nix
+    ./selection.nix
     ./profiles
   ];
 }

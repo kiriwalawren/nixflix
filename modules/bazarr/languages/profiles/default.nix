@@ -145,8 +145,8 @@ let
     # Bazarr's backend doesn't check this, but its UI doesn't show languages
     # that are not in the filter
     ++ map (code: {
-      assertion = elem code cfg.languages.filter;
-      message = "${option} has the language \"${code}\", which is not in nixflix.bazarr.languages.filter.";
+      assertion = elem code cfg.languages.selection.filter;
+      message = "${option} has the language \"${code}\", which is not in nixflix.bazarr.languages.selection.filter.";
     }) codes;
 in
 {

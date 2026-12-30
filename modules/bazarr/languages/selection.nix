@@ -13,18 +13,17 @@ let
   # The settings API enables languages by their 2-letter code
   languageType = import ../languageType.nix { inherit lib; } "code2";
 
-  codes = unique cfg.languages.filter;
+  codes = unique cfg.languages.selection.filter;
 
-  undSettings = filter (name: cfg.settings.general.${name} != null) [
-    "default_und_audio_lang"
-    "default_und_embedded_subtitles_lang"
-  ];
+  undOptions = filterAttrs (_: language: language != null) {
+    inherit (cfg.languages.selection) unknownAudioLanguage unknownEmbeddedSubtitlesLanguage;
+  };
 
-  # The target languages of language_equals, as 3-letter codes
+  # The target languages of languages.mappings, as 3-letter codes
   code2Of = mapAttrs' (_: language: nameValuePair language.code3 language.code2) (
     import ../languageDefs.nix
   );
-  mappingTargets = unique (map (mapping: mapping.target) cfg.settings.general.language_equals);
+  mappingTargets = unique (map (mapping: mapping.target) cfg.languages.mappings);
 
   # Bazarr disables every language, then enables each code it is sent
   # (SystemSettings.post in bazarr/api/system/settings.py).
@@ -33,7 +32,7 @@ let
   ) (if codes == [ ] then [ "" ] else codes); # send empty code to disable all languages
 in
 {
-  options.nixflix.bazarr.languages.filter = mkOption {
+  options.nixflix.bazarr.languages.selection.filter = mkOption {
     type = types.listOf languageType;
     default = [ ];
     example = [
@@ -41,8 +40,9 @@ in
       "Portuguese (Brazil)"
     ];
     description = ''
-      The Languages Filter in Bazarr's Settings → Languages: the languages
-      that language profiles and other language settings can use.
+      The Languages Filter in Bazarr's Settings → Languages → Selection →
+      Subtitles Language: the languages that language profiles and other
+      language settings can use.
 
       Each entry is a 2- or 3-letter code, such as `"en"` or `"eng"`, or the
       English name that Bazarr's web UI shows, such as `"Portuguese (Brazil)"`.
@@ -57,13 +57,13 @@ in
     # Checks that relevant language settings only reference languages in this filter
     # Bazarr backend doesn't check this, but its UI doesn't display languages not in the filter
     assertions =
-      map (name: {
-        assertion = elem cfg.settings.general.${name} codes;
-        message = "nixflix.bazarr.settings.general.${name} is \"${cfg.settings.general.${name}}\", which is not in nixflix.bazarr.languages.filter.";
-      }) undSettings
+      mapAttrsToList (name: language: {
+        assertion = elem language codes;
+        message = "nixflix.bazarr.languages.selection.${name} is \"${language}\", which is not in nixflix.bazarr.languages.selection.filter.";
+      }) undOptions
       ++ map (target: {
         assertion = elem code2Of.${target} codes;
-        message = "nixflix.bazarr.settings.general.language_equals has the target \"${target}\", which is not in nixflix.bazarr.languages.filter.";
+        message = "nixflix.bazarr.languages.mappings has the target \"${target}\", which is not in nixflix.bazarr.languages.selection.filter.";
       }) mappingTargets;
 
     systemd.services.bazarr-language-filter = ready.mkSettingsService {

@@ -6,7 +6,7 @@ let
       type = import ../../languageType.nix { inherit lib; } "code2";
       example = "en";
       description = ''
-        A language code or name. It must be in `languages.filter`.
+        A language code or name. It must be in `languages.selection.filter`.
       '';
     };
     type = mkOption {
