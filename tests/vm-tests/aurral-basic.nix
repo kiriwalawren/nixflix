@@ -99,6 +99,12 @@ pkgs.testers.runNixOSTest {
             mutable = false;
             password._secret = pkgs.writeText "aurral-listener-password" listenerPassword;
             permissions.accessFlow = true;
+            listenbrainz.username = "nixflix-listener";
+          };
+
+          unlinked = {
+            mutable = false;
+            password._secret = pkgs.writeText "aurral-unlinked-password" listenerPassword;
           };
         };
       };
@@ -178,6 +184,7 @@ pkgs.testers.runNixOSTest {
     listener = get_listener()
     assert listener["role"] == "user", f"Unexpected listener role: {listener}"
     assert listener["permissions"]["accessFlow"] is True, f"Unexpected listener permissions: {listener}"
+    assert listener["listenHistory"]["listenbrainz"] == "nixflix-listener", f"Unexpected listener ListenBrainz username: {listener}"
 
     listener_login = json.dumps({"username": "listener", "password": "${listenerPassword}"})
     machine.succeed(
@@ -185,8 +192,14 @@ pkgs.testers.runNixOSTest {
         f"-d '{listener_login}' {base_url}/api/auth/login"
     )
 
-    print("Checking mutable = false restores the listener's role and permissions...")
+    print("Checking mutable = false restores the listener's role, permissions and ListenBrainz username...")
     drift = json.dumps({"role": "admin", "permissions": {"accessFlow": False}})
+    history_drift = json.dumps({"listenbrainz": "drifted"})
+    for user in ("listener", "unlinked"):
+        machine.succeed(
+            f"curl -sf -X PATCH -u '{user}:${listenerPassword}' -H 'Content-Type: application/json' "
+            f"-d '{history_drift}' {base_url}/api/users/me/listening-history"
+        )
     machine.succeed(
         f"curl -sf -X PATCH -H 'X-Api-Key: ${testApiKey}' -H 'Content-Type: application/json' "
         f"-d '{drift}' {base_url}/api/users/{listener['id']}"
@@ -196,6 +209,12 @@ pkgs.testers.runNixOSTest {
     listener = get_listener()
     assert listener["role"] == "user", f"Listener role was not restored: {listener}"
     assert listener["permissions"]["accessFlow"] is True, f"Listener permissions were not restored: {listener}"
+    assert listener["listenHistory"]["listenbrainz"] == "nixflix-listener", f"Listener ListenBrainz username was not restored: {listener}"
+
+    print("Checking mutable = false removes a ListenBrainz username that is not declared...")
+    users = json.loads(machine.succeed(f"curl -sf -H 'X-Api-Key: ${testApiKey}' {base_url}/api/users"))
+    unlinked = next(u for u in users if u["username"] == "unlinked")
+    assert unlinked["listenHistory"]["listenbrainz"] is None, f"Undeclared ListenBrainz username was kept: {unlinked}"
 
     print("Checking Navidrome and Jellyfin pick up new files in the Aurral library...")
     machine.wait_for_unit("navidrome-libraries.service", timeout=180)

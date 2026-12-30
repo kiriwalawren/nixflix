@@ -34,6 +34,10 @@ in
                 If true, `role` and `permissions` are only applied when the user is created,
                 and later changes from the Aurral UI take priority.
                 If false, `role` and `permissions` are enforced on every rebuild.
+                The same goes for `listenbrainz`: if true, each setting is only applied while it
+                is unset in Aurral, and null leaves it alone. If false, Aurral is made to match
+                `listenbrainz` on every rebuild, so null removes the setting. This signs in as the
+                user, so `aurral-users` fails if their password was changed in the Aurral UI.
 
                 Note: Passwords are only set during user creation and are never updated
                 declaratively, regardless of the mutable setting, because Aurral requires an
@@ -96,6 +100,44 @@ in
               };
               default = { };
               description = "Per-user permissions, matching Aurral's user permissions schema.";
+            };
+
+            listenbrainz = {
+              token = secrets.mkSecretOption {
+                nullable = true;
+                default = null;
+                description = ''
+                  ListenBrainz user token, used to scrobble this user's plays
+                  (Settings → Listening → ListenBrainz → User token). See `mutable` for what null does.
+
+                  Aurral checks the token with the ListenBrainz server, so that server must be
+                  reachable when `aurral-users` runs. When `url` and `username` are null, `username`
+                  becomes the token's account.
+
+                  Applying it signs in as this user with `password`, so that password must still
+                  be the user's Aurral password.
+                '';
+              };
+
+              url = mkOption {
+                type = types.nullOr types.str;
+                default = null;
+                example = "https://listenbrainz.example.com";
+                description = "ListenBrainz-compatible server the `token` belongs to. Null uses https://api.listenbrainz.org.";
+              };
+
+              username = secrets.mkSecretOption {
+                nullable = true;
+                default = null;
+                description = ''
+                  ListenBrainz username whose listening history Aurral uses for this user's
+                  discovery (Settings → Listening → ListenBrainz → History). See `mutable` for
+                  what null does, and `token` for when it becomes the token's account.
+
+                  Applying it signs in as this user with `password`, so that password must still
+                  be the user's Aurral password.
+                '';
+              };
             };
           };
         }

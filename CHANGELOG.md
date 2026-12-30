@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- `nixflix.aurral.settings.users.<name>.listenbrainz` sets a user's ListenBrainz `token`, `url` and `username`. With `mutable = false`, null removes them. `aurral-users` signs in as the user to apply them, also for every `mutable = false` user, so it fails if their `password` was changed in the Aurral UI
+
 ### Fixed
 
 - Fix qBittorrent, slskd, Navidrome and Aurral not getting their UID from `nixflix.globals.uids`. If your root is ephemeral, their UIDs change on the next boot, so `chown` their existing files

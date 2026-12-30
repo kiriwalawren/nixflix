@@ -369,6 +369,107 @@ in
       ) == 1
     )}
 
+    ${check "mutable users without listenbrainz settings never sign in as themselves" (
+      let
+        inherit ((usersService { })) script;
+      in
+      !(lib.hasInfix "/me/listening-history" script)
+      && !(lib.hasInfix "/scrobbling/listenbrainz/link" script)
+    )}
+
+    ${check "immutable users without listenbrainz settings have them removed" (
+      let
+        inherit ((usersService { aurral.settings.users.admin.mutable = false; })) script;
+      in
+      lib.hasInfix "DELETE /scrobbling/listenbrainz/link" script
+      && lib.hasInfix "{ listenbrainz: null }" script
+    )}
+
+    ${check "a listenbrainz username is set through the listening history of the user" (
+      let
+        inherit ((usersService { aurral.settings.users.admin.listenbrainz.username = "lbuser"; })) script;
+      in
+      lib.hasInfix "PATCH /users/me/listening-history" script
+      && !(lib.hasInfix "/scrobbling/listenbrainz/link" script)
+    )}
+
+    ${check "a secret listenbrainz username is read from its file" (
+      let
+        inherit
+          (
+            (usersService {
+              aurral.settings.users.admin.listenbrainz.username._secret = "/run/secrets/lb-user";
+            })
+          )
+          script
+          ;
+      in
+      lib.hasInfix "--rawfile usernameContent /run/secrets/lb-user" script
+    )}
+
+    ${check "a listenbrainz token links scrobbling and waits for the network" (
+      let
+        svc = usersService {
+          aurral.settings.users.admin.listenbrainz.token._secret = "/run/secrets/lb-token";
+        };
+      in
+      lib.hasInfix "PUT /scrobbling/listenbrainz/link" svc.script
+      && lib.hasInfix "--rawfile tokenContent /run/secrets/lb-token" svc.script
+      && lib.elem "network-online.target" svc.after
+      && lib.elem "network-online.target" svc.wants
+    )}
+
+    ${check "a listenbrainz token is retried within the bounded timeout" (
+      let
+        svc = usersService {
+          aurral.settings.users.admin.listenbrainz.token._secret = "/run/secrets/lb-token";
+        };
+      in
+      lib.hasInfix "_nixflix_retry" svc.script
+      && lib.hasInfix "--max-time" svc.script
+      && svc.serviceConfig.TimeoutStartSec == 120
+    )}
+
+    ${check "an immutable token without a username sets the username to the token account" (
+      let
+        inherit
+          (
+            (usersService {
+              aurral.settings.users.admin = {
+                mutable = false;
+                listenbrainz.token._secret = "/run/secrets/lb-token";
+              };
+            })
+          )
+          script
+          ;
+      in
+      lib.hasInfix "listenbrainz: (.displayName // null)" script
+      && !(lib.hasInfix "{ listenbrainz: null }" script)
+    )}
+
+    ${check "mutable users only link listenbrainz when it is not connected" (
+      let
+        lb.listenbrainz.token._secret = "/run/secrets/lb-token";
+        mutable = (usersService { aurral.settings.users.admin = lb; }).script;
+        immutable =
+          (usersService {
+            aurral.settings.users.admin = lb // {
+              mutable = false;
+            };
+          }).script;
+      in
+      lib.hasInfix ".connected" mutable && !(lib.hasInfix ".connected" immutable)
+    )}
+
+    ${check "a listenbrainz url without a token trips its assertion" (
+      lib.length (
+        failuresMatching {
+          aurral.settings.users.admin.listenbrainz.url = "https://lb.example.com";
+        } "Missing: admin"
+      ) == 1
+    )}
+
     ${check "aurral keeps the media group definition" (
       let
         cfg = aurralConfig { };

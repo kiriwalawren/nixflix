@@ -183,7 +183,11 @@ in
               role = "admin";
               password = secret "AurralAdmin";
             };
-            listener.password = secret "AurralListener";
+            listener = {
+              mutable = false;
+              password = secret "AurralListener";
+              listenbrainz.username = secret "AurralListenbrainzUser";
+            };
           };
         };
       };
