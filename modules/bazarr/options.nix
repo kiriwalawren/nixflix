@@ -595,6 +595,170 @@ in
         };
       };
 
+    providers = {
+      translation = {
+        defaultScore = mkOption {
+          type = types.ints.between 0 100;
+          default = 50;
+          description = "Score of translated episode and movie subtitles.";
+        };
+        translator =
+          let
+            batchSize =
+              default:
+              mkOption {
+                type = types.ints.positive;
+                inherit default;
+                description = "Subtitle lines per request.";
+              };
+            timeout =
+              default: description:
+              mkOption {
+                type = types.ints.positive;
+                inherit default description;
+              };
+          in
+          mkOption {
+            type = types.attrTag {
+              googleTranslate = mkOption {
+                type = types.submodule { };
+                description = "Google Translate.";
+              };
+              gemini = mkOption {
+                type = types.submodule {
+                  options = {
+                    model = mkOption {
+                      type = types.nonEmptyStr;
+                      default = "gemini-2.0-flash";
+                      description = "Gemini model.";
+                    };
+                    batchSize = batchSize 300;
+                    keys = secrets.mkOneOrMoreSecretsOption {
+                      type = types.nonEmptyStr;
+                      description = "Gemini API keys.";
+                    };
+                  };
+                };
+                description = "Gemini.";
+              };
+              lingarr = mkOption {
+                type = types.submodule {
+                  options = {
+                    url = mkOption {
+                      type = types.nonEmptyStr;
+                      default = "http://lingarr:9876";
+                      description = "Base URL of Lingarr.";
+                    };
+                    token = secrets.mkSecretOption {
+                      default = "";
+                      description = "Lingarr API key, if it needs one.";
+                    };
+                    timeout = timeout 1920 "Seconds to wait for Lingarr to translate a subtitle file.";
+                  };
+                };
+                description = "Lingarr.";
+              };
+              openaiCompatible = mkOption {
+                type = types.submodule {
+                  options = {
+                    baseUrl = mkOption {
+                      type = types.nonEmptyStr;
+                      example = "http://127.0.0.1:11434/v1";
+                      description = "Root of the OpenAI-compatible API.";
+                    };
+                    model = mkOption {
+                      type = types.nonEmptyStr;
+                      description = "Model.";
+                    };
+                    apiKey = secrets.mkSecretOption {
+                      default = "";
+                      description = "API key, if the API needs one.";
+                    };
+                    batchSize = batchSize 12;
+                    timeout = timeout 180 "Request timeout in seconds.";
+                  };
+                };
+                description = "An OpenAI-compatible API.";
+              };
+            };
+            default.googleTranslate = { };
+            example = literalExpression ''{ gemini.keys = { _secret = "/run/secrets/gemini-key"; }; }'';
+            description = "Translator to use.";
+          };
+        fallback = {
+          enable = boolOpt false "Whether to translate a subtitle in `sourceLanguage` when the requested language is unavailable.";
+          sourceLanguage = mkOption {
+            type = import ./languageType.nix { inherit lib; } "code2";
+            default = "en";
+            description = "Language of the subtitle to translate from.";
+          };
+        };
+        addTranslationInfo = boolOpt true "Whether to add translation info at the beginning of translated subtitles.";
+      };
+
+      protection.antiCaptchaProvider =
+        let
+          accountKey =
+            description:
+            mkOption {
+              type = types.submodule {
+                options.accountKey = secrets.mkSecretOption {
+                  type = types.nonEmptyStr;
+                  description = "Account key.";
+                };
+              };
+              inherit description;
+            };
+        in
+        mkOption {
+          type = types.nullOr (
+            types.attrTag {
+              antiCaptcha = accountKey "Anti-Captcha.";
+              deathByCaptcha = mkOption {
+                type = types.submodule {
+                  options = {
+                    username = secrets.mkSecretOption {
+                      type = types.nonEmptyStr;
+                      description = "Username.";
+                    };
+                    password = secrets.mkSecretOption {
+                      type = types.nonEmptyStr;
+                      description = "Password.";
+                    };
+                  };
+                };
+                description = "Death by Captcha.";
+              };
+              captchaAi = accountKey "CaptchaAI.";
+            }
+          );
+          default = null;
+          description = "Service that solves captchas for providers that need it. `null` for none.";
+        };
+
+      metadata.anidb = mkOption {
+        type = types.nullOr (
+          types.submodule {
+            options = {
+              apiClient = mkOption {
+                type = types.nonEmptyStr;
+                description = "Name of the API client registered on [AniDB](https://anidb.net/software/add).";
+              };
+              apiClientVersion = mkOption {
+                type = types.ints.positive;
+                default = 1;
+                description = "Version of the registered API client.";
+              };
+            };
+          }
+        );
+        default = null;
+        description = "AniDB, used to find anime episodes for anime subtitle providers. `null` for none.";
+      };
+
+      advanced.disableHttpsValidation = boolOpt false "Whether to skip HTTPS certificate validation for all providers.";
+    };
+
     subtitles =
       let
         # A score threshold that turns its feature off when null

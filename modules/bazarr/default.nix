@@ -104,6 +104,10 @@ in
         inherit (cfg.application) scheduler;
         inherit (cfg.application.maintenance) logging;
         inherit (cfg.subtitles) files search processing;
+        inherit (cfg.providers) translation protection;
+        inherit (translation) translator;
+        captcha = protection.antiCaptchaProvider;
+        inherit (cfg.providers.metadata) anidb;
         inherit (processing) subZero audioSync postProcessing;
         inherit (general) proxy webhooks;
         # Bazarr stores the Sub-Zero mods it applies as one comma-separated string
@@ -182,6 +186,20 @@ in
           adaptive_searching_delta = mkDefault search.performance.adaptiveSearching.delta;
           multithreading = mkDefault search.performance.searchProvidersSimultaneously;
           skip_hashing = mkDefault search.performance.skipHashing;
+          # Bazarr stores no captcha service as null
+          anti_captcha_provider = mkDefault (
+            if captcha == null then
+              null
+            else
+              {
+                antiCaptcha = "anti-captcha";
+                deathByCaptcha = "death-by-captcha";
+                captchaAi = "captchaai";
+              }
+              .${choiceOf captcha}
+          );
+          disable_all_providers_ssl_verify = mkDefault cfg.providers.advanced.disableHttpsValidation;
+          enabled_integrations = mkDefault (optional (anidb != null) "anidb");
           use_whisper_fallback = mkDefault processing.whisperFallback.automated;
           use_whisper_fallback_series = mkDefault processing.whisperFallback.singleSeries;
           use_whisper_fallback_on_import = mkDefault processing.whisperFallback.imports;
@@ -256,6 +274,52 @@ in
           frequency = mkDefault scheduler.backups.frequency;
           day = mkDefault scheduler.backups.dayOfWeek;
           hour = mkDefault scheduler.backups.timeOfDay;
+        };
+        translator = {
+          default_score = mkDefault translation.defaultScore;
+          translator_type =
+            mkDefault
+              {
+                googleTranslate = "google_translate";
+                gemini = "gemini";
+                lingarr = "lingarr";
+                openaiCompatible = "openai_compatible";
+              }
+              .${choiceOf translator};
+          gemini_model = mkIf (translator ? gemini) (mkDefault translator.gemini.model);
+          gemini_batch_size = mkIf (translator ? gemini) (mkDefault translator.gemini.batchSize);
+          gemini_keys = mkIf (translator ? gemini) (mkDefault translator.gemini.keys);
+          lingarr_url = mkIf (translator ? lingarr) (mkDefault translator.lingarr.url);
+          lingarr_token = mkIf (translator ? lingarr) (mkDefault translator.lingarr.token);
+          lingarr_timeout = mkIf (translator ? lingarr) (mkDefault translator.lingarr.timeout);
+          openai_base_url = mkIf (translator ? openaiCompatible) (
+            mkDefault translator.openaiCompatible.baseUrl
+          );
+          openai_model = mkIf (translator ? openaiCompatible) (mkDefault translator.openaiCompatible.model);
+          openai_api_key = mkIf (translator ? openaiCompatible) (
+            mkDefault translator.openaiCompatible.apiKey
+          );
+          openai_batch_size = mkIf (translator ? openaiCompatible) (
+            mkDefault translator.openaiCompatible.batchSize
+          );
+          openai_timeout = mkIf (translator ? openaiCompatible) (
+            mkDefault translator.openaiCompatible.timeout
+          );
+          translate_fallback_enabled = mkDefault translation.fallback.enable;
+          translate_fallback_source_language = mkDefault translation.fallback.sourceLanguage;
+          translator_info = mkDefault translation.addTranslationInfo;
+        };
+        anticaptcha.anti_captcha_key = mkIf (captcha ? antiCaptcha) (
+          mkDefault captcha.antiCaptcha.accountKey
+        );
+        deathbycaptcha = {
+          username = mkIf (captcha ? deathByCaptcha) (mkDefault captcha.deathByCaptcha.username);
+          password = mkIf (captcha ? deathByCaptcha) (mkDefault captcha.deathByCaptcha.password);
+        };
+        captchaai.captchaai_key = mkIf (captcha ? captchaAi) (mkDefault captcha.captchaAi.accountKey);
+        anidb = {
+          api_client = mkIf (anidb != null) (mkDefault anidb.apiClient);
+          api_client_ver = mkIf (anidb != null) (mkDefault anidb.apiClientVersion);
         };
         subsync = {
           use_subsync = mkDefault audioSync.enable;
