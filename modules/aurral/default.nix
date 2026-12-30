@@ -335,6 +335,7 @@ in
             url = "http://${cfg.connectionAddress}:${toString cfg.port}/api/health/bootstrap";
           };
           TimeoutStartSec = 180;
+          SuccessExitStatus = "0 143";
         };
       };
     }
