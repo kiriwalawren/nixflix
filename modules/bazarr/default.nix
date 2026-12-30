@@ -75,6 +75,7 @@ in
   imports = [
     ./options.nix
     ./languages
+    ./notificationProviders.nix
   ];
 
   config = mkIf (config.nixflix.enable && cfg.enable) {

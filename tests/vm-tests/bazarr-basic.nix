@@ -33,8 +33,7 @@ pkgs.testers.runNixOSTest {
     start_all()
     machine.wait_for_unit("bazarr.service", timeout=300)
 
-    # modules/bazarr/languageDefs.nix copies Bazarr's language list, so a
-    # Bazarr update that adds, removes or renames a language is caught here
+    # check that modules/bazarr/languageDefs.nix is up to date
     languages = json.loads(machine.succeed(
         "curl -fsS -H 'X-API-KEY: ${apiKey}' http://127.0.0.1:6767/api/system/languages"
     ))
@@ -54,6 +53,21 @@ pkgs.testers.runNixOSTest {
         f"Not in Bazarr any more: {missing}\n"
         f"New in Bazarr: {added}\n"
         f"Codes changed: {changed}"
+    )
+
+    # check that modules/bazarr/notificationProviderNames.nix is up to date
+    settings = json.loads(machine.succeed(
+        "curl -fsS -H 'X-API-KEY: ${apiKey}' http://127.0.0.1:6767/api/system/settings"
+    ))
+    actual = {p["name"] for p in settings["notifications"]["providers"]}
+    expected = set(json.loads(${builtins.toJSON (builtins.toJSON (import ../../modules/bazarr/notificationProviderNames.nix))}))
+    missing = sorted(expected - actual)
+    added = sorted(actual - expected)
+    assert not (missing or added), (
+        "Bazarr's notification providers changed; regenerate "
+        "modules/bazarr/notificationProviderNames.nix with the command at its top.\n"
+        f"Not in Bazarr any more: {missing}\n"
+        f"New in Bazarr: {added}"
     )
   '';
 }
