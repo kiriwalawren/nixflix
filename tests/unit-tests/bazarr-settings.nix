@@ -42,7 +42,11 @@ in
       config = evalBazarr {
         application.general = {
           host.port = 7000;
-          security.authentication = "form";
+          security = {
+            authentication = "form";
+            username = "admin";
+            password = "hash";
+          };
         };
         languages = {
           selection = {
@@ -58,8 +62,10 @@ in
               target = "Spanish";
             }
           ];
-          profiles.English.groups = [ { languages = [ { language = "en"; } ]; } ];
-          defaultProfile.series = "English";
+          profiles = {
+            profiles.English.groups = [ { languages = [ { language = "en"; } ]; } ];
+            defaultProfiles.series = "English";
+          };
         };
       };
       inherit (config.nixflix.bazarr.settings) general auth;
@@ -77,7 +83,7 @@ in
           "spl@forced:spa@forced"
         ]
       )}
-      ${check "languages.defaultProfile sets general.*_default_enabled" (
+      ${check "languages.profiles.defaultProfiles sets general.*_default_enabled" (
         general.serie_default_enabled && !general.movie_default_enabled
       )}
       ${check "settings reach the service as DYNACONF_* env vars" (
@@ -116,6 +122,28 @@ in
         general.language_equals == [ "por:pob" ]
       )}
       echo 'PASS: bazarr-settings-override' > $out
+    '';
+
+  # Bazarr reads the OIDC client secret from a file, loaded as a credential
+  bazarr-oidc-client-secret =
+    let
+      secretFile = "/run/secrets/bazarr-oidc";
+      config = evalBazarr { application.general.security.oidc.clientSecret._secret = secretFile; };
+      service = config.systemd.services.bazarr;
+      fileOf = config: config.nixflix.bazarr.settings.auth.oidc_client_secret_file;
+    in
+    pkgs.runCommand "unit-test-bazarr-oidc-client-secret" { } ''
+      ${check "the client secret is loaded as a credential" (
+        lib.elem "oidc_client_secret_file:${secretFile}" service.serviceConfig.LoadCredential
+      )}
+      ${check "auth.oidc_client_secret_file points at the credential" (
+        fileOf config == "/run/credentials/bazarr.service/oidc_client_secret_file"
+      )}
+      ${check "the secret path is not in the environment" (
+        !lib.any (lib.hasInfix secretFile) (lib.attrValues service.environment)
+      )}
+      ${check "no client secret leaves the file empty" (fileOf (evalBazarr { }) == "")}
+      echo 'PASS: bazarr-oidc-client-secret' > $out
     '';
 
   # The API key can be set as an option or directly in settings, but not left out
@@ -171,8 +199,8 @@ in
       )}
       ${check "a profile language outside the filter fails" (
         failsWith {
-          profiles.Japanese.groups = [ { languages = [ { language = "ja"; } ]; } ];
-        } ''languages.profiles.Japanese has the language "ja", ${notInFilter}''
+          profiles.profiles.Japanese.groups = [ { languages = [ { language = "ja"; } ]; } ];
+        } ''languages.profiles.profiles.Japanese has the language "ja", ${notInFilter}''
       )}
       echo 'PASS: bazarr-language-filter' > $out
     '';
@@ -244,39 +272,110 @@ in
     in
     pkgs.runCommand "unit-test-bazarr-language-profiles" { } ''
       ${check "a profile without groups fails" (
-        failsWith { profiles.Empty.groups = [ ]; } "profiles.Empty.groups is empty"
+        failsWith { profiles.profiles.Empty.groups = [ ]; } "profiles.profiles.Empty.groups is empty"
       )}
       ${check "a group without languages fails" (
         failsWith {
-          profiles.English.groups = [ { languages = [ ]; } ];
-        } "profiles.English.groups has no languages in group 1"
+          profiles.profiles.English.groups = [ { languages = [ ]; } ];
+        } "profiles.profiles.English.groups has no languages in group 1"
       )}
       ${check "a cutoff past the last group fails" (
         failsWith {
-          profiles.English = {
+          profiles.profiles.English = {
             groups = [ english ];
             cutoff = 2;
           };
-        } "profiles.English.cutoff is 2, but the profile has 1 group."
+        } "profiles.profiles.English.cutoff is 2, but the profile has 1 group."
       )}
       ${check "a default profile that is not declared fails" (
-        failsWith {
-          profiles.English.groups = [ english ];
-          defaultProfile.series = "Missing";
-        } ''defaultProfile.series is "Missing", which is not in nixflix.bazarr.languages.profiles.''
+        failsWith
+          {
+            profiles = {
+              profiles.English.groups = [ english ];
+              defaultProfiles.series = "Missing";
+            };
+          }
+          ''defaultProfiles.series is "Missing", which is not in nixflix.bazarr.languages.profiles.profiles.''
       )}
       echo 'PASS: bazarr-language-profiles' > $out
     '';
 
   bazarr-notification-providers = pkgs.runCommand "unit-test-bazarr-notification-providers" { } ''
     ${check "a known provider passes" (
-      !fails { notificationProviders.Discord.url = "discord://id/token"; } "unknown provider"
+      !fails { notifications.providers.Discord.url = "discord://id/token"; } "unknown provider"
     )}
     ${check "an unknown provider fails" (
       fails {
-        notificationProviders.Nope.url = "nope://";
-      } ''nixflix.bazarr.notificationProviders has an unknown provider: "Nope".''
+        notifications.providers.Nope.url = "nope://";
+      } ''nixflix.bazarr.notifications.providers has an unknown provider: "Nope".''
     )}
     echo 'PASS: bazarr-notification-providers' > $out
   '';
+
+  # Bazarr only checks these when settings are saved in its web UI
+  bazarr-login-and-proxy =
+    let
+      general = settings: { application.general = settings; };
+      security = settings: general { security = settings; };
+      oidc = {
+        authentication = "oidc";
+        oidc = {
+          issuer = "https://auth.example.com";
+          clientId = "bazarr";
+          redirectUri = "https://bazarr.example.com/auth/oidc/callback";
+          allowedSubjects = [ "248289761001" ];
+        };
+      };
+      withOidc = settings: security (lib.recursiveUpdate oidc { oidc = settings; });
+      # Any failure that mentions Bazarr's login or proxy
+      anyFails = bazarr: fails bazarr "which needs";
+    in
+    pkgs.runCommand "unit-test-bazarr-login-and-proxy" { } ''
+      ${check "form login without a password fails" (
+        fails (security {
+          authentication = "form";
+          username = "admin";
+        }) "needs nixflix.bazarr.application.general.security.username and"
+      )}
+      ${check "form login with a username and password passes" (
+        !anyFails (security {
+          authentication = "form";
+          username = "admin";
+          password = "hash";
+        })
+      )}
+      ${check "credentials set directly in settings count" (
+        !anyFails (
+          security { authentication = "basic"; }
+          // {
+            settings.auth = {
+              username = "admin";
+              password = "hash";
+            };
+          }
+        )
+      )}
+      ${check "a complete OIDC setup passes" (!anyFails (security oidc))}
+      ${check "OIDC without an issuer fails" (fails (withOidc { issuer = ""; }) "oidc.issuer")}
+      ${check "OIDC without a client ID fails" (fails (withOidc { clientId = ""; }) "oidc.clientId")}
+      ${check "OIDC without a redirect URI fails" (
+        fails (withOidc { redirectUri = ""; }) "oidc.redirectUri"
+      )}
+      ${check "OIDC without allowed subjects fails" (
+        fails (withOidc { allowedSubjects = [ ]; }) "oidc.allowedSubjects"
+      )}
+      ${check "a proxy without a host fails" (
+        fails (general { proxy.type = "http"; }) "needs proxy.host and proxy.port"
+      )}
+      ${check "a proxy with a host and port passes" (
+        !anyFails (general {
+          proxy = {
+            type = "socks5";
+            host = "proxy.lan";
+            port = 1080;
+          };
+        })
+      )}
+      echo 'PASS: bazarr-login-and-proxy' > $out
+    '';
 }

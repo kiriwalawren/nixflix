@@ -120,10 +120,8 @@ let
       example = "anime";
       description = ''
         A Sonarr or Radarr tag. Series and movies with this tag get this
-        profile on every sync when
-        `nixflix.bazarr.settings.general.serie_tag_enabled` or `movie_tag_enabled`
-        is on (Settings → Languages → Tag-Based Automatic Language Profile
-        Selection → Series or Movies).
+        profile on every sync when `languages.profiles.tagBasedSelection.series` or
+        `movies` is on.
       '';
     };
   };
@@ -148,7 +146,7 @@ let
     };
 in
 {
-  options.nixflix.bazarr.languages = {
+  options.nixflix.bazarr.languages.profiles = {
     profiles = mkOption {
       type = types.attrsOf (types.submodule { options = profileOptions; });
       default = { };
@@ -175,7 +173,7 @@ in
       '';
     };
 
-    defaultProfile = {
+    defaultProfiles = {
       series = mkDefaultProfileOption "serie" "Sonarr" "Series";
       movies = mkDefaultProfileOption "movie" "Radarr" "Movies";
     };

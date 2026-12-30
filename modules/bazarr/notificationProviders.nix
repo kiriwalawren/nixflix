@@ -11,7 +11,7 @@ let
   ready = import ../../lib/readyTargets.nix { app = "bazarr"; };
   mkSecureCurl = import ../../lib/mk-secure-curl.nix { inherit lib pkgs; };
   providerNames = import ./notificationProviderNames.nix;
-  providers = cfg.notificationProviders;
+  providers = cfg.notifications.providers;
 
   # jq reads the secret URLs from their files, so they never appear in arguments
   declared = secrets.mkNestedJqSecretArgs providers;
@@ -32,7 +32,7 @@ let
   enabledNames = attrNames (filterAttrs (_: provider: provider.enabled) providers);
 in
 {
-  options.nixflix.bazarr.notificationProviders = mkOption {
+  options.nixflix.bazarr.notifications.providers = mkOption {
     type = types.attrsOf (
       types.submodule {
         options = {
@@ -82,8 +82,8 @@ in
   config = mkIf (config.nixflix.enable && cfg.enable) {
     assertions = map (name: {
       assertion = elem name providerNames;
-      message = "nixflix.bazarr.notificationProviders has an unknown provider: \"${name}\". The valid providers are in modules/bazarr/notificationProviderNames.nix.";
-    }) (attrNames cfg.notificationProviders);
+      message = "nixflix.bazarr.notifications.providers has an unknown provider: \"${name}\". The valid providers are in modules/bazarr/notificationProviderNames.nix.";
+    }) (attrNames cfg.notifications.providers);
 
     systemd.services.bazarr-notification-providers = ready.mkSettingsService {
       description = "Configure Bazarr's notification providers";

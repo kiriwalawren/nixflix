@@ -7,7 +7,7 @@
 with lib;
 let
   cfg = config.nixflix.bazarr;
-  inherit (cfg.languages) profiles defaultProfile;
+  inherit (cfg.languages.profiles) profiles defaultProfiles;
   ready = import ../../../../lib/readyTargets.nix { app = "bazarr"; };
   mkSecureCurl = import ../../../../lib/mk-secure-curl.nix { inherit lib pkgs; };
   jq = getExe pkgs.jq;
@@ -114,6 +114,7 @@ let
       "bazarr"
       "languages"
       "profiles"
+      "profiles"
       name
     ];
 
@@ -157,8 +158,8 @@ in
       concatLists (mapAttrsToList profileAssertions profiles)
       ++ mapAttrsToList (option: name: {
         assertion = name == null || profiles ? ${name};
-        message = "nixflix.bazarr.languages.defaultProfile.${option} is \"${name}\", which is not in nixflix.bazarr.languages.profiles.";
-      }) defaultProfile;
+        message = "nixflix.bazarr.languages.profiles.defaultProfiles.${option} is \"${name}\", which is not in nixflix.bazarr.languages.profiles.profiles.";
+      }) defaultProfiles;
 
     systemd.services.bazarr-language-profiles = ready.mkSettingsService {
       description = "Configure Bazarr's language profiles";
@@ -186,8 +187,8 @@ in
           echo "$profiles" | ${jq} -r --argjson name "$1" \
             'first(.[] | select(.name == $name) | .profileId) // ""'
         }
-        series_id=$(profile_id ${escapeShellArg (toJSON defaultProfile.series)})
-        movies_id=$(profile_id ${escapeShellArg (toJSON defaultProfile.movies)})
+        series_id=$(profile_id ${escapeShellArg (toJSON defaultProfiles.series)})
+        movies_id=$(profile_id ${escapeShellArg (toJSON defaultProfiles.movies)})
         echo "Default profiles: series ''${series_id:-none}, movies ''${movies_id:-none}"
         ${apiCurl "system/settings" {
           method = "POST";
