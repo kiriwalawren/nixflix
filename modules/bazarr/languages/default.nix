@@ -1,1 +1,6 @@
-{ imports = [ ./filter.nix ]; }
+{
+  imports = [
+    ./filter.nix
+    ./profiles
+  ];
+}

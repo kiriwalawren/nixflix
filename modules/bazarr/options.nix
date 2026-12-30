@@ -35,6 +35,22 @@ let
       '';
     };
 
+  mkDefaultLanguageProfileEnabledOption =
+    option: label:
+    mkOption {
+      type = types.bool;
+      readOnly = true;
+      default = cfg.languages.defaultProfile.${option} != null;
+      defaultText = literalExpression "config.nixflix.bazarr.languages.defaultProfile.${option} != null";
+      description = ''
+        Settings → Languages → Default Language Profiles For Newly Added Shows →
+        ${label}.
+
+        Whether ${option} that Bazarr adds get
+        `nixflix.bazarr.languages.defaultProfile.${option}`.
+      '';
+    };
+
   settingsOptions = {
     general = {
       ip = network.mkBindAddressOption "Bind address for Bazarr Web UI.";
@@ -91,6 +107,8 @@ let
           only change when Bazarr next does that on its own schedule.
         '';
       };
+      serie_default_enabled = mkDefaultLanguageProfileEnabledOption "series" "Series";
+      movie_default_enabled = mkDefaultLanguageProfileEnabledOption "movies" "Movies";
     };
     auth = {
       type = mkOption {
