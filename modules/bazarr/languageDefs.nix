@@ -5,7 +5,6 @@
 # Generated from the API with:
 #   curl -H "X-API-KEY: $key" "$bazarr/api/system/languages" | jq -r 'sort_by(.name)[] |
 #     "  \(.name | @json) = { code2 = \(.code2 | @json); code3 = \(.code3 | @json); };"'
-# TODO: VM test that checks this against the API, like tests/vm-tests/lidarr-basic.nix.
 {
   "Abkhazian" = {
     code2 = "ab";
