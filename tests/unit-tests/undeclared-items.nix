@@ -431,6 +431,33 @@ in
       "/api/v3/importlist/8"
     ];
   };
+  # "None" is built into Lidarr, which refuses to delete it. Lidarr compares names exactly
+  undeclared-lidarr-metadata-profiles = {
+    from = some;
+    unit = "lidarr-metadataprofiles";
+    responses."/metadataprofile" = [
+      {
+        id = 1;
+        name = "Standard";
+      }
+      {
+        id = 2;
+        name = "None";
+      }
+      {
+        id = 3;
+        name = "By hand";
+      }
+      {
+        id = 4;
+        name = "None\n";
+      }
+    ];
+    expected = [
+      "/api/v1/metadataprofile/3"
+      "/api/v1/metadataprofile/4"
+    ];
+  };
   undeclared-jellyfin-libraries = {
     from = some;
     unit = "jellyfin-libraries";
