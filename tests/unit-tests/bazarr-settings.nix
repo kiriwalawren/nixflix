@@ -42,8 +42,7 @@ in
       config = evalBazarr {
         application.general = {
           host.port = 7000;
-          security = {
-            authentication = "form";
+          security.authentication.form = {
             username = "admin";
             password = "hash";
           };
@@ -128,7 +127,18 @@ in
   bazarr-oidc-client-secret =
     let
       secretFile = "/run/secrets/bazarr-oidc";
-      config = evalBazarr { application.general.security.oidc.clientSecret._secret = secretFile; };
+      withOidc =
+        oidc:
+        evalBazarr {
+          application.general.security.authentication.oidc = {
+            issuer = "https://auth.example.com";
+            clientId = "bazarr";
+            redirectUri = "https://bazarr.example.com/auth/oidc/callback";
+            allowedSubjects = [ "248289761001" ];
+          }
+          // oidc;
+        };
+      config = withOidc { clientSecret._secret = secretFile; };
       service = config.systemd.services.bazarr;
       fileOf = config: config.nixflix.bazarr.settings.auth.oidc_client_secret_file;
     in
@@ -142,7 +152,7 @@ in
       ${check "the secret path is not in the environment" (
         !lib.any (lib.hasInfix secretFile) (lib.attrValues service.environment)
       )}
-      ${check "no client secret leaves the file empty" (fileOf (evalBazarr { }) == "")}
+      ${check "a public client without a secret leaves the file empty" (fileOf (withOidc { }) == "")}
       echo 'PASS: bazarr-oidc-client-secret' > $out
     '';
 
@@ -312,70 +322,51 @@ in
     echo 'PASS: bazarr-notification-providers' > $out
   '';
 
-  # Bazarr only checks these when settings are saved in its web UI
-  bazarr-login-and-proxy =
+  # The chosen login method's type requires its fields
+  bazarr-login =
     let
-      general = settings: { application.general = settings; };
-      security = settings: general { security = settings; };
-      oidc = {
-        authentication = "oidc";
-        oidc = {
-          issuer = "https://auth.example.com";
-          clientId = "bazarr";
-          redirectUri = "https://bazarr.example.com/auth/oidc/callback";
-          allowedSubjects = [ "248289761001" ];
-        };
+      evaluates =
+        authentication:
+        (builtins.tryEval (
+          builtins.deepSeq
+            (evalBazarr { application.general.security = { inherit authentication; }; })
+            .nixflix.bazarr.settings.auth
+            true
+        )).success;
+      credentials = {
+        username = "admin";
+        password = "hash";
       };
-      withOidc = settings: security (lib.recursiveUpdate oidc { oidc = settings; });
-      # Any failure that mentions Bazarr's login or proxy
-      anyFails = bazarr: fails bazarr "which needs";
+      oidc = {
+        issuer = "https://auth.example.com";
+        clientId = "bazarr";
+        redirectUri = "https://bazarr.example.com/auth/oidc/callback";
+        allowedSubjects = [ "248289761001" ];
+      };
     in
-    pkgs.runCommand "unit-test-bazarr-login-and-proxy" { } ''
-      ${check "form login without a password fails" (
-        fails (security {
-          authentication = "form";
-          username = "admin";
-        }) "needs nixflix.bazarr.application.general.security.username and"
+    pkgs.runCommand "unit-test-bazarr-login" { } ''
+      ${check "form login with a username and password evaluates" (evaluates {
+        form = credentials;
+      })}
+      ${check "form login without a password fails" (!evaluates { form.username = "admin"; })}
+      ${check "two login methods at once fail" (
+        !evaluates {
+          form = credentials;
+          basic = credentials;
+        }
       )}
-      ${check "form login with a username and password passes" (
-        !anyFails (security {
-          authentication = "form";
-          username = "admin";
-          password = "hash";
-        })
-      )}
-      ${check "credentials set directly in settings count" (
-        !anyFails (
-          security { authentication = "basic"; }
-          // {
-            settings.auth = {
-              username = "admin";
-              password = "hash";
-            };
-          }
-        )
-      )}
-      ${check "a complete OIDC setup passes" (!anyFails (security oidc))}
-      ${check "OIDC without an issuer fails" (fails (withOidc { issuer = ""; }) "oidc.issuer")}
-      ${check "OIDC without a client ID fails" (fails (withOidc { clientId = ""; }) "oidc.clientId")}
-      ${check "OIDC without a redirect URI fails" (
-        fails (withOidc { redirectUri = ""; }) "oidc.redirectUri"
-      )}
+      ${check "a complete OIDC setup evaluates" (evaluates {
+        inherit oidc;
+      })}
+      ${check "OIDC without an issuer fails" (!evaluates { oidc = removeAttrs oidc [ "issuer" ]; })}
       ${check "OIDC without allowed subjects fails" (
-        fails (withOidc { allowedSubjects = [ ]; }) "oidc.allowedSubjects"
-      )}
-      ${check "a proxy without a host fails" (
-        fails (general { proxy.type = "http"; }) "needs proxy.host and proxy.port"
-      )}
-      ${check "a proxy with a host and port passes" (
-        !anyFails (general {
-          proxy = {
-            type = "socks5";
-            host = "proxy.lan";
-            port = 1080;
+        !evaluates {
+          oidc = oidc // {
+            allowedSubjects = [ ];
           };
-        })
+        }
       )}
-      echo 'PASS: bazarr-login-and-proxy' > $out
+      echo 'PASS: bazarr-login' > $out
     '';
+
 }

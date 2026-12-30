@@ -15,7 +15,7 @@ let
 
   codes = unique cfg.languages.selection.filter;
 
-  undOptions = filterAttrs (_: language: language != null) {
+  undOptions = filterAttrs (_: language: language != "") {
     inherit (cfg.languages.selection) unknownAudioLanguage unknownEmbeddedSubtitlesLanguage;
   };
 

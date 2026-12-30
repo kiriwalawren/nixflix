@@ -30,7 +30,7 @@ pkgs.testers.runNixOSTest {
         enable = true;
         # Set directly, so the test also covers a value set in settings
         settings.auth.apikey = apiKey;
-        application.general.webhooks.webhookUrl._secret = webhookUrlFile;
+        application.general.webhooks.url._secret = webhookUrlFile;
         languages = {
           selection.filter = [
             "en"
@@ -79,9 +79,7 @@ pkgs.testers.runNixOSTest {
               return isinstance(actual, dict) and all(
                   key in actual and matches(item, actual[key]) for key, item in value.items()
               )
-          # Bazarr replaces null with its default, an empty string, in settings
-          # that only take strings. Both mean unset.
-          return actual == value or (value is None and actual == "")
+          return actual == value
 
       wrong = sorted(
           f"{section}.{key}: expected {value!r}, got {actual!r}"
