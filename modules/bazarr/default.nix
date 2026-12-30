@@ -93,6 +93,7 @@ in
     ./options.nix
     ./languages
     ./notificationProviders.nix
+    ./subtitleProviders
   ];
 
   config = mkIf (config.nixflix.enable && cfg.enable) {
