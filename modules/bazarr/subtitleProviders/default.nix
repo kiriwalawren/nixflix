@@ -25,6 +25,12 @@ in
   };
 
   config = mkIf (config.nixflix.enable && cfg.enable) {
+    # These providers requires AniDB to be enabled to search by its episode ID
+    assertions = mapAttrsToList (name: _: {
+      assertion = !providers.${name}.enable || cfg.providers.metadata.anidb.enable;
+      message = "nixflix.bazarr.providers.subtitles.providers.${name} needs nixflix.bazarr.providers.metadata.anidb.enable.";
+    }) (filterAttrs (_: provider: provider.needsAnidb) generated);
+
     nixflix.bazarr.settings = {
       general.enabled_providers = mkDefault (
         mapAttrsToList (_name: provider: provider.key) (

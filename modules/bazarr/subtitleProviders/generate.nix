@@ -109,6 +109,7 @@ let
     ''
       ${camel provider} = {
         key = ${toNix provider};
+        needsAnidb = ${toNix needsAnidb};
         description = ${toNix description};
         options = {
           enable = mkEnableOption ${toNix "the `${provider}` subtitle provider"};

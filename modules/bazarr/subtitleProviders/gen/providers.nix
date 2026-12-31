@@ -8,6 +8,7 @@ in
 {
   addic7ed = {
     key = "addic7ed";
+    needsAnidb = false;
     description = "The `addic7ed` subtitle provider.";
     options = {
       enable = mkEnableOption "the `addic7ed` subtitle provider";
@@ -44,6 +45,7 @@ in
   };
   altyazidb = {
     key = "altyazidb";
+    needsAnidb = false;
     description = "The `altyazidb` subtitle provider.";
     options = {
       enable = mkEnableOption "the `altyazidb` subtitle provider";
@@ -58,6 +60,7 @@ in
   };
   animekalesi = {
     key = "animekalesi";
+    needsAnidb = false;
     description = "The `animekalesi` subtitle provider.";
     options = {
       enable = mkEnableOption "the `animekalesi` subtitle provider";
@@ -69,6 +72,7 @@ in
   };
   animesubinfo = {
     key = "animesubinfo";
+    needsAnidb = false;
     description = "The `animesubinfo` subtitle provider.";
     options = {
       enable = mkEnableOption "the `animesubinfo` subtitle provider";
@@ -80,6 +84,7 @@ in
   };
   animetosho = {
     key = "animetosho";
+    needsAnidb = true;
     description = "The `animetosho` subtitle provider. Needs `providers.metadata.anidb.enable`.";
     options = {
       enable = mkEnableOption "the `animetosho` subtitle provider";
@@ -95,6 +100,7 @@ in
   };
   animetoshoNet = {
     key = "animetosho_net";
+    needsAnidb = true;
     description = "The `animetosho_net` subtitle provider. Needs `providers.metadata.anidb.enable`.";
     options = {
       enable = mkEnableOption "the `animetosho_net` subtitle provider";
@@ -106,6 +112,7 @@ in
   };
   assrt = {
     key = "assrt";
+    needsAnidb = false;
     description = "The `assrt` subtitle provider.";
     options = {
       enable = mkEnableOption "the `assrt` subtitle provider";
@@ -120,6 +127,7 @@ in
   };
   avistaz = {
     key = "avistaz";
+    needsAnidb = false;
     description = "The `avistaz` subtitle provider.";
     options = {
       enable = mkEnableOption "the `avistaz` subtitle provider";
@@ -140,6 +148,7 @@ in
   };
   bayflix = {
     key = "bayflix";
+    needsAnidb = false;
     description = "The `bayflix` subtitle provider.";
     options = {
       enable = mkEnableOption "the `bayflix` subtitle provider";
@@ -151,6 +160,7 @@ in
   };
   betaseries = {
     key = "betaseries";
+    needsAnidb = false;
     description = "The `betaseries` subtitle provider.";
     options = {
       enable = mkEnableOption "the `betaseries` subtitle provider";
@@ -165,6 +175,7 @@ in
   };
   bsplayer = {
     key = "bsplayer";
+    needsAnidb = false;
     description = "The `bsplayer` subtitle provider.";
     options = {
       enable = mkEnableOption "the `bsplayer` subtitle provider";
@@ -176,6 +187,7 @@ in
   };
   cinemaz = {
     key = "cinemaz";
+    needsAnidb = false;
     description = "The `cinemaz` subtitle provider.";
     options = {
       enable = mkEnableOption "the `cinemaz` subtitle provider";
@@ -196,6 +208,7 @@ in
   };
   embeddedsubtitles = {
     key = "embeddedsubtitles";
+    needsAnidb = false;
     description = "The `embeddedsubtitles` subtitle provider.";
     options = {
       enable = mkEnableOption "the `embeddedsubtitles` subtitle provider";
@@ -247,6 +260,7 @@ in
   };
   greeksubs = {
     key = "greeksubs";
+    needsAnidb = false;
     description = "The `greeksubs` subtitle provider.";
     options = {
       enable = mkEnableOption "the `greeksubs` subtitle provider";
@@ -258,6 +272,7 @@ in
   };
   greeksubtitles = {
     key = "greeksubtitles";
+    needsAnidb = false;
     description = "The `greeksubtitles` subtitle provider.";
     options = {
       enable = mkEnableOption "the `greeksubtitles` subtitle provider";
@@ -269,6 +284,7 @@ in
   };
   hdbits = {
     key = "hdbits";
+    needsAnidb = false;
     description = "The `hdbits` subtitle provider.";
     options = {
       enable = mkEnableOption "the `hdbits` subtitle provider";
@@ -288,6 +304,7 @@ in
   };
   hosszupuska = {
     key = "hosszupuska";
+    needsAnidb = false;
     description = "The `hosszupuska` subtitle provider.";
     options = {
       enable = mkEnableOption "the `hosszupuska` subtitle provider";
@@ -299,6 +316,7 @@ in
   };
   jimaku = {
     key = "jimaku";
+    needsAnidb = false;
     description = "The `jimaku` subtitle provider.";
     options = {
       enable = mkEnableOption "the `jimaku` subtitle provider";
@@ -331,6 +349,7 @@ in
   };
   karagarga = {
     key = "karagarga";
+    needsAnidb = false;
     description = "The `karagarga` subtitle provider.";
     options = {
       enable = mkEnableOption "the `karagarga` subtitle provider";
@@ -360,6 +379,7 @@ in
   };
   ktuvit = {
     key = "ktuvit";
+    needsAnidb = false;
     description = "The `ktuvit` subtitle provider.";
     options = {
       enable = mkEnableOption "the `ktuvit` subtitle provider";
@@ -379,6 +399,7 @@ in
   };
   legendasdivx = {
     key = "legendasdivx";
+    needsAnidb = false;
     description = "The `legendasdivx` subtitle provider.";
     options = {
       enable = mkEnableOption "the `legendasdivx` subtitle provider";
@@ -404,6 +425,7 @@ in
   };
   legendasnet = {
     key = "legendasnet";
+    needsAnidb = false;
     description = "The `legendasnet` subtitle provider.";
     options = {
       enable = mkEnableOption "the `legendasnet` subtitle provider";
@@ -423,6 +445,7 @@ in
   };
   napiprojekt = {
     key = "napiprojekt";
+    needsAnidb = false;
     description = "The `napiprojekt` subtitle provider.";
     options = {
       enable = mkEnableOption "the `napiprojekt` subtitle provider";
@@ -450,6 +473,7 @@ in
   };
   napisy24 = {
     key = "napisy24";
+    needsAnidb = false;
     description = "The `napisy24` subtitle provider.";
     options = {
       enable = mkEnableOption "the `napisy24` subtitle provider";
@@ -469,6 +493,7 @@ in
   };
   nekur = {
     key = "nekur";
+    needsAnidb = false;
     description = "The `nekur` subtitle provider.";
     options = {
       enable = mkEnableOption "the `nekur` subtitle provider";
@@ -480,6 +505,7 @@ in
   };
   opensubtitlescom = {
     key = "opensubtitlescom";
+    needsAnidb = false;
     description = "The `opensubtitlescom` subtitle provider.";
     options = {
       enable = mkEnableOption "the `opensubtitlescom` subtitle provider";
@@ -517,6 +543,7 @@ in
   };
   pipocas = {
     key = "pipocas";
+    needsAnidb = false;
     description = "The `pipocas` subtitle provider.";
     options = {
       enable = mkEnableOption "the `pipocas` subtitle provider";
@@ -536,6 +563,7 @@ in
   };
   prijevodionline = {
     key = "prijevodionline";
+    needsAnidb = false;
     description = "The `prijevodionline` subtitle provider.";
     options = {
       enable = mkEnableOption "the `prijevodionline` subtitle provider";
@@ -556,6 +584,7 @@ in
   };
   regielive = {
     key = "regielive";
+    needsAnidb = false;
     description = "The `regielive` subtitle provider.";
     options = {
       enable = mkEnableOption "the `regielive` subtitle provider";
@@ -567,6 +596,7 @@ in
   };
   soustitreseu = {
     key = "soustitreseu";
+    needsAnidb = false;
     description = "The `soustitreseu` subtitle provider.";
     options = {
       enable = mkEnableOption "the `soustitreseu` subtitle provider";
@@ -578,6 +608,7 @@ in
   };
   subclub = {
     key = "subclub";
+    needsAnidb = false;
     description = "The `subclub` subtitle provider.";
     options = {
       enable = mkEnableOption "the `subclub` subtitle provider";
@@ -589,6 +620,7 @@ in
   };
   subdl = {
     key = "subdl";
+    needsAnidb = false;
     description = "The `subdl` subtitle provider.";
     options = {
       enable = mkEnableOption "the `subdl` subtitle provider";
@@ -615,6 +647,7 @@ in
   };
   subf2m = {
     key = "subf2m";
+    needsAnidb = false;
     description = "The `subf2m` subtitle provider.";
     options = {
       enable = mkEnableOption "the `subf2m` subtitle provider";
@@ -636,6 +669,7 @@ in
   };
   subhd = {
     key = "subhd";
+    needsAnidb = false;
     description = "The `subhd` subtitle provider.";
     options = {
       enable = mkEnableOption "the `subhd` subtitle provider";
@@ -651,6 +685,7 @@ in
   };
   subsarr = {
     key = "subsarr";
+    needsAnidb = false;
     description = "The `subsarr` subtitle provider.";
     options = {
       enable = mkEnableOption "the `subsarr` subtitle provider";
@@ -666,6 +701,7 @@ in
   };
   subscenter = {
     key = "subscenter";
+    needsAnidb = false;
     description = "The `subscenter` subtitle provider.";
     options = {
       enable = mkEnableOption "the `subscenter` subtitle provider";
@@ -677,6 +713,7 @@ in
   };
   subsdump = {
     key = "subsdump";
+    needsAnidb = false;
     description = "The `subsdump` subtitle provider.";
     options = {
       enable = mkEnableOption "the `subsdump` subtitle provider";
@@ -697,6 +734,7 @@ in
   };
   subsource = {
     key = "subsource";
+    needsAnidb = false;
     description = "The `subsource` subtitle provider.";
     options = {
       enable = mkEnableOption "the `subsource` subtitle provider";
@@ -711,6 +749,7 @@ in
   };
   subsro = {
     key = "subsro";
+    needsAnidb = false;
     description = "The `subsro` subtitle provider.";
     options = {
       enable = mkEnableOption "the `subsro` subtitle provider";
@@ -725,6 +764,7 @@ in
   };
   subssabbz = {
     key = "subssabbz";
+    needsAnidb = false;
     description = "The `subssabbz` subtitle provider.";
     options = {
       enable = mkEnableOption "the `subssabbz` subtitle provider";
@@ -736,6 +776,7 @@ in
   };
   subsunacs = {
     key = "subsunacs";
+    needsAnidb = false;
     description = "The `subsunacs` subtitle provider.";
     options = {
       enable = mkEnableOption "the `subsunacs` subtitle provider";
@@ -747,6 +788,7 @@ in
   };
   subsynchro = {
     key = "subsynchro";
+    needsAnidb = false;
     description = "The `subsynchro` subtitle provider.";
     options = {
       enable = mkEnableOption "the `subsynchro` subtitle provider";
@@ -758,6 +800,7 @@ in
   };
   subtis = {
     key = "subtis";
+    needsAnidb = false;
     description = "The `subtis` subtitle provider.";
     options = {
       enable = mkEnableOption "the `subtis` subtitle provider";
@@ -769,6 +812,7 @@ in
   };
   subtitlecat = {
     key = "subtitlecat";
+    needsAnidb = false;
     description = "The `subtitlecat` subtitle provider.";
     options = {
       enable = mkEnableOption "the `subtitlecat` subtitle provider";
@@ -784,6 +828,7 @@ in
   };
   subtitrarinoi = {
     key = "subtitrarinoi";
+    needsAnidb = false;
     description = "The `subtitrarinoi` subtitle provider.";
     options = {
       enable = mkEnableOption "the `subtitrarinoi` subtitle provider";
@@ -795,6 +840,7 @@ in
   };
   subtitriid = {
     key = "subtitriid";
+    needsAnidb = false;
     description = "The `subtitriid` subtitle provider.";
     options = {
       enable = mkEnableOption "the `subtitriid` subtitle provider";
@@ -806,6 +852,7 @@ in
   };
   subtitulamostv = {
     key = "subtitulamostv";
+    needsAnidb = false;
     description = "The `subtitulamostv` subtitle provider.";
     options = {
       enable = mkEnableOption "the `subtitulamostv` subtitle provider";
@@ -817,6 +864,7 @@ in
   };
   subvault = {
     key = "subvault";
+    needsAnidb = false;
     description = "The `subvault` subtitle provider.";
     options = {
       enable = mkEnableOption "the `subvault` subtitle provider";
@@ -828,6 +876,7 @@ in
   };
   subx = {
     key = "subx";
+    needsAnidb = false;
     description = "The `subx` subtitle provider.";
     options = {
       enable = mkEnableOption "the `subx` subtitle provider";
@@ -842,6 +891,7 @@ in
   };
   supersubtitles = {
     key = "supersubtitles";
+    needsAnidb = false;
     description = "The `supersubtitles` subtitle provider.";
     options = {
       enable = mkEnableOption "the `supersubtitles` subtitle provider";
@@ -853,6 +903,7 @@ in
   };
   titlovi = {
     key = "titlovi";
+    needsAnidb = false;
     description = "The `titlovi` subtitle provider.";
     options = {
       enable = mkEnableOption "the `titlovi` subtitle provider";
@@ -872,6 +923,7 @@ in
   };
   titrari = {
     key = "titrari";
+    needsAnidb = false;
     description = "The `titrari` subtitle provider.";
     options = {
       enable = mkEnableOption "the `titrari` subtitle provider";
@@ -883,6 +935,7 @@ in
   };
   titulky = {
     key = "titulky";
+    needsAnidb = false;
     description = "The `titulky` subtitle provider.";
     options = {
       enable = mkEnableOption "the `titulky` subtitle provider";
@@ -914,6 +967,7 @@ in
   };
   tsukihime = {
     key = "tsukihime";
+    needsAnidb = false;
     description = "The `tsukihime` subtitle provider.";
     options = {
       enable = mkEnableOption "the `tsukihime` subtitle provider";
@@ -925,6 +979,7 @@ in
   };
   turkcealtyaziorg = {
     key = "turkcealtyaziorg";
+    needsAnidb = false;
     description = "The `turkcealtyaziorg` subtitle provider.";
     options = {
       enable = mkEnableOption "the `turkcealtyaziorg` subtitle provider";
@@ -945,6 +1000,7 @@ in
   };
   tvsubtitles = {
     key = "tvsubtitles";
+    needsAnidb = false;
     description = "The `tvsubtitles` subtitle provider.";
     options = {
       enable = mkEnableOption "the `tvsubtitles` subtitle provider";
@@ -956,6 +1012,7 @@ in
   };
   vladoonmooo = {
     key = "vladoonmooo";
+    needsAnidb = false;
     description = "The `vladoonmooo` subtitle provider.";
     options = {
       enable = mkEnableOption "the `vladoonmooo` subtitle provider";
@@ -967,6 +1024,7 @@ in
   };
   whisperai = {
     key = "whisperai";
+    needsAnidb = false;
     description = "The `whisperai` subtitle provider.";
     options = {
       enable = mkEnableOption "the `whisperai` subtitle provider";
@@ -1012,6 +1070,7 @@ in
   };
   wizdom = {
     key = "wizdom";
+    needsAnidb = false;
     description = "The `wizdom` subtitle provider.";
     options = {
       enable = mkEnableOption "the `wizdom` subtitle provider";
@@ -1023,6 +1082,7 @@ in
   };
   xsubs = {
     key = "xsubs";
+    needsAnidb = false;
     description = "The `xsubs` subtitle provider.";
     options = {
       enable = mkEnableOption "the `xsubs` subtitle provider";
@@ -1042,6 +1102,7 @@ in
   };
   yavkanet = {
     key = "yavkanet";
+    needsAnidb = false;
     description = "The `yavkanet` subtitle provider.";
     options = {
       enable = mkEnableOption "the `yavkanet` subtitle provider";
@@ -1053,6 +1114,7 @@ in
   };
   yifysubtitles = {
     key = "yifysubtitles";
+    needsAnidb = false;
     description = "The `yifysubtitles` subtitle provider.";
     options = {
       enable = mkEnableOption "the `yifysubtitles` subtitle provider";
@@ -1064,6 +1126,7 @@ in
   };
   zimuku = {
     key = "zimuku";
+    needsAnidb = false;
     description = "The `zimuku` subtitle provider.";
     options = {
       enable = mkEnableOption "the `zimuku` subtitle provider";
