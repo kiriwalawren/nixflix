@@ -42,7 +42,8 @@ in
 
     group = mkOption {
       type = types.str;
-      default = "media";
+      default = config.nixflix.globals.libraryOwner.group;
+      defaultText = literalExpression "config.nixflix.globals.libraryOwner.group";
       description = "Group under which Bazarr runs.";
     };
 

@@ -392,6 +392,7 @@ in
         Type = "simple";
         User = cfg.user;
         Group = cfg.group;
+        UMask = "0002";
         ExecStart = pkgs.writeShellScript "bazarr-start" ''
           set -euo pipefail
           ${concatStrings secretEnvVars}
