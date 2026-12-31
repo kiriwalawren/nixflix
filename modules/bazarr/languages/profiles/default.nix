@@ -87,41 +87,6 @@ let
       }) profile.groups;
     };
 
-  # A profile keeps the id of the first existing profile with that name,
-  # so its series and movies keep it. Other names get ids above the highest
-  # existing one.
-  assignIds = ''
-    . as $existing
-    | reduce $declared[] as $profile (
-        { next: (($existing | map(.profileId) | max) // 0) + 1, profiles: [] };
-        (first($existing[] | select(.name == $profile.name) | .profileId) // null) as $id
-        | if $id == null then
-            .profiles += [ $profile + { profileId: .next } ] | .next += 1
-          else
-            .profiles += [ $profile + { profileId: $id } ]
-          end
-      )
-    | .profiles
-  '';
-
-  # Converts each of Bazarr's profiles to the shape toApi produces, then
-  # compares the two lists sorted by profileId. GET lists an enhanced
-  # profile's languages twice (update_profile_id_list in app/database.py):
-  # `groups`, as saved, and `items`, every language of every group in one
-  # flat list. The settings API takes `items = { groups = [ ... ]; }`
-  # instead, so the new object rebuilds `items` from `groups` and copies only
-  # the fields toApi sets, which drops the flat list.
-  #
-  # A basic profile has no `groups`, so its rebuilt `items.groups` is null.
-  # It never matches, and the save converts it to an enhanced profile.
-  isUnchanged = ''
-    (.[0] | map({
-      profileId, name, profileType, cutoff, mustContain, mustNotContain, originalFormat, tag,
-      items: { groups: .groups }
-    }) | sort_by(.profileId))
-    == (.[1] | sort_by(.profileId))
-  '';
-
   profileAssertions =
     name: profile:
     let
@@ -179,15 +144,45 @@ in
         set -eu
 
         existing=$(${apiCurl "system/languages/profiles" { }})
+        # A profile keeps the id of the first existing profile with that name,
+        # so its series and movies keep it. Other names get ids above the highest
+        # existing one.
         profiles=$(echo "$existing" | ${jq} -c \
           --argjson declared ${escapeShellArg (toJSON (mapAttrsToList toApi profiles))} \
-          ${escapeShellArg assignIds})
+          '. as $existing
+          | reduce $declared[] as $profile (
+              { next: (($existing | map(.profileId) | max) // 0) + 1, profiles: [] };
+              (first($existing[] | select(.name == $profile.name) | .profileId) // null) as $id
+              | if $id == null then
+                  .profiles += [ $profile + { profileId: .next } ] | .next += 1
+                else
+                  .profiles += [ $profile + { profileId: $id } ]
+                end
+            )
+          | .profiles')
         names=$(echo "$profiles" | ${jq} -r \
           'if . == [] then "none" else map("\(.name) (id \(.profileId))") | join(", ") end')
 
         # Saving profiles makes Bazarr recompute the missing subtitles of every
-        # series and movie, so skip it when nothing changed
-        if printf '%s\n%s\n' "$existing" "$profiles" | ${jq} -s -e ${escapeShellArg isUnchanged} >/dev/null; then
+        # series and movie, so skip it when nothing changed.
+        #
+        # Converts each of Bazarr's profiles to the shape toApi produces, then
+        # compares the two lists sorted by profileId. GET lists an enhanced
+        # profile's languages twice (update_profile_id_list in app/database.py):
+        # `groups`, as saved, and `items`, every language of every group in one
+        # flat list. The settings API takes `items = { groups = [ ... ]; }`
+        # instead, so the new object rebuilds `items` from `groups` and copies only
+        # the fields toApi sets, which drops the flat list.
+        #
+        # A basic profile has no `groups`, so its rebuilt `items.groups` is null.
+        # It never matches, and the save converts it to an enhanced profile.
+        if printf '%s\n%s\n' "$existing" "$profiles" | ${jq} -s -e '
+          (.[0] | map({
+            profileId, name, profileType, cutoff, mustContain, mustNotContain, originalFormat, tag,
+            items: { groups: .groups }
+          }) | sort_by(.profileId))
+          == (.[1] | sort_by(.profileId))
+        ' >/dev/null; then
           echo "Language profiles are already up to date: $names"
         else
           echo "Saving language profiles: $names"

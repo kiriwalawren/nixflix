@@ -19,19 +19,6 @@ let
 
   declared = secrets.mkNestedJqSecretArgs toApi;
 
-  # Bazarr only changes the providers it is sent, so every provider is sent:
-  # the declared ones as declared, and the others disabled without a URL.
-  # The result is a form body with one notifications-providers field each.
-  toBody = ''
-    ($template${concatMapStrings (assignment: " | ${assignment}") declared.assignments}) as $declared
-    | $names
-    | map(
-        { name: ., enabled: false, url: null } + ($declared[.] // {})
-        | "notifications-providers=\(tojson | @uri)"
-      )
-    | join("&")
-  '';
-
   enabledNames = attrNames (filterAttrs (_: provider: provider.enable) providers);
 in
 {
@@ -95,11 +82,21 @@ in
         set -euo pipefail
         echo ${escapeShellArg "Enabling notification providers: ${if enabledNames == [ ] then "none" else concatStringsSep ", " enabledNames}"}
 
+        # Bazarr only changes the providers it is sent, so every provider is sent:
+        # the declared ones as declared, and the others disabled without a URL.
         body=$(${getExe pkgs.jq} --null-input --join-output \
           ${declared.flagsString} \
           --argjson names ${escapeShellArg (toJSON providerNames)} \
           --argjson template ${escapeShellArg (toJSON (secrets.stripSecretRefs toApi))} \
-          ${escapeShellArg toBody})
+          ${escapeShellArg ''
+            ($template${concatMapStrings (assignment: " | ${assignment}") declared.assignments}) as $declared
+            | $names
+            | map(
+                { name: ., enabled: false, url: null } + ($declared[.] // {})
+                | "notifications-providers=\(tojson | @uri)"
+              )
+            | join("&")
+          ''})
 
         # sent on its own, because Bazarr writes providers to its database
         # before it validates any settings-* fields in the same request
