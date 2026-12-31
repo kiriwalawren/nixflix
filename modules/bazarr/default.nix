@@ -92,6 +92,7 @@ in
   imports = [
     ./options.nix
     ./languages
+    ./library.nix
     ./notificationProviders
     ./subtitleProviders
   ];

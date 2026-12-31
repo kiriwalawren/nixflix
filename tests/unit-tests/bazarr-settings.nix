@@ -322,6 +322,156 @@ in
     echo 'PASS: bazarr-notification-providers' > $out
   '';
 
+  bazarr-library =
+    let
+      local =
+        (evalConfig [
+          {
+            nixflix = {
+              enable = true;
+              sonarr = {
+                enable = true;
+                config = {
+                  apiKey = "sonarr-key";
+                  hostConfig.urlBase = "/sonarr";
+                };
+              };
+              radarr = {
+                enable = true;
+                config.apiKey._secret = "/run/secrets/radarr";
+              };
+              bazarr = {
+                enable = true;
+                application.general.security.apiKey = apiKey;
+                library.sonarr = {
+                  syncOnlyMonitored = "episodes";
+                  pathMappings = [
+                    {
+                      sonarr = "/data/tv";
+                      bazarr = "/mnt/tv";
+                    }
+                  ];
+                };
+              };
+            };
+          }
+        ]).config;
+      remote = evalBazarr {
+        library.sonarr = {
+          enable = true;
+          host = {
+            address = "sonarr.lan";
+            apiKey = "remote-key";
+          };
+        };
+      };
+      none = evalBazarr { };
+      service = local.systemd.services.bazarr;
+      inherit (local.nixflix.bazarr.settings) general sonarr radarr;
+      evaluates =
+        sonarr:
+        (builtins.tryEval (
+          builtins.deepSeq
+            (evalBazarr {
+              library.sonarr = sonarr // {
+                enable = true;
+              };
+            }).nixflix.bazarr.settings.sonarr
+            true
+        )).success;
+    in
+    pkgs.runCommand "unit-test-bazarr-library" { } ''
+      ${check
+        "Bazarr turns on general.use_sonarr and use_radarr when nixflix.sonarr and nixflix.radarr are enabled"
+        (general.use_sonarr && general.use_radarr)
+      }
+      ${check
+        "the Bazarr settings sonarr.port, base_url and apikey default to the nixflix.sonarr port, URL base and API key"
+        (sonarr.port == 8989 && sonarr.base_url == "/sonarr" && sonarr.apikey == "sonarr-key")
+      }
+      ${check "a secret nixflix.radarr.config.apiKey is loaded into bazarr.service as the radarr__apikey credential" (
+        lib.elem "radarr__apikey:/run/secrets/radarr" service.serviceConfig.LoadCredential
+      )}
+      ${check
+        "library.sonarr.syncOnlyMonitored = \"episodes\" turns on the Bazarr settings sonarr.sync_only_monitored_series and sync_only_monitored_episodes"
+        (sonarr.sync_only_monitored_series && sonarr.sync_only_monitored_episodes)
+      }
+      ${check
+        "library.sonarr.pathMappings are stored in the Bazarr setting general.path_mappings as [ from to ] pairs"
+        (
+          general.path_mappings == [
+            [
+              "/data/tv"
+              "/mnt/tv"
+            ]
+          ]
+        )
+      }
+      ${check
+        "the Bazarr setting general.path_mappings_movie is empty when library.radarr.pathMappings is empty"
+        (general.path_mappings_movie == [ ])
+      }
+      ${check
+        "library.radarr.syncOnlyMonitored sets the Bazarr setting radarr.sync_only_monitored_movies, off by default"
+        (!radarr.sync_only_monitored_movies)
+      }
+      ${check
+        "bazarr-sonarr.service waits for sonarr-ready.target and bazarr-radarr.service for radarr-ready.target, and bazarr-ready.target requires both"
+        (
+          lib.all
+            (
+              app:
+              let
+                unit = local.systemd.services."bazarr-${app}";
+              in
+              lib.elem "${app}-ready.target" unit.after
+              && lib.elem "${app}-ready.target" unit.requires
+              && lib.elem "bazarr-ready.target" unit.requiredBy
+            )
+            [
+              "sonarr"
+              "radarr"
+            ]
+        )
+      }
+      ${check "bazarr.service does not wait for Sonarr or Radarr" (
+        !lib.any (lib.hasPrefix "sonarr") service.after && !lib.any (lib.hasPrefix "radarr") service.after
+      )}
+      ${check "bazarr-sonarr.service does not wait for a Nixflix Sonarr when Bazarr uses a remote one" (
+        !lib.any (lib.hasPrefix "sonarr") remote.systemd.services.bazarr-sonarr.after
+      )}
+      ${check
+        "library.sonarr.enable and host.address set the Bazarr settings general.use_sonarr and sonarr.ip without nixflix.sonarr"
+        (
+          remote.nixflix.bazarr.settings.sonarr.ip == "sonarr.lan"
+          && remote.nixflix.bazarr.settings.general.use_sonarr
+        )
+      }
+      ${check
+        "without Sonarr or Radarr, Bazarr has general.use_sonarr and use_radarr off, no sonarr.ip and no bazarr-sonarr.service or bazarr-radarr.service"
+        (
+          !none.nixflix.bazarr.settings.general.use_sonarr
+          && !none.nixflix.bazarr.settings.general.use_radarr
+          && !(none.nixflix.bazarr.settings.sonarr ? ip)
+          && !none.systemd.services ? bazarr-sonarr
+          && !none.systemd.services ? bazarr-radarr
+        )
+      }
+      ${check "a remote Sonarr without library.sonarr.host.apiKey fails evaluation" (
+        !evaluates { host.address = "sonarr.lan"; }
+      )}
+      ${check
+        "a library.sonarr.excludedTags entry with characters other than a-z, 0-9, _ and - fails evaluation"
+        (
+          !evaluates {
+            host.apiKey = "key";
+            excludedTags = [ "No Subs" ];
+          }
+        )
+      }
+      echo 'PASS: bazarr-library' > $out
+    '';
+
   # The chosen login method's type requires its fields
   bazarr-login =
     let

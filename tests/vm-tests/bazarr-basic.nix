@@ -9,6 +9,16 @@ let
   # Loaded from a file, with the trailing newline editors add
   webhookUrl = "http://localhost:2875/triggers/bazarr";
   webhookUrlFile = pkgs.writeText "bazarr-webhook-url" "${webhookUrl}\n";
+  sonarrApiKey = "sonarr222222222222222222222222222";
+  sonarrApiKeyFile = pkgs.writeText "sonarr-apikey" "${sonarrApiKey}\n";
+  radarrApiKey = "radarr333333333333333333333333333";
+
+  # The value of each secret file in this test, by its path
+  secretKey = file: builtins.unsafeDiscardStringContext (toString file);
+  secretValues = {
+    ${secretKey webhookUrlFile} = webhookUrl;
+    ${secretKey sonarrApiKeyFile} = sonarrApiKey;
+  };
 
   curl = path: "curl -fsS -H 'X-API-KEY: ${apiKey}' http://127.0.0.1:6767/api/${path}";
 in
@@ -18,14 +28,42 @@ pkgs.testers.runNixOSTest {
   nodes.machine = {
     imports = [ nixosModules ];
 
+    environment.systemPackages = [ pkgs.jq ];
+
     virtualisation = {
       diskSize = 4 * 1024;
-      memorySize = 2048;
-      cores = 2;
+      memorySize = 4096;
+      cores = 4;
     };
 
     nixflix = {
       enable = true;
+
+      recyclarr.enable = false;
+      sonarr = {
+        enable = true;
+        mediaDirs = [ "/media/tv" ];
+        config = {
+          hostConfig = {
+            username = "admin";
+            password._secret = pkgs.writeText "sonarr-password" "testpass";
+          };
+          # Loaded from a file, so Bazarr gets it as a credential
+          apiKey._secret = sonarrApiKeyFile;
+        };
+      };
+      radarr = {
+        enable = true;
+        mediaDirs = [ "/media/movies" ];
+        config = {
+          hostConfig = {
+            username = "admin";
+            password._secret = pkgs.writeText "radarr-password" "testpass";
+          };
+          apiKey = radarrApiKey;
+        };
+      };
+
       bazarr = {
         enable = true;
         # Set directly, so the test also covers a value set in settings
@@ -79,6 +117,18 @@ pkgs.testers.runNixOSTest {
           };
         };
         notifications.providers.Discord.url = "discord://id/token";
+        # Radarr keeps its defaults, so the test covers both
+        library.sonarr = {
+          excludedTags = [ "no-subtitles" ];
+          excludedSeriesTypes = [ "anime" ];
+          syncOnlyMonitored = "episodes";
+          pathMappings = [
+            {
+              sonarr = "/media/tv";
+              bazarr = "/mnt/tv";
+            }
+          ];
+        };
       };
     };
 
@@ -91,9 +141,9 @@ pkgs.testers.runNixOSTest {
   testScript =
     { nodes, ... }:
     let
-      # The settings nixflix passes to Bazarr, with the one secret filled in
+      # The settings nixflix passes to Bazarr, with the secrets filled in
       expected = lib.mapAttrsRecursiveCond (value: !(value ? _secret)) (
-        _: value: if lib.isAttrs value then webhookUrl else value
+        _: value: if lib.isAttrs value then secretValues.${secretKey value._secret} else value
       ) nodes.machine.nixflix.bazarr.settings;
     in
     ''
@@ -127,6 +177,26 @@ pkgs.testers.runNixOSTest {
           if not matches(value, actual := settings.get(section, {}).get(key, "(missing)"))
       )
       assert not wrong, "Bazarr has other settings than nixflix passed:\n" + "\n".join(wrong)
+
+      # check that bazarr-{sonar,radarr} succeeds
+      for app in ["sonarr", "radarr"]:
+          machine.succeed(f"systemctl is-active bazarr-{app}.service")
+          machine.succeed(f"journalctl -u bazarr-{app}.service | grep -q 'Bazarr reaches'")
+
+      with subtest("Bazarr responds with the right versions of Sonarr and Radarr"):
+          status = get("system/status")["data"]
+          for app, port, key in [("sonarr", 8989, "${sonarrApiKey}"), ("radarr", 7878, "${radarrApiKey}")]:
+              actual = json.loads(machine.succeed(
+                  f"curl -fsS -H 'X-Api-Key: {key}' http://127.0.0.1:{port}/api/v3/system/status"
+              ))["version"]
+              version = status[f"{app}_version"]
+              assert version == actual, f"{app}_version: expected {actual!r}, got {version!r}"
+
+      # and that it listens to their live feeds
+      machine.wait_until_succeeds(
+          "${curl "badges"} | jq -e '.sonarr_signalr == \"LIVE\" and .radarr_signalr == \"LIVE\"'",
+          timeout=120,
+      )
 
       # check the settings that setup services make through the API
       enabled = sorted(l["code2"] for l in get("system/languages") if l["enabled"])
