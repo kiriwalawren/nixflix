@@ -200,7 +200,7 @@ in
               .${choiceOf captcha}
           );
           disable_all_providers_ssl_verify = mkDefault cfg.providers.advanced.disableHttpsValidation;
-          enabled_integrations = mkDefault (optional (anidb != null) "anidb");
+          enabled_integrations = mkDefault (optional anidb.enable "anidb");
           use_whisper_fallback = mkDefault processing.whisperFallback.automated;
           use_whisper_fallback_series = mkDefault processing.whisperFallback.singleSeries;
           use_whisper_fallback_on_import = mkDefault processing.whisperFallback.imports;
@@ -319,8 +319,8 @@ in
         };
         captchaai.captchaai_key = mkIf (captcha ? captchaAi) (mkDefault captcha.captchaAi.accountKey);
         anidb = {
-          api_client = mkIf (anidb != null) (mkDefault anidb.apiClient);
-          api_client_ver = mkIf (anidb != null) (mkDefault anidb.apiClientVersion);
+          api_client = mkIf anidb.enable (mkDefault anidb.apiClient);
+          api_client_ver = mkIf anidb.enable (mkDefault anidb.apiClientVersion);
         };
         subsync = {
           use_subsync = mkDefault audioSync.enable;

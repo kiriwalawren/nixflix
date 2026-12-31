@@ -736,24 +736,20 @@ in
           description = "Service that solves captchas for providers that need it. `null` for none.";
         };
 
-      metadata.anidb = mkOption {
-        type = types.nullOr (
-          types.submodule {
-            options = {
-              apiClient = mkOption {
-                type = types.nonEmptyStr;
-                description = "Name of the API client registered on [AniDB](https://anidb.net/software/add).";
-              };
-              apiClientVersion = mkOption {
-                type = types.ints.positive;
-                default = 1;
-                description = "Version of the registered API client.";
-              };
-            };
-          }
-        );
-        default = null;
-        description = "AniDB, used to find anime episodes for anime subtitle providers. `null` for none.";
+      metadata.anidb = {
+        enable = mkEnableOption "AniDB, used to find anime episodes for anime subtitle providers";
+        apiClient = mkOption {
+          type = types.nonEmptyStr;
+          description = ''
+            Name of the API client registered on
+            [AniDB](https://anidb.net/software/add). Needed when `enable` is on.
+          '';
+        };
+        apiClientVersion = mkOption {
+          type = types.ints.positive;
+          default = 1;
+          description = "Version of the registered API client.";
+        };
       };
 
       advanced.disableHttpsValidation = boolOpt false "Whether to skip HTTPS certificate validation for all providers.";

@@ -5,8 +5,6 @@
 with lib;
 let
   cfg = config.nixflix.bazarr;
-  # Each provider's Bazarr key, description, options, and the setting that each
-  # option sets
   generated = import ./gen/providers.nix { inherit lib; };
   inherit (cfg.providers.subtitles) providers;
 in
@@ -16,11 +14,7 @@ in
       options = mapAttrs (
         _: provider:
         mkOption {
-          type = types.submodule {
-            options = provider.options // {
-              enable = mkEnableOption "the `${provider.key}` subtitle provider";
-            };
-          };
+          type = types.submodule { inherit (provider) options; };
           default = { };
           inherit (provider) description;
         }

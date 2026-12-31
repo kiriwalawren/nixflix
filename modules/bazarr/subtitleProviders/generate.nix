@@ -100,13 +100,18 @@ let
       kept = filterAttrs (key: _: !elem "${provider}.${key}" ignoredSettings) settings;
       description =
         "The `${provider}` subtitle provider."
-        + optionalString needsAnidb " Needs `providers.metadata.anidb`.";
+        + optionalString needsAnidb " Needs `providers.metadata.anidb.enable`.";
     in
+    # `enable` is the provider's own option, so no setting may take its name
+    assert lib.assertMsg (
+      !elem "enable" (map camel (attrNames kept))
+    ) "${provider} has a setting named enable";
     ''
       ${camel provider} = {
         key = ${toNix provider};
         description = ${toNix description};
         options = {
+          enable = mkEnableOption ${toNix "the `${provider}` subtitle provider"};
           ${concatMapStringsSep "\n" (key: "${camel key} = ${optionText provider key kept.${key}};") (
             attrNames kept
           )}
@@ -123,7 +128,7 @@ in
     # providers and their settings validators.
     { lib }:
     let
-      inherit (lib) mkOption types;
+      inherit (lib) mkEnableOption mkOption types;
       secrets = import ../../../../lib/secrets { inherit lib; };
     in
     {

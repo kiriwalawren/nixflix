@@ -12,9 +12,12 @@ let
   mkSecureCurl = import ../../lib/mk-secure-curl.nix { inherit lib pkgs; };
   providerNames = import ./notificationProviderNames.nix;
   providers = cfg.notifications.providers;
+  toApi = mapAttrs (_: provider: {
+    enabled = provider.enable;
+    inherit (provider) url;
+  }) providers;
 
-  # jq reads the secret URLs from their files, so they never appear in arguments
-  declared = secrets.mkNestedJqSecretArgs providers;
+  declared = secrets.mkNestedJqSecretArgs toApi;
 
   # Bazarr only changes the providers it is sent, so every provider is sent:
   # the declared ones as declared, and the others disabled without a URL.
@@ -29,14 +32,14 @@ let
     | join("&")
   '';
 
-  enabledNames = attrNames (filterAttrs (_: provider: provider.enabled) providers);
+  enabledNames = attrNames (filterAttrs (_: provider: provider.enable) providers);
 in
 {
   options.nixflix.bazarr.notifications.providers = mkOption {
     type = types.attrsOf (
       types.submodule {
         options = {
-          enabled = mkOption {
+          enable = mkOption {
             type = types.bool;
             default = true;
             description = "Whether Bazarr sends notifications to this provider.";
@@ -62,7 +65,7 @@ in
       {
         Discord.url = { _secret = "/run/secrets/bazarr-discord-url"; };
         Telegram = {
-          enabled = false;
+          enable = false;
           url = { _secret = "/run/secrets/bazarr-telegram-url"; };
         };
       }
@@ -95,7 +98,7 @@ in
         body=$(${getExe pkgs.jq} --null-input --join-output \
           ${declared.flagsString} \
           --argjson names ${escapeShellArg (toJSON providerNames)} \
-          --argjson template ${escapeShellArg (toJSON (secrets.stripSecretRefs providers))} \
+          --argjson template ${escapeShellArg (toJSON (secrets.stripSecretRefs toApi))} \
           ${escapeShellArg toBody})
 
         # sent on its own, because Bazarr writes providers to its database

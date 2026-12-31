@@ -2,7 +2,7 @@
 # providers and their settings validators.
 { lib }:
 let
-  inherit (lib) mkOption types;
+  inherit (lib) mkEnableOption mkOption types;
   secrets = import ../../../../lib/secrets { inherit lib; };
 in
 {
@@ -10,6 +10,7 @@ in
     key = "addic7ed";
     description = "The `addic7ed` subtitle provider.";
     options = {
+      enable = mkEnableOption "the `addic7ed` subtitle provider";
       cookies = secrets.mkSecretOption {
         default = "";
         description = "Cookies.";
@@ -45,6 +46,7 @@ in
     key = "altyazidb";
     description = "The `altyazidb` subtitle provider.";
     options = {
+      enable = mkEnableOption "the `altyazidb` subtitle provider";
       apiKey = secrets.mkSecretOption {
         default = "";
         description = "API key.";
@@ -58,6 +60,7 @@ in
     key = "animekalesi";
     description = "The `animekalesi` subtitle provider.";
     options = {
+      enable = mkEnableOption "the `animekalesi` subtitle provider";
 
     };
     settings = {
@@ -68,6 +71,7 @@ in
     key = "animesubinfo";
     description = "The `animesubinfo` subtitle provider.";
     options = {
+      enable = mkEnableOption "the `animesubinfo` subtitle provider";
 
     };
     settings = {
@@ -76,8 +80,9 @@ in
   };
   animetosho = {
     key = "animetosho";
-    description = "The `animetosho` subtitle provider. Needs `providers.metadata.anidb`.";
+    description = "The `animetosho` subtitle provider. Needs `providers.metadata.anidb.enable`.";
     options = {
+      enable = mkEnableOption "the `animetosho` subtitle provider";
       searchThreshold = mkOption {
         type = types.int;
         default = 6;
@@ -90,8 +95,9 @@ in
   };
   animetoshoNet = {
     key = "animetosho_net";
-    description = "The `animetosho_net` subtitle provider. Needs `providers.metadata.anidb`.";
+    description = "The `animetosho_net` subtitle provider. Needs `providers.metadata.anidb.enable`.";
     options = {
+      enable = mkEnableOption "the `animetosho_net` subtitle provider";
 
     };
     settings = {
@@ -102,6 +108,7 @@ in
     key = "assrt";
     description = "The `assrt` subtitle provider.";
     options = {
+      enable = mkEnableOption "the `assrt` subtitle provider";
       token = secrets.mkSecretOption {
         default = "";
         description = "Token.";
@@ -115,6 +122,7 @@ in
     key = "avistaz";
     description = "The `avistaz` subtitle provider.";
     options = {
+      enable = mkEnableOption "the `avistaz` subtitle provider";
       cookies = secrets.mkSecretOption {
         default = "";
         description = "Cookies.";
@@ -134,6 +142,7 @@ in
     key = "bayflix";
     description = "The `bayflix` subtitle provider.";
     options = {
+      enable = mkEnableOption "the `bayflix` subtitle provider";
 
     };
     settings = {
@@ -144,6 +153,7 @@ in
     key = "betaseries";
     description = "The `betaseries` subtitle provider.";
     options = {
+      enable = mkEnableOption "the `betaseries` subtitle provider";
       token = secrets.mkSecretOption {
         default = "";
         description = "Token.";
@@ -157,6 +167,7 @@ in
     key = "bsplayer";
     description = "The `bsplayer` subtitle provider.";
     options = {
+      enable = mkEnableOption "the `bsplayer` subtitle provider";
 
     };
     settings = {
@@ -167,6 +178,7 @@ in
     key = "cinemaz";
     description = "The `cinemaz` subtitle provider.";
     options = {
+      enable = mkEnableOption "the `cinemaz` subtitle provider";
       cookies = secrets.mkSecretOption {
         default = "";
         description = "Cookies.";
@@ -186,6 +198,7 @@ in
     key = "embeddedsubtitles";
     description = "The `embeddedsubtitles` subtitle provider.";
     options = {
+      enable = mkEnableOption "the `embeddedsubtitles` subtitle provider";
       fallbackLang = mkOption {
         type = types.str;
         default = "en";
@@ -236,6 +249,7 @@ in
     key = "greeksubs";
     description = "The `greeksubs` subtitle provider.";
     options = {
+      enable = mkEnableOption "the `greeksubs` subtitle provider";
 
     };
     settings = {
@@ -246,6 +260,7 @@ in
     key = "greeksubtitles";
     description = "The `greeksubtitles` subtitle provider.";
     options = {
+      enable = mkEnableOption "the `greeksubtitles` subtitle provider";
 
     };
     settings = {
@@ -256,6 +271,7 @@ in
     key = "hdbits";
     description = "The `hdbits` subtitle provider.";
     options = {
+      enable = mkEnableOption "the `hdbits` subtitle provider";
       passkey = secrets.mkSecretOption {
         default = "";
         description = "Passkey.";
@@ -274,6 +290,7 @@ in
     key = "hosszupuska";
     description = "The `hosszupuska` subtitle provider.";
     options = {
+      enable = mkEnableOption "the `hosszupuska` subtitle provider";
 
     };
     settings = {
@@ -284,6 +301,7 @@ in
     key = "jimaku";
     description = "The `jimaku` subtitle provider.";
     options = {
+      enable = mkEnableOption "the `jimaku` subtitle provider";
       apiKey = secrets.mkSecretOption {
         default = "";
         description = "API key.";
@@ -315,6 +333,7 @@ in
     key = "karagarga";
     description = "The `karagarga` subtitle provider.";
     options = {
+      enable = mkEnableOption "the `karagarga` subtitle provider";
       fPassword = secrets.mkSecretOption {
         default = "";
         description = "Forum password.";
@@ -343,6 +362,7 @@ in
     key = "ktuvit";
     description = "The `ktuvit` subtitle provider.";
     options = {
+      enable = mkEnableOption "the `ktuvit` subtitle provider";
       email = secrets.mkSecretOption {
         default = "";
         description = "Email.";
@@ -361,6 +381,7 @@ in
     key = "legendasdivx";
     description = "The `legendasdivx` subtitle provider.";
     options = {
+      enable = mkEnableOption "the `legendasdivx` subtitle provider";
       password = secrets.mkSecretOption {
         default = "";
         description = "Password.";
@@ -385,6 +406,7 @@ in
     key = "legendasnet";
     description = "The `legendasnet` subtitle provider.";
     options = {
+      enable = mkEnableOption "the `legendasnet` subtitle provider";
       password = secrets.mkSecretOption {
         default = "";
         description = "Password.";
@@ -403,6 +425,7 @@ in
     key = "napiprojekt";
     description = "The `napiprojekt` subtitle provider.";
     options = {
+      enable = mkEnableOption "the `napiprojekt` subtitle provider";
       hashOnly = mkOption {
         type = types.bool;
         default = false;
@@ -429,6 +452,7 @@ in
     key = "napisy24";
     description = "The `napisy24` subtitle provider.";
     options = {
+      enable = mkEnableOption "the `napisy24` subtitle provider";
       password = secrets.mkSecretOption {
         default = "";
         description = "Password.";
@@ -447,6 +471,7 @@ in
     key = "nekur";
     description = "The `nekur` subtitle provider.";
     options = {
+      enable = mkEnableOption "the `nekur` subtitle provider";
 
     };
     settings = {
@@ -457,6 +482,7 @@ in
     key = "opensubtitlescom";
     description = "The `opensubtitlescom` subtitle provider.";
     options = {
+      enable = mkEnableOption "the `opensubtitlescom` subtitle provider";
       includeAiTranslated = mkOption {
         type = types.bool;
         default = false;
@@ -493,6 +519,7 @@ in
     key = "pipocas";
     description = "The `pipocas` subtitle provider.";
     options = {
+      enable = mkEnableOption "the `pipocas` subtitle provider";
       password = secrets.mkSecretOption {
         default = "";
         description = "Password.";
@@ -511,6 +538,7 @@ in
     key = "prijevodionline";
     description = "The `prijevodionline` subtitle provider.";
     options = {
+      enable = mkEnableOption "the `prijevodionline` subtitle provider";
       allowPaidTranslations = mkOption {
         type = types.bool;
         default = false;
@@ -530,6 +558,7 @@ in
     key = "regielive";
     description = "The `regielive` subtitle provider.";
     options = {
+      enable = mkEnableOption "the `regielive` subtitle provider";
 
     };
     settings = {
@@ -540,6 +569,7 @@ in
     key = "soustitreseu";
     description = "The `soustitreseu` subtitle provider.";
     options = {
+      enable = mkEnableOption "the `soustitreseu` subtitle provider";
 
     };
     settings = {
@@ -550,6 +580,7 @@ in
     key = "subclub";
     description = "The `subclub` subtitle provider.";
     options = {
+      enable = mkEnableOption "the `subclub` subtitle provider";
 
     };
     settings = {
@@ -560,6 +591,7 @@ in
     key = "subdl";
     description = "The `subdl` subtitle provider.";
     options = {
+      enable = mkEnableOption "the `subdl` subtitle provider";
       aiTranslate = mkOption {
         type = types.bool;
         default = false;
@@ -585,6 +617,7 @@ in
     key = "subf2m";
     description = "The `subf2m` subtitle provider.";
     options = {
+      enable = mkEnableOption "the `subf2m` subtitle provider";
       userAgent = mkOption {
         type = types.str;
         default = "";
@@ -605,6 +638,7 @@ in
     key = "subhd";
     description = "The `subhd` subtitle provider.";
     options = {
+      enable = mkEnableOption "the `subhd` subtitle provider";
       baseUrl = mkOption {
         type = types.str;
         default = "https://subhd.tv";
@@ -619,6 +653,7 @@ in
     key = "subsarr";
     description = "The `subsarr` subtitle provider.";
     options = {
+      enable = mkEnableOption "the `subsarr` subtitle provider";
       baseUrl = mkOption {
         type = types.str;
         default = "";
@@ -633,6 +668,7 @@ in
     key = "subscenter";
     description = "The `subscenter` subtitle provider.";
     options = {
+      enable = mkEnableOption "the `subscenter` subtitle provider";
 
     };
     settings = {
@@ -643,6 +679,7 @@ in
     key = "subsdump";
     description = "The `subsdump` subtitle provider.";
     options = {
+      enable = mkEnableOption "the `subsdump` subtitle provider";
       apiKey = secrets.mkSecretOption {
         default = "";
         description = "API key.";
@@ -662,6 +699,7 @@ in
     key = "subsource";
     description = "The `subsource` subtitle provider.";
     options = {
+      enable = mkEnableOption "the `subsource` subtitle provider";
       apikey = secrets.mkSecretOption {
         default = "";
         description = "API key.";
@@ -675,6 +713,7 @@ in
     key = "subsro";
     description = "The `subsro` subtitle provider.";
     options = {
+      enable = mkEnableOption "the `subsro` subtitle provider";
       apiKey = secrets.mkSecretOption {
         default = "";
         description = "API key.";
@@ -688,6 +727,7 @@ in
     key = "subssabbz";
     description = "The `subssabbz` subtitle provider.";
     options = {
+      enable = mkEnableOption "the `subssabbz` subtitle provider";
 
     };
     settings = {
@@ -698,6 +738,7 @@ in
     key = "subsunacs";
     description = "The `subsunacs` subtitle provider.";
     options = {
+      enable = mkEnableOption "the `subsunacs` subtitle provider";
 
     };
     settings = {
@@ -708,6 +749,7 @@ in
     key = "subsynchro";
     description = "The `subsynchro` subtitle provider.";
     options = {
+      enable = mkEnableOption "the `subsynchro` subtitle provider";
 
     };
     settings = {
@@ -718,6 +760,7 @@ in
     key = "subtis";
     description = "The `subtis` subtitle provider.";
     options = {
+      enable = mkEnableOption "the `subtis` subtitle provider";
 
     };
     settings = {
@@ -728,6 +771,7 @@ in
     key = "subtitlecat";
     description = "The `subtitlecat` subtitle provider.";
     options = {
+      enable = mkEnableOption "the `subtitlecat` subtitle provider";
       includeMachineTranslated = mkOption {
         type = types.bool;
         default = false;
@@ -742,6 +786,7 @@ in
     key = "subtitrarinoi";
     description = "The `subtitrarinoi` subtitle provider.";
     options = {
+      enable = mkEnableOption "the `subtitrarinoi` subtitle provider";
 
     };
     settings = {
@@ -752,6 +797,7 @@ in
     key = "subtitriid";
     description = "The `subtitriid` subtitle provider.";
     options = {
+      enable = mkEnableOption "the `subtitriid` subtitle provider";
 
     };
     settings = {
@@ -762,6 +808,7 @@ in
     key = "subtitulamostv";
     description = "The `subtitulamostv` subtitle provider.";
     options = {
+      enable = mkEnableOption "the `subtitulamostv` subtitle provider";
 
     };
     settings = {
@@ -772,6 +819,7 @@ in
     key = "subvault";
     description = "The `subvault` subtitle provider.";
     options = {
+      enable = mkEnableOption "the `subvault` subtitle provider";
 
     };
     settings = {
@@ -782,6 +830,7 @@ in
     key = "subx";
     description = "The `subx` subtitle provider.";
     options = {
+      enable = mkEnableOption "the `subx` subtitle provider";
       apiKey = secrets.mkSecretOption {
         default = "";
         description = "API key.";
@@ -795,6 +844,7 @@ in
     key = "supersubtitles";
     description = "The `supersubtitles` subtitle provider.";
     options = {
+      enable = mkEnableOption "the `supersubtitles` subtitle provider";
 
     };
     settings = {
@@ -805,6 +855,7 @@ in
     key = "titlovi";
     description = "The `titlovi` subtitle provider.";
     options = {
+      enable = mkEnableOption "the `titlovi` subtitle provider";
       password = secrets.mkSecretOption {
         default = "";
         description = "Password.";
@@ -823,6 +874,7 @@ in
     key = "titrari";
     description = "The `titrari` subtitle provider.";
     options = {
+      enable = mkEnableOption "the `titrari` subtitle provider";
 
     };
     settings = {
@@ -833,6 +885,7 @@ in
     key = "titulky";
     description = "The `titulky` subtitle provider.";
     options = {
+      enable = mkEnableOption "the `titulky` subtitle provider";
       approvedOnly = mkOption {
         type = types.bool;
         default = false;
@@ -863,6 +916,7 @@ in
     key = "tsukihime";
     description = "The `tsukihime` subtitle provider.";
     options = {
+      enable = mkEnableOption "the `tsukihime` subtitle provider";
 
     };
     settings = {
@@ -873,6 +927,7 @@ in
     key = "turkcealtyaziorg";
     description = "The `turkcealtyaziorg` subtitle provider.";
     options = {
+      enable = mkEnableOption "the `turkcealtyaziorg` subtitle provider";
       cookies = secrets.mkSecretOption {
         default = "";
         description = "Cookies.";
@@ -892,6 +947,7 @@ in
     key = "tvsubtitles";
     description = "The `tvsubtitles` subtitle provider.";
     options = {
+      enable = mkEnableOption "the `tvsubtitles` subtitle provider";
 
     };
     settings = {
@@ -902,6 +958,7 @@ in
     key = "vladoonmooo";
     description = "The `vladoonmooo` subtitle provider.";
     options = {
+      enable = mkEnableOption "the `vladoonmooo` subtitle provider";
 
     };
     settings = {
@@ -912,6 +969,7 @@ in
     key = "whisperai";
     description = "The `whisperai` subtitle provider.";
     options = {
+      enable = mkEnableOption "the `whisperai` subtitle provider";
       endpoint = mkOption {
         type = types.str;
         default = "http://127.0.0.1:9000";
@@ -956,6 +1014,7 @@ in
     key = "wizdom";
     description = "The `wizdom` subtitle provider.";
     options = {
+      enable = mkEnableOption "the `wizdom` subtitle provider";
 
     };
     settings = {
@@ -966,6 +1025,7 @@ in
     key = "xsubs";
     description = "The `xsubs` subtitle provider.";
     options = {
+      enable = mkEnableOption "the `xsubs` subtitle provider";
       password = secrets.mkSecretOption {
         default = "";
         description = "Password.";
@@ -984,6 +1044,7 @@ in
     key = "yavkanet";
     description = "The `yavkanet` subtitle provider.";
     options = {
+      enable = mkEnableOption "the `yavkanet` subtitle provider";
 
     };
     settings = {
@@ -994,6 +1055,7 @@ in
     key = "yifysubtitles";
     description = "The `yifysubtitles` subtitle provider.";
     options = {
+      enable = mkEnableOption "the `yifysubtitles` subtitle provider";
 
     };
     settings = {
@@ -1004,6 +1066,7 @@ in
     key = "zimuku";
     description = "The `zimuku` subtitle provider.";
     options = {
+      enable = mkEnableOption "the `zimuku` subtitle provider";
 
     };
     settings = {
