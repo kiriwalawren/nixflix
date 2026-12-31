@@ -86,13 +86,16 @@ in
               300
               600
             ] 60 "Seconds to wait for ${name} to answer a request.";
-            apiKey = secrets.mkSecretOption (
-              fromArr "config.apiKey"
-              // {
-                type = types.nonEmptyStr;
-                description = "API key of ${name}.";
-              }
-            );
+            apiKey = secrets.mkSecretOption {
+              nullable = true;
+              type = types.nonEmptyStr;
+              default = if config.nixflix.${app}.enable then config.nixflix.${app}.config.apiKey else null;
+              defaultText = literalExpression "config.nixflix.${app}.config.apiKey when nixflix.${app} is enabled locally, or null";
+              description = ''
+                API key of ${name}. Must be set explicitly when using a remote
+                ${name} instance.
+              '';
+            };
             ssl = boolOpt false "Whether to connect to ${name} over HTTPS.";
           };
 
@@ -203,6 +206,23 @@ in
     };
 
   config = mkIf (config.nixflix.enable && cfg.enable) {
+    assertions =
+      map
+        ({ app, name }: {
+          assertion = cfg.library.${app}.enable -> cfg.settings.${app}.apikey != null;
+          message = "Bazarr needs the API key of the ${name} it connects to. Either enable `nixflix.${app}`, set `nixflix.bazarr.library.${app}.host.apiKey`, or turn off `nixflix.bazarr.library.${app}.enable`.";
+        })
+        [
+          {
+            app = "sonarr";
+            name = "Sonarr";
+          }
+          {
+            app = "radarr";
+            name = "Radarr";
+          }
+        ];
+
     nixflix.bazarr.settings =
       let
         connection = library: {

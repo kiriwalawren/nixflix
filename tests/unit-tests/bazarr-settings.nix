@@ -457,9 +457,29 @@ in
           && !none.systemd.services ? bazarr-radarr
         )
       }
-      ${check "a remote Sonarr without library.sonarr.host.apiKey fails evaluation" (
-        !evaluates { host.address = "sonarr.lan"; }
-      )}
+      ${check
+        "a remote Sonarr without library.sonarr.host.apiKey fails an assertion that names the option"
+        (
+          fails {
+            library.sonarr = {
+              enable = true;
+              host.address = "sonarr.lan";
+            };
+          } "set `nixflix.bazarr.library.sonarr.host.apiKey`"
+        )
+      }
+      ${check
+        "a remote Sonarr with its API key in nixflix.bazarr.settings.sonarr.apikey passes the API key assertion"
+        (
+          !fails {
+            library.sonarr = {
+              enable = true;
+              host.address = "sonarr.lan";
+            };
+            settings.sonarr.apikey = "remote-key";
+          } "nixflix.bazarr.library.sonarr.host.apiKey"
+        )
+      }
       ${check
         "a library.sonarr.excludedTags entry with characters other than a-z, 0-9, _ and - fails evaluation"
         (
