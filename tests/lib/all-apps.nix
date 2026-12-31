@@ -19,6 +19,10 @@ in
     sonarr = arr { };
     sonarr-anime = arr { };
     lidarr = arr { };
+    bazarr = {
+      enable = true;
+      application.general.security.apiKey._secret = "/run/secrets/bazarr-api";
+    };
     flaresolverr.enable = true;
     recyclarr = {
       enable = true;

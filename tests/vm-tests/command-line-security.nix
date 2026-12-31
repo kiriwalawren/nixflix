@@ -111,6 +111,30 @@ in
         sonarr = mkArr "Sonarr" 8989 "/media/tv";
         lidarr = mkArr "Lidarr" 8686 "/media/music";
 
+        bazarr = {
+          enable = true;
+          application.general = {
+            security = {
+              apiKey = secret "BazarrKey";
+              authentication.form = {
+                username = secret "BazarrUser";
+                password = secret "BazarrPassword";
+              };
+            };
+            webhooks = {
+              url = secretPath "bazarr-webhook-url" "http://127.0.0.1:9/${marker}BazarrWebhookUrl";
+              username = secret "BazarrWebhookUser";
+              password = secret "BazarrWebhookPassword";
+            };
+          };
+          notifications.providers.Discord.url = secretPath "bazarr-discord-url" "discord://1/${marker}BazarrDiscordUrl";
+          providers.subtitles.providers.opensubtitlescom = {
+            enable = true;
+            username = secret "OpensubtitlesUser";
+            password = secret "OpensubtitlesPassword";
+          };
+        };
+
         prowlarr = {
           enable = true;
           config = {
