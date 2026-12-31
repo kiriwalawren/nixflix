@@ -6,11 +6,11 @@
 }:
 with lib;
 let
-  secrets = import ../../lib/secrets { inherit lib; };
+  secrets = import ../../../lib/secrets { inherit lib; };
   cfg = config.nixflix.bazarr;
-  ready = import ../../lib/readyTargets.nix { app = "bazarr"; };
-  mkSecureCurl = import ../../lib/mk-secure-curl.nix { inherit lib pkgs; };
-  providerNames = import ./notificationProviderNames.nix;
+  ready = import ../../../lib/readyTargets.nix { app = "bazarr"; };
+  mkSecureCurl = import ../../../lib/mk-secure-curl.nix { inherit lib pkgs; };
+  providerNames = import ./names.nix;
   providers = cfg.notifications.providers;
   toApi = mapAttrs (_: provider: {
     enabled = provider.enable;
@@ -76,7 +76,7 @@ in
 
       Each name is an Apprise service, as shown in Bazarr's web UI shows it, i.e.
       `"Discord"`, `"Pushover"` or `"Kodi/XBMC"`. The full list is in
-      `modules/bazarr/notificationProviderNames.nix`.
+      `modules/bazarr/notificationProviders/names.nix`.
 
       Providers that are not declared are disabled and their URL is removed.
     '';
@@ -85,7 +85,7 @@ in
   config = mkIf (config.nixflix.enable && cfg.enable) {
     assertions = map (name: {
       assertion = elem name providerNames;
-      message = "nixflix.bazarr.notifications.providers has an unknown provider: \"${name}\". The valid providers are in modules/bazarr/notificationProviderNames.nix.";
+      message = "nixflix.bazarr.notifications.providers has an unknown provider: \"${name}\". The valid providers are in modules/bazarr/notificationProviders/names.nix.";
     }) (attrNames cfg.notifications.providers);
 
     systemd.services.bazarr-notification-providers = ready.mkSettingsService {

@@ -185,17 +185,17 @@ pkgs.testers.runNixOSTest {
           f"Codes changed: {changed}"
       )
 
-      # check that modules/bazarr/notificationProviderNames.nix is up to date
+      # check that modules/bazarr/notificationProviders/names.nix is up to date
       settings = json.loads(machine.succeed(
           "curl -fsS -H 'X-API-KEY: ${apiKey}' http://127.0.0.1:6767/api/system/settings"
       ))
       actual = {p["name"] for p in settings["notifications"]["providers"]}
-      expected = set(json.loads(${builtins.toJSON (builtins.toJSON (import ../../modules/bazarr/notificationProviderNames.nix))}))
+      expected = set(json.loads(${builtins.toJSON (builtins.toJSON (import ../../modules/bazarr/notificationProviders/names.nix))}))
       missing = sorted(expected - actual)
       added = sorted(actual - expected)
       assert not (missing or added), (
           "Bazarr's notification providers changed; regenerate "
-          "modules/bazarr/notificationProviderNames.nix with the command at its top.\n"
+          "modules/bazarr/notificationProviders/names.nix with the command at its top.\n"
           f"Not in Bazarr any more: {missing}\n"
           f"New in Bazarr: {added}"
       )
