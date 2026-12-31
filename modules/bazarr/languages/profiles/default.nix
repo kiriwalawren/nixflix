@@ -75,12 +75,9 @@ let
     in
     {
       inherit name;
-      inherit (profile)
-        mustContain
-        mustNotContain
-        originalFormat
-        tag
-        ;
+      inherit (profile) mustContain mustNotContain tag;
+      # Bazarr stores it as an int and lists it as 0 or 1
+      originalFormat = if profile.originalFormat then 1 else 0;
       profileType = "enhanced";
       cutoff = if profile.cutoff == "any" then 65535 else profile.cutoff;
       items.groups = imap1 (index: group: {
@@ -107,21 +104,35 @@ let
     | .profiles
   '';
 
-  profileOption =
-    name:
-    showOption [
-      "nixflix"
-      "bazarr"
-      "languages"
-      "profiles"
-      "profiles"
-      name
-    ];
+  # Converts each of Bazarr's profiles to the shape toApi produces, then
+  # compares the two lists sorted by profileId. GET lists an enhanced
+  # profile's languages twice (update_profile_id_list in app/database.py):
+  # `groups`, as saved, and `items`, every language of every group in one
+  # flat list. The settings API takes `items = { groups = [ ... ]; }`
+  # instead, so the new object rebuilds `items` from `groups` and copies only
+  # the fields toApi sets, which drops the flat list.
+  #
+  # A basic profile has no `groups`, so its rebuilt `items.groups` is null.
+  # It never matches, and the save converts it to an enhanced profile.
+  isUnchanged = ''
+    (.[0] | map({
+      profileId, name, profileType, cutoff, mustContain, mustNotContain, originalFormat, tag,
+      items: { groups: .groups }
+    }) | sort_by(.profileId))
+    == (.[1] | sort_by(.profileId))
+  '';
 
   profileAssertions =
     name: profile:
     let
-      option = profileOption name;
+      option = showOption [
+        "nixflix"
+        "bazarr"
+        "languages"
+        "profiles"
+        "profiles"
+        name
+      ];
       groupCount = length profile.groups;
       codes = unique (
         concatMap (group: map (language: language.language) group.languages) profile.groups
@@ -171,15 +182,22 @@ in
         profiles=$(echo "$existing" | ${jq} -c \
           --argjson declared ${escapeShellArg (toJSON (mapAttrsToList toApi profiles))} \
           ${escapeShellArg assignIds})
-        echo "Saving language profiles: $(echo "$profiles" | ${jq} -r \
-          'if . == [] then "none" else map("\(.name) (id \(.profileId))") | join(", ") end')"
+        names=$(echo "$profiles" | ${jq} -r \
+          'if . == [] then "none" else map("\(.name) (id \(.profileId))") | join(", ") end')
 
-        # send the whole set of profiles, because Bazarr deletes the profiles that are not in it
-        # sent on its own, because Bazarr always writes profiles to its database before it validates other fields
-        ${apiCurl "system/settings" {
-          method = "POST";
-          extraArgs = ''-Sf --max-time 30 --form-string "languages-profiles=$profiles"'';
-        }}
+        # Saving profiles makes Bazarr recompute the missing subtitles of every
+        # series and movie, so skip it when nothing changed
+        if printf '%s\n%s\n' "$existing" "$profiles" | ${jq} -s -e ${escapeShellArg isUnchanged} >/dev/null; then
+          echo "Language profiles are already up to date: $names"
+        else
+          echo "Saving language profiles: $names"
+          # send the whole set of profiles, because Bazarr deletes the profiles that are not in it
+          # sent on its own, because Bazarr always writes profiles to its database before it validates other fields
+          ${apiCurl "system/settings" {
+            method = "POST";
+            extraArgs = ''-Sf --max-time 30 --form-string "languages-profiles=$profiles"'';
+          }}
+        fi
 
         # The default profiles hold an id, so they are set here and not as
         # DYNACONF_* env vars. An empty string means no profile.

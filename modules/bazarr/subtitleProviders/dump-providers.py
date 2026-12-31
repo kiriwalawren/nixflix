@@ -15,6 +15,9 @@ sys.path[:0] = [f"{bazarr}/bazarr", f"{bazarr}/libs", f"{bazarr}/custom_libs", b
 os.environ.setdefault("SZ_USER_AGENT", "nixflix")
 os.environ.setdefault("BAZARR_VERSION", "nixflix")
 
+# Dynaconf comes from Bazarr's libs folder, so this import must follow the
+# sys.path change above. It is also the copy that Bazarr's config module
+# imports, which is why patching it below captures Bazarr's validators
 from dynaconf.validator import ValidatorList  # noqa: E402
 
 TYPES = {bool: "bool", int: "int", float: "float", str: "str", list: "list"}
@@ -30,6 +33,8 @@ def capture(self, *args, **kwargs):
 
 ValidatorList.validate_all = capture
 
+# importing app.config must come after the patch, because it registers
+# its validators as soon as it is imported
 import app.config  # noqa: E402,F401
 from subliminal_patch.extensions import provider_registry  # noqa: E402
 from subtitles.refiners.anidb import providers_requiring_anidb_api  # noqa: E402

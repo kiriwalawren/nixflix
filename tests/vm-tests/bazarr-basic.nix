@@ -38,7 +38,41 @@ pkgs.testers.runNixOSTest {
           ];
           profiles = {
             profiles = {
-              English.groups = [ { languages = [ { language = "en"; } ]; } ];
+              # Sets every option, so the rerun shows that Bazarr's list
+              # compares equal to what the service saves
+              English = {
+                groups = [
+                  {
+                    languages = [
+                      { language = "en"; }
+                      {
+                        language = "en";
+                        type = "forced";
+                        audio = "notMatching";
+                      }
+                    ];
+                  }
+                  {
+                    operator = "OR";
+                    languages = [
+                      {
+                        language = "en";
+                        type = "hi";
+                      }
+                      {
+                        language = "es";
+                        type = "nonHi";
+                        audio = "matching";
+                      }
+                    ];
+                  }
+                ];
+                cutoff = 2;
+                mustContain = [ "WEB" ];
+                mustNotContain = [ "\\bCAM\\b" ];
+                originalFormat = true;
+                tag = "english";
+              };
               Spanish.groups = [ { languages = [ { language = "es"; } ]; } ];
             };
             defaultProfiles.series = "English";
@@ -46,6 +80,11 @@ pkgs.testers.runNixOSTest {
         };
         notifications.providers.Discord.url = "discord://id/token";
       };
+    };
+
+    # One more profile, to check that adding it leaves the others alone
+    specialisation.extraProfile.configuration.nixflix.bazarr.languages.profiles.profiles = {
+      Extra.groups = [ { languages = [ { language = "es"; } ]; } ];
     };
   };
 
@@ -93,20 +132,36 @@ pkgs.testers.runNixOSTest {
       enabled = sorted(l["code2"] for l in get("system/languages") if l["enabled"])
       assert enabled == ["en", "es"], f"Languages Filter: expected ['en', 'es'], got {enabled}"
 
-      profiles = {p["name"]: p["profileId"] for p in get("system/languages/profiles")}
-      assert sorted(profiles) == ["English", "Spanish"], f"Profiles: got {sorted(profiles)}"
-      assert str(settings["general"]["serie_default_profile"]) == str(profiles["English"]), (
-          f"Default series profile: expected {profiles['English']}, got {settings['general']['serie_default_profile']!r}"
-      )
-
       providers = {p["name"]: p for p in settings["notifications"]["providers"] if p["enabled"]}
       assert list(providers) == ["Discord"], f"Enabled notification providers: got {list(providers)}"
       assert providers["Discord"]["url"] == "discord://id/token", "Discord URL not set"
 
-      # check that profiles keep their ids when the service runs again
-      machine.succeed("systemctl restart bazarr-language-profiles.service")
-      again = {p["name"]: p["profileId"] for p in get("system/languages/profiles")}
-      assert again == profiles, f"Profile ids changed on a rerun: {profiles} -> {again}"
+      def profiles():
+          return {p["name"]: p for p in get("system/languages/profiles")}
+
+      declared = profiles()
+      assert sorted(declared) == ["English", "Spanish"], f"Profiles: got {sorted(declared)}"
+      english_id = declared["English"]["profileId"]
+      assert str(settings["general"]["serie_default_profile"]) == str(english_id), (
+          f"Default series profile: expected {english_id}, got {settings['general']['serie_default_profile']!r}"
+      )
+
+      with subtest("a rerun with nothing changed saves no profiles"):
+          machine.succeed("systemctl restart bazarr-language-profiles.service")
+          machine.succeed(
+              "journalctl -u bazarr-language-profiles.service --since=-1min "
+              "| grep -q 'Language profiles are already up to date'"
+          )
+          again = profiles()
+          assert again == declared, f"Profiles changed on a rerun: {declared} -> {again}"
+
+      with subtest("adding a profile leaves the other profiles unchanged"):
+          machine.succeed("/run/booted-system/specialisation/extraProfile/bin/switch-to-configuration test")
+          machine.wait_for_unit("bazarr-language-profiles.service")
+          after = profiles()
+          assert sorted(after) == ["English", "Extra", "Spanish"], f"Profiles: got {sorted(after)}"
+          for name, profile in declared.items():
+              assert after[name] == profile, f"{name} changed: {profile} -> {after[name]}"
 
       # check that modules/bazarr/languageDefs.nix is up to date
       languages = json.loads(machine.succeed(

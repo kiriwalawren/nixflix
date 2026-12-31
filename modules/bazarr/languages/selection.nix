@@ -15,7 +15,7 @@ let
 
   codes = unique cfg.languages.selection.filter;
 
-  undOptions = filterAttrs (_: language: language != "") {
+  unknownLanguageOptions = filterAttrs (_: language: language != "") {
     inherit (cfg.languages.selection) unknownAudioLanguage unknownEmbeddedSubtitlesLanguage;
   };
 
@@ -60,7 +60,7 @@ in
       mapAttrsToList (name: language: {
         assertion = elem language codes;
         message = "nixflix.bazarr.languages.selection.${name} is \"${language}\", which is not in nixflix.bazarr.languages.selection.filter.";
-      }) undOptions
+      }) unknownLanguageOptions
       ++ map (target: {
         assertion = elem code2Of.${target} codes;
         message = "nixflix.bazarr.languages.mappings has the target \"${target}\", which is not in nixflix.bazarr.languages.selection.filter.";
