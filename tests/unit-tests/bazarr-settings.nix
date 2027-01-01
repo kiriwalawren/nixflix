@@ -62,7 +62,7 @@ in
             }
           ];
           profiles = {
-            profiles.English.groups = [ { languages = [ { language = "en"; } ]; } ];
+            English.groups = [ { languages = [ { language = "en"; } ]; } ];
             defaultProfiles.series = "English";
           };
         };
@@ -209,8 +209,8 @@ in
       )}
       ${check "a profile language outside the filter fails" (
         failsWith {
-          profiles.profiles.Japanese.groups = [ { languages = [ { language = "ja"; } ]; } ];
-        } ''languages.profiles.profiles.Japanese has the language "ja", ${notInFilter}''
+          profiles.Japanese.groups = [ { languages = [ { language = "ja"; } ]; } ];
+        } ''languages.profiles.Japanese has the language "ja", ${notInFilter}''
       )}
       echo 'PASS: bazarr-language-filter' > $out
     '';
@@ -282,30 +282,51 @@ in
     in
     pkgs.runCommand "unit-test-bazarr-language-profiles" { } ''
       ${check "a profile without groups fails" (
-        failsWith { profiles.profiles.Empty.groups = [ ]; } "profiles.profiles.Empty.groups is empty"
+        failsWith { profiles.Empty.groups = [ ]; } "profiles.Empty.groups is empty"
       )}
       ${check "a group without languages fails" (
         failsWith {
-          profiles.profiles.English.groups = [ { languages = [ ]; } ];
-        } "profiles.profiles.English.groups has no languages in group 1"
+          profiles.English.groups = [ { languages = [ ]; } ];
+        } "profiles.English.groups has no languages in group 1"
       )}
       ${check "a cutoff past the last group fails" (
         failsWith {
-          profiles.profiles.English = {
+          profiles.English = {
             groups = [ english ];
             cutoff = 2;
           };
-        } "profiles.profiles.English.cutoff is 2, but the profile has 1 group."
+        } "profiles.English.cutoff is 2, but the profile has 1 group."
       )}
       ${check "a default profile that is not declared fails" (
         failsWith
           {
             profiles = {
-              profiles.English.groups = [ english ];
+              English.groups = [ english ];
               defaultProfiles.series = "Missing";
             };
           }
-          ''defaultProfiles.series is "Missing", which is not in nixflix.bazarr.languages.profiles.profiles.''
+          ''defaultProfiles.series is "Missing", which is not a profile in nixflix.bazarr.languages.profiles.''
+      )}
+      ${check "a default profile that is disabled fails" (
+        failsWith
+          {
+            profiles = {
+              English = {
+                enable = false;
+                groups = [ english ];
+              };
+              defaultProfiles.series = "English";
+            };
+          }
+          ''defaultProfiles.series is "English", but nixflix.bazarr.languages.profiles.English.enable is false.''
+      )}
+      ${check "a disabled profile is not validated" (
+        !failsWith {
+          profiles.Empty = {
+            enable = false;
+            groups = [ ];
+          };
+        } "profiles.Empty"
       )}
       echo 'PASS: bazarr-language-profiles' > $out
     '';

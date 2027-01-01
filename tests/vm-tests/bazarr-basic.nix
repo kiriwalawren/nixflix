@@ -75,43 +75,46 @@ pkgs.testers.runNixOSTest {
             "es"
           ];
           profiles = {
-            profiles = {
-              # Sets every option, so the rerun shows that Bazarr's list
-              # compares equal to what the service saves
-              English = {
-                groups = [
-                  {
-                    languages = [
-                      { language = "en"; }
-                      {
-                        language = "en";
-                        type = "forced";
-                        audio = "notMatching";
-                      }
-                    ];
-                  }
-                  {
-                    operator = "OR";
-                    languages = [
-                      {
-                        language = "en";
-                        type = "hi";
-                      }
-                      {
-                        language = "es";
-                        type = "nonHi";
-                        audio = "matching";
-                      }
-                    ];
-                  }
-                ];
-                cutoff = 2;
-                mustContain = [ "WEB" ];
-                mustNotContain = [ "\\bCAM\\b" ];
-                originalFormat = true;
-                tag = "english";
-              };
-              Spanish.groups = [ { languages = [ { language = "es"; } ]; } ];
+            # Sets every option, so the rerun shows that Bazarr's list
+            # compares equal to what the service saves
+            English = {
+              groups = [
+                {
+                  languages = [
+                    { language = "en"; }
+                    {
+                      language = "en";
+                      type = "forced";
+                      audio = "notMatching";
+                    }
+                  ];
+                }
+                {
+                  operator = "OR";
+                  languages = [
+                    {
+                      language = "en";
+                      type = "hi";
+                    }
+                    {
+                      language = "es";
+                      type = "nonHi";
+                      audio = "matching";
+                    }
+                  ];
+                }
+              ];
+              cutoff = 2;
+              mustContain = [ "WEB" ];
+              mustNotContain = [ "\\bCAM\\b" ];
+              originalFormat = true;
+              tag = "english";
+            };
+            Spanish.groups = [ { languages = [ { language = "es"; } ]; } ];
+            # Not saved, so the test expects only English and Spanish
+            Disabled = {
+              enable = false;
+              groups = [ { languages = [ { language = "en"; } ]; } ];
             };
             defaultProfiles.series = "English";
           };
@@ -133,7 +136,7 @@ pkgs.testers.runNixOSTest {
     };
 
     # One more profile, to check that adding it leaves the others alone
-    specialisation.extraProfile.configuration.nixflix.bazarr.languages.profiles.profiles = {
+    specialisation.extraProfile.configuration.nixflix.bazarr.languages.profiles = {
       Extra.groups = [ { languages = [ { language = "es"; } ]; } ];
     };
   };

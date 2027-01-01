@@ -557,14 +557,18 @@ in
           };
         };
 
-        profiles.tagBasedSelection = {
-          series = boolOpt false "Whether series get the profile whose `tag` they have on every sync.";
-          movies = boolOpt false "Whether movies get the profile whose `tag` they have on every sync.";
-          removeProfileTags = mkOption {
-            type = types.listOf types.str;
-            default = [ ];
-            example = [ "no-subtitles" ];
-            description = "Sonarr or Radarr tags that remove an item's language profile.";
+        profiles = mkOption {
+          type = types.submodule {
+            options.tagBasedSelection = {
+              series = boolOpt false "Whether series get the profile whose `tag` they have on every sync.";
+              movies = boolOpt false "Whether movies get the profile whose `tag` they have on every sync.";
+              removeProfileTags = mkOption {
+                type = types.listOf types.str;
+                default = [ ];
+                example = [ "no-subtitles" ];
+                description = "Sonarr or Radarr tags that remove an item's language profile.";
+              };
+            };
           };
         };
 

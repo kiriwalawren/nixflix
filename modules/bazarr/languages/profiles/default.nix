@@ -7,7 +7,12 @@
 with lib;
 let
   cfg = config.nixflix.bazarr;
-  inherit (cfg.languages.profiles) profiles defaultProfiles;
+  inherit (cfg.languages.profiles) defaultProfiles;
+  declaredProfiles = removeAttrs cfg.languages.profiles [
+    "defaultProfiles"
+    "tagBasedSelection"
+  ];
+  profiles = filterAttrs (_: profile: profile.enable) declaredProfiles;
   ready = import ../../../../lib/readyTargets.nix { app = "bazarr"; };
   mkSecureCurl = import ../../../../lib/mk-secure-curl.nix { inherit lib pkgs; };
   jq = getExe pkgs.jq;
@@ -95,7 +100,6 @@ let
         "bazarr"
         "languages"
         "profiles"
-        "profiles"
         name
       ];
       groupCount = length profile.groups;
@@ -134,7 +138,11 @@ in
       concatLists (mapAttrsToList profileAssertions profiles)
       ++ mapAttrsToList (option: name: {
         assertion = name == null || profiles ? ${name};
-        message = "nixflix.bazarr.languages.profiles.defaultProfiles.${option} is \"${name}\", which is not in nixflix.bazarr.languages.profiles.profiles.";
+        message =
+          if declaredProfiles ? ${name} then
+            "nixflix.bazarr.languages.profiles.defaultProfiles.${option} is \"${name}\", but nixflix.bazarr.languages.profiles.${name}.enable is false."
+          else
+            "nixflix.bazarr.languages.profiles.defaultProfiles.${option} is \"${name}\", which is not a profile in nixflix.bazarr.languages.profiles.";
       }) defaultProfiles;
 
     systemd.services.bazarr-language-profiles = ready.mkSettingsService {
