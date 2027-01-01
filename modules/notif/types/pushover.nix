@@ -5,6 +5,35 @@ mkConnectorOption {
   implementationName = "Pushover";
   description = "Pushover notification definition for Starr services.";
   perService = {
+    cleanuparr = {
+      provider = "Pushover";
+      mappedFields = [
+        "apiKey"
+        "userKey"
+        "devices"
+        "priority"
+        "retry"
+        "expire"
+        "sound"
+      ];
+      fields.tags = field (types.listOf types.str) "Tags Pushover adds to Cleanuparr's emergency messages.";
+      toCleanuparr = r: {
+        apiToken = r.apiKey;
+        inherit (r)
+          userKey
+          devices
+          priority
+          retry
+          expire
+          sound
+          ;
+        tags = r.tags or null;
+      };
+      required = _: [
+        "apiKey"
+        "userKey"
+      ];
+    };
     seerr = {
       agent = "pushover";
       mappedFields = [
