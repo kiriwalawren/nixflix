@@ -32,6 +32,7 @@
     };
     gids = {
       autobrr = 188;
+      bazarr = 186;
       cross-seed = 183;
       jellyfin = 146;
       media = 169;
